@@ -17,8 +17,9 @@
  */
 
 export interface LightTheme {
-  /** Matches the `.theme-<id>` class in global.css. `classic` is the default
-   *  and has no class — the base `@theme static` values ARE classic. */
+  /** Matches the `.theme-<id>` class in global.css. `classic` is the default:
+   *  on <html> it is the absence of a class, because the base `@theme static`
+   *  values ARE classic. Its `.theme-classic` block is only for a subtree. */
   id: string;
   /** Shown under the swatch. Keep it to one word where possible: the menu is a
    *  horizontal row, and a two-line label sets the height of every item. */
@@ -30,39 +31,33 @@ export interface LightTheme {
 export const DEFAULT_THEME_ID = 'classic';
 
 /**
- * Ordered by colour, and the order is the whole point of the row: two neutrals
- * first, then a warm-to-cool sweep round the wheel. Read left to right it goes
- * white → gray → rose → ivory → tan → green → blue → violet, so a reader
- * looking for "something warmer" or "something cooler" moves in one direction
- * instead of hunting.
+ * Two neutrals: white, then gray. Six tinted themes (Clay, Paper, Sepia, Sage,
+ * Mist, Lavender) were removed on 3 Dec 2026 at the author's call.
  *
- * Sorted on the PAGE tint, not the accent — the page is almost all of what a
- * swatch shows, and what the complaint was about. Measured OKLCH hue of each
- * `bg`, which is why Clay (34°) precedes Paper (81°) and Sepia (82°) rather
- * than sitting with the other warm neutrals:
+ * The row is ordered by colour, and if a theme is ever added it goes in at its
+ * place rather than at the end: neutrals first, then a warm-to-cool sweep,
+ * sorted on the measured OKLCH hue of each theme's PAGE tint, not its accent,
+ * because the page is almost all of what a swatch shows.
  *
- *   classic  C 0.000  (no hue at all)     sage      H 132
- *   soft-gray C 0.003 (neutral)           mist      H 248
- *   clay     H  34                        lavender  H 298
- *   warm-paper H 81
- *   sepia    H  82  (same hue as Paper, three times the chroma)
- *
- * Adding a theme means inserting it at its hue, not appending it.
+ *   classic   C 0.000  (no hue at all)
+ *   soft-gray C 0.003  (neutral)
  */
 export const LIGHT_THEMES: LightTheme[] = [
   { id: 'classic', name: 'Classic', hint: 'The original white theme' },
   { id: 'soft-gray', name: 'Soft gray', hint: 'Neutral gray page, near-white cards' },
-  { id: 'clay', name: 'Clay', hint: 'Warm rose page, brick accent' },
-  { id: 'warm-paper', name: 'Paper', hint: 'Warm ivory, warm-gray ink' },
-  { id: 'sepia', name: 'Sepia', hint: 'Tan page, brown ink, rust accent' },
-  { id: 'sage', name: 'Sage', hint: 'Green-tinted page, deep green accent' },
-  { id: 'mist', name: 'Mist', hint: 'Cool blue-gray page, deep teal accent' },
-  { id: 'lavender', name: 'Lavender', hint: 'Violet-tinted page, indigo accent' },
 ];
 
 export const THEME_IDS = LIGHT_THEMES.map((theme) => theme.id);
 
-/** `theme-sage`; empty for the default, which is the absence of a class. */
+/**
+ * The class that puts one theme's palette on an ELEMENT, `theme-soft-gray`:
+ * the picker's swatches and the /theme-preview panels. Classic gets one too.
+ * It used to get none, so its swatch and panel inherited whatever the page was
+ * on and showed Soft gray or dark under the name Classic.
+ *
+ * Not for <html>. There Classic is the absence of a class, and theme.ts and the
+ * head script in BaseLayout.astro build that class themselves.
+ */
 export function themeClass(id: string): string {
-  return id === DEFAULT_THEME_ID ? '' : `theme-${id}`;
+  return `theme-${id}`;
 }

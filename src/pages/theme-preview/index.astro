@@ -2,11 +2,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { LIGHT_THEMES, themeClass } from '../../lib/themes';
 
-// A comparison sheet: all eight light themes on one page, at a glance.
+// A comparison sheet: both light themes on one page, at a glance. There were
+// eight until 3 Dec 2026, when the six tinted ones were removed.
 //
 // It does NOT apply anything — the picker in the header does that, and choosing
 // there re-themes every page you visit afterwards. This exists for the one
-// thing the picker cannot do, which is show eight palettes at once on real
+// thing the picker cannot do, which is show both palettes at once on real
 // components rather than one at a time.
 //
 // Each panel wears its theme's class. Custom properties inherit from the
@@ -17,13 +18,13 @@ import { LIGHT_THEMES, themeClass } from '../../lib/themes';
 
 <BaseLayout
   title="Light themes"
-  description="The eight light themes, side by side on the same markup."
+  description="The two light themes, side by side on the same markup."
   noindex={true}
 >
   <article class="page">
     <header class="page__header">
       <p class="eyebrow">Themes</p>
-      <h1 class="page__title">Eight light themes, one page</h1>
+      <h1 class="page__title">Two light themes, one page</h1>
       <p class="page__summary">
         Pick one from <strong>Theme</strong> in the header — it applies to the
         whole site immediately and is remembered on the next visit. This page is
@@ -85,19 +86,19 @@ import { LIGHT_THEMES, themeClass } from '../../lib/themes';
       <h2>What was held fixed</h2>
       <ul>
         <li>
-          <strong>Every theme clears WCAG AA.</strong> Body prose lands between
-          7.8:1 and 10.3:1 against the 4.5:1 the standard asks for, so the
+          <strong>Both clear WCAG AA.</strong> Body prose is 10.3:1 in Classic
+          and 8.2:1 in Soft gray, against the 4.5:1 the standard asks for, so the
           comfort is bought out of headroom rather than out of legibility.
         </li>
         <li>
           <strong>A card still reads as raised.</strong> The band → surface step
-          stays above ΔL* 3 in all of them. Classic is the one where it does
-          not show, because its page and its cards are both <code>#ffffff</code>
-          and only a hairline separates them.
+          is ΔL* 5.5 in Soft gray. Classic is the one where it does not show,
+          because its page and its cards are both <code>#ffffff</code> and only
+          a hairline separates them.
         </li>
         <li>
-          <strong>Icons stay legible.</strong> <code>fg-faint</code> is over the
-          3:1 floor for UI glyphs everywhere except Classic, where it is 2.31:1
+          <strong>Icons stay legible.</strong> <code>fg-faint</code> is 3.01:1 in
+          Soft gray, just over the 3:1 floor for UI glyphs. Classic's is 2.31:1
           — a real fault in the original theme, left alone so Classic remains
           exactly what shipped.
         </li>
@@ -138,8 +139,10 @@ import { LIGHT_THEMES, themeClass } from '../../lib/themes';
     @apply leading-relaxed text-fg-body;
   }
 
+  /* Two columns from `sm` up, which with two themes is one row at every width
+     that has room for it. It was four columns at `lg` while there were eight. */
   .panels {
-    @apply grid gap-8 sm:grid-cols-2 lg:grid-cols-4;
+    @apply grid gap-8 sm:grid-cols-2;
   }
 
   .panel {

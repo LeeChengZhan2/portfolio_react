@@ -62,9 +62,9 @@ function syncToggles(dark: boolean): void {
 
 /**
  * The browser-chrome colour, read back off the resolved page rather than kept
- * in a lookup table. There are nine palettes now; a table of their backgrounds
- * here would be a second copy of values that live in global.css, and it would
- * be wrong the first time a hex changed there.
+ * in a lookup table. There are three palettes (Classic, Soft gray, dark); a
+ * table of their backgrounds here would be a second copy of values that live in
+ * global.css, and it would be wrong the first time a hex changed there.
  */
 function syncThemeColor(): void {
   const bg = getComputedStyle(root).getPropertyValue("--color-bg").trim();
