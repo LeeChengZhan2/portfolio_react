@@ -1,8 +1,10 @@
 /**
  * The SHOWCASE — the redesigned frontend for the MapLibre earth, on
- * /about/travel-preview under the original section it duplicates (24 Nov 2026).
+ * /about/travel-preview (24 Nov 2026). It was built under the original section
+ * it duplicated, so the two could be compared; that section was removed on
+ * 2 Dec 2026, and this is the page's only map.
  *
- * Same engine, same data, a different frontend. Where the original asks the
+ * Same engine, same data, a different frontend. Where the original asked the
  * reader to understand nine tabs and three floating panels before anything
  * happens, this one leads with three things:
  *
@@ -39,7 +41,7 @@
  */
 import type { CameraState, MapGlobe, MapTrail, MapTrip } from './engine';
 import type { MapContent, MapLayer, MapView } from './modes';
-import type { TrailProfile } from './detail';
+import { loadProfile, type TrailProfile } from './profile';
 
 interface ShowcaseTrip {
   id: string;
@@ -60,7 +62,6 @@ interface ShowcaseData {
   /** Trip ids oldest first: the order the tour flies them in. */
   tour: string[];
   trails: MapTrail[];
-  walkedOn: Record<string, string[]>;
   /** Each trail's kind — climb, hike or run — decided once in MapShowcase.astro. */
   trailKinds: Record<string, TrailKind>;
 }
@@ -245,7 +246,7 @@ export async function startShowcase(root: HTMLElement): Promise<void> {
      restores a switch the reader had moved.
 
      RELIEF SHIPS ON (24 Nov 2026, author's request), where the original section
-     opens with it off. It is the one default on this page that reaches a third
+     opened with it off. It is the one default on this page that reaches a third
      party: the shading is drawn from Mapterhorn's elevation tiles, so they are
      asked for as soon as this map starts. */
   let layers: MapLayer[] = LAYER_ORDER.filter((id) => q<HTMLInputElement>(`[data-xp-layer="${id}"]`)?.checked);
@@ -273,7 +274,12 @@ export async function startShowcase(root: HTMLElement): Promise<void> {
 
   /* ---- the engine ---------------------------------------------------------- */
   const { createMapGlobe } = await import('./engine');
-  const trips: MapTrip[] = data.trips.map(({ id, label, when, href }) => ({ id, label, when, href }));
+  const trips: MapTrip[] = data.trips.map(({ id, label, when }) => ({ id, label, when }));
+
+  /** What a wheel over the map does on this page, set further down beside the
+      flyover it can pause. Through a variable, because the engine can report a
+      wheel while it is still loading, before that code has run. */
+  let wheelTo: ((zooms: boolean) => void) | null = null;
 
   const map: MapGlobe = await createMapGlobe({
     host,
@@ -283,12 +289,9 @@ export async function startShowcase(root: HTMLElement): Promise<void> {
     mode: 'combined',
     layers,
     content,
-    view,
-    trail: null,
-    walkedOn: data.walkedOn,
-    tripCards: 'button',
     reserveRoot: stage,
     trailKind: kindOf,
+    onWheel: (zooms) => wheelTo?.(zooms),
     onSubject(next) {
       subject = next;
       if (ready) onSubject(next);
@@ -321,7 +324,19 @@ export async function startShowcase(root: HTMLElement): Promise<void> {
   /** Whether the camera is carrying the home view's padding right now. */
   let padded = false;
 
+  /** Whether the globe still owes the stage its home view: the map view was put
+      away while the camera was being sent home — on the travel preview, a
+      reader who switches to Gallery while the map is still loading. A hidden
+      stage measures nothing to size the globe by, so it goes home when the
+      stage is shown again. See the observer on <html> below. */
+  let homeOwed = false;
+
   function goHomeCamera(animate: boolean): Promise<void> {
+    if (!host.getClientRects().length) {
+      homeOwed = true;
+      return Promise.resolve();
+    }
+    homeOwed = false;
     const { zoom, padding } = homeCamera();
     padded = padding.left > 0;
     return map.home(animate && !still(), zoom, padding);
@@ -341,7 +356,26 @@ export async function startShowcase(root: HTMLElement): Promise<void> {
   if (status) status.textContent = '';
   arrive();
 
-  new MutationObserver(() => map.refreshTheme()).observe(document.documentElement, {
+  /* <html>'s classes carry two things this map answers to: the theme, and on
+     the travel preview, which of the timeline's views is showing (2 Dec 2026).
+     Only a theme change repaints. A repaint re-drapes the terrain, which is a
+     visible flash, and choosing a view is not a theme change.
+
+     Put away — the reader picked Gallery or Compact — a tour or a flight is
+     stopped rather than left flying where nobody can see it. The reel pauses on
+     its own; it holds whenever the stage is off screen. */
+  const themeClasses = (): string =>
+    [...document.documentElement.classList].filter((name) => name === 'dark' || name.startsWith('theme-')).join(' ');
+  let theme = themeClasses();
+  new MutationObserver(() => {
+    const next = themeClasses();
+    if (next !== theme) {
+      theme = next;
+      map.refreshTheme();
+    }
+    if (!root.getClientRects().length) interrupt();
+    else if (homeOwed) void goHomeCamera(false);
+  }).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class'],
   });
@@ -844,8 +878,7 @@ export async function startShowcase(root: HTMLElement): Promise<void> {
   function samplesFor(trail: MapTrail): Promise<Sample[] | null> {
     let pending = profileCache.get(trail.id);
     if (!pending) {
-      pending = import('./detail')
-        .then(({ loadProfile }) => loadProfile(trail.id))
+      pending = loadProfile(trail.id)
         .then((profile: TrailProfile) => {
           let lastEle: number | null = null;
           return profile.samples.map(([lon, lat, ele, secs]) => {
@@ -1537,7 +1570,18 @@ export async function startShowcase(root: HTMLElement): Promise<void> {
     }
   };
   host.addEventListener('pointerdown', takeOver, { capture: true });
-  host.addEventListener('wheel', takeOver, { capture: true, passive: true });
+
+  /* THE WHEEL SCROLLS THE PAGE unless Ctrl or ⌘ is held (2 Dec 2026, author's
+     request) — the engine decides, under "who gets the wheel". So only a wheel
+     that zoomed the map is a gesture on it and pauses a flyover; one that
+     scrolled the page past it is not. The hint saying how to zoom stays up in
+     the map's bottom-right corner; all it needs from here is the key's name, ⌘ on
+     a Mac, by the test MapLibre itself uses for the same choice. */
+  const wheelKey = q('[data-xp-wheel-key]');
+  if (wheelKey && /Mac/.test(navigator.userAgent)) wheelKey.textContent = '⌘';
+  wheelTo = (zooms) => {
+    if (zooms) takeOver();
+  };
 
   // The HUD's bar scrubs, by pointer and by key.
   if (hudBar) {

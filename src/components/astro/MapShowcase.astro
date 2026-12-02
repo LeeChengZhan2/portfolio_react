@@ -1,9 +1,10 @@
 ---
 /**
- * THE SHOWCASE — the MapLibre earth with a redesigned frontend, directly under
- * the original section on /about/travel-preview so the two can be compared on
- * one page (24 Nov 2026, author's request: "duplicate the MapLibre section
- * below it and re-design the frontend — an impressive version").
+ * THE SHOWCASE — the MapLibre earth with a redesigned frontend, on
+ * /about/travel-preview (24 Nov 2026, author's request: "duplicate the MapLibre
+ * section below it and re-design the frontend — an impressive version"). It sat
+ * under the original section so the two could be compared on one page; that
+ * section was removed on 2 Dec 2026, and this is the page's only map.
  *
  * Same engine (src/scripts/mapglobe/engine.ts), same data, same colour
  * contract. What changed is everything the reader touches, and every change
@@ -272,17 +273,11 @@ const payload = {
   trips: trips.map(({ start: _start, cover: _cover, ...trip }) => ({ ...trip, routes: walkedOn[trip.id] ?? [] })),
   tour: [...dated].sort((a, b) => at(a.start) - at(b.start)).map((trip) => trip.id),
   trails: routes,
-  walkedOn,
   trailKinds: Object.fromEntries(routes.map((route) => [route.id, kindOf(route)])),
 };
 ---
 
 <section class="xp" data-xp aria-label="Trips and trails" data-state="loading" style={kindIcons}>
-  <p class="xp-tag">
-    <span class="xp-tag__chip">Redesign</span>
-    <span>The map above, rebuilt on the same engine and data with a new frontend.</span>
-  </p>
-
   <div class="xp-stage" data-xp-stage>
     {/* Two faces, one per view: the trips while the globe is up, the trails
         while the terrain is. CSS swaps them off the section's data-view, which
@@ -473,6 +468,13 @@ const payload = {
 
       <div class="xp-map" data-xp-map></div>
       <div class="xp-labels" data-xp-labels></div>
+
+      {/* How to zoom, in the map's bottom-right corner above its credit, all
+          the time (2 Dec 2026). The key is Ctrl here and ⌘ on a Mac, which the
+          app sets. A mouse affordance, so screen readers are not told about it.
+          One line: Astro drops the space before an inline tag that opens a
+          line. */}
+      <p class="xp-wheel-hint" aria-hidden="true"><span>Hold <kbd data-xp-wheel-key>Ctrl</kbd> and scroll to zoom the map</span></p>
 
       <nav class="xp-crumbs" aria-label="Where you are on the map" data-xp-crumbs hidden></nav>
 
@@ -700,9 +702,10 @@ const payload = {
     --mapglobe-kind-climb: #ad390a;
     --mapglobe-kind-hike: #166534;
     --mapglobe-kind-run: #7e22ce;
-    margin-top: 5rem;
-    border-top: 1px solid var(--color-line);
-    padding-top: 3rem;
+    /* No space or rule of its own above it (2 Dec 2026). It is one of the
+       timeline's three views now, under the same heading and switch as the
+       list, and sits where the list does. It had a 5rem gap and a hairline
+       while it was a section after the timeline. */
   }
 
   :global(:root.dark) .xp {
@@ -728,29 +731,8 @@ const payload = {
     white-space: nowrap;
   }
 
-  .xp-tag {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0 0 1.25rem;
-    font-size: 0.875rem;
-    color: var(--color-fg-meta);
-  }
-
-  .xp-tag__chip {
-    border: 1px solid color-mix(in oklab, var(--color-accent) 40%, transparent);
-    border-radius: 999px;
-    padding: 0.1rem 0.55rem;
-    font-family: var(--xp-mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-accent);
-  }
-
   /* ---- the stage ------------------------------------------------------- */
-  /* Leaves the reading column, as the original frame does and for the same
+  /* Leaves the reading column, as the original frame did and for the same
      reason — `left` and a translate, not `calc(50% - 50vw)`, because 100vw
      includes the scrollbar. Taller than the original: tall enough to be the
      section, short enough that it never slides under the sticky header. */
@@ -1551,6 +1533,86 @@ const payload = {
     height: 1.25rem;
     margin: 0 0.2rem;
     background: var(--color-line-strong);
+  }
+
+  /* How to zoom, all the time, in the map's bottom-right corner, just above
+     the map's credit (2 Dec 2026, author's requests: "make it permanantly and
+     put in other place not in the middle of the earth", then the bottom-right
+     corner). A plain wheel over the map scrolls the page; this says what zooms.
+
+     Right-aligned with the credit, 6px above it: MapLibre places the credit
+     10px from the right and the bottom and draws it 24px tall, so this sits
+     10px in and 40px up, and the two read as one small group in the corner.
+     It follows the credit wherever the credit goes, by the same two rules
+     (`.maplibregl-ctrl-bottom-right` below): up over the author's timeline,
+     and left of a panel open on the right. Under every panel (3 and up) and
+     over the map.
+
+     It is not reserved: cards are not kept from under it and fits do not step
+     around it, which would have moved the framing of every route for a line of
+     help. It takes no pointer, so a card that does land under it is still
+     clickable.
+
+     It was first a pop-up in the middle of the globe, in the solid buttons'
+     dark pill so it could not be taken for one of the place cards around it,
+     then sat under the map's buttons, then in the bottom-left corner, for a
+     round each. Away from the cards it takes the buttons' glass. (Keep the
+     name of that colour pair out of this comment: it is also a utility's name,
+     and Tailwind would ship it.) */
+  .xp-wheel-hint {
+    position: absolute;
+    z-index: 2;
+    right: 0.625rem;
+    bottom: 2.5rem;
+    margin: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+      right 0.32s var(--xp-ease),
+      bottom 0.32s var(--xp-ease);
+  }
+
+  .xp-wheel-hint span {
+    display: block;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: var(--xp-glass);
+    backdrop-filter: blur(14px) saturate(1.3);
+    border: 1px solid var(--xp-hairline);
+    font-size: 0.75rem;
+    color: var(--color-fg-muted);
+  }
+
+  .xp-wheel-hint kbd {
+    font-family: inherit;
+    font-weight: 600;
+    color: var(--color-fg);
+  }
+
+  /* With the credit: up 5.5rem over the author's timeline when it slides up
+     along the foot, and left of a panel open on the right. */
+  @media (min-width: 52.0625rem) {
+    .xp[data-chrono='open'] .xp-wheel-hint {
+      bottom: calc(5.5rem + 2.5rem);
+    }
+  }
+
+  .xp[data-sheet='open'] .xp-wheel-hint {
+    right: calc(var(--xp-panel-w) + 0.625rem);
+  }
+
+  /* Only where it is true, useful and clear: in full screen a plain wheel
+     zooms; a flyover's readout runs along the foot and, with a panel open,
+     reaches this corner; and a screen with no hover has no wheel to turn. */
+  .xp[data-fullscreen='true'] .xp-wheel-hint,
+  .xp[data-activity='fly'] .xp-wheel-hint {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .xp-wheel-hint {
+      display: none;
+    }
   }
 
   .xp-seg {
@@ -2558,8 +2620,8 @@ const payload = {
   }
 
   /* ---- what the engine draws on the map -------------------------------- */
-  /* Global because engine.ts builds these as MapLibre markers; scoped to the
-     viewport so the original section's own cards are untouched. */
+  /* Global because engine.ts builds these as MapLibre markers, which carry no
+     scope attribute; kept under the viewport so they reach nothing else. */
   .xp-viewport :global(.mapglobe__label) {
     display: flex;
     flex-direction: row;
@@ -2607,8 +2669,10 @@ const payload = {
   /* The card's second line is the year, or a count — "2026", "6 routes",
      "2 trips · 3 routes". This section names places and nothing else (25 Nov
      2026, author's request), so the line is not drawn. Hidden here rather than
-     left out by the engine, which the original section above still needs it
-     from; `display: none` also takes it out of the card's accessible name. */
+     left out by the engine, which still builds it: the original section drew
+     it, and leaving it out means touching the card-merging pass, which
+     measures the cards. `display: none` also takes it out of the card's
+     accessible name. */
   .xp-viewport :global(.mapglobe__label-when) {
     display: none;
   }
@@ -2684,7 +2748,7 @@ const payload = {
     animation: xp-pop 0.55s var(--xp-ease) backwards;
   }
 
-  /* The atlas names: halo type, as in the original section, because names set
+  /* The atlas names: halo type, as the original section set them, because names set
      straight on the land are what make a map read as a map. */
   .xp-viewport :global(.mapglobe__place) {
     --halo: var(--color-bg);
@@ -2836,7 +2900,8 @@ const payload = {
 
   @media (prefers-reduced-transparency: reduce) {
     .xp-controls,
-    .xp-crumbs :global(ol) {
+    .xp-crumbs :global(ol),
+    .xp-wheel-hint span {
       background: var(--color-surface);
       backdrop-filter: none;
     }
@@ -2850,6 +2915,12 @@ const payload = {
   @media (max-width: 52rem) {
     .xp {
       --xp-panel-w: 100%;
+    }
+
+    /* The buttons become a column down the edge here, and a phone has no
+       wheel to turn. */
+    .xp-wheel-hint {
+      display: none;
     }
 
     .xp-stage {

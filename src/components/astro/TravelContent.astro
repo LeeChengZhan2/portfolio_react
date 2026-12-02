@@ -8,9 +8,11 @@
  * agreeing and stops later; this is the same reasoning that put a row in
  * WorkRow.astro rather than inline in /work.
  *
- * The preview's globe goes in the `after-timeline` slot. A page that passes
- * nothing renders nothing there, so /about/travel is unchanged by its
- * existence.
+ * A page can pass a map in the `map` slot, and the timeline then has three
+ * views rather than two: Map, Gallery and Compact, one at a time, with the map
+ * first (2 Dec 2026, author's request). Only /about/travel-preview passes one.
+ * A page that passes nothing gets the two layouts it always had and no map
+ * markup at all, so /about/travel is unchanged by the map's existence.
  */
 import type { CollectionEntry } from 'astro:content';
 import TripEntry from './TripEntry.astro';
@@ -27,6 +29,7 @@ interface Props {
 }
 
 const { title, summary, rows, tripCount, placeCount, prev, next } = Astro.props;
+const hasMap = Astro.slots.has('map');
 ---
 
 <article class="page">
@@ -43,16 +46,24 @@ const { title, summary, rows, tripCount, placeCount, prev, next } = Astro.props;
   <section class="trips" aria-labelledby="trips-heading">
     <div class="trips__head" data-reveal="fade">
       <h2 id="trips-heading" class="section__title">Where I've been</h2>
-      <TripsViewToggle />
+      <TripsViewToggle map={hasMap} />
     </div>
 
     {/* Ordered list, and it means it: the sequence is the content here. */}
     <ol class="timeline">
       {rows.map(({ trip, yearLabel }) => <TripEntry entry={trip} yearLabel={yearLabel} />)}
     </ol>
-  </section>
 
-  <slot name="after-timeline" />
+    {/* The map view, a sibling of the list under the same heading and the same
+        switch, so choosing a view swaps what is below them and nothing else. */}
+    {
+      hasMap && (
+        <div class="trips__map">
+          <slot name="map" />
+        </div>
+      )
+    }
+  </section>
 
   {/* The essay sits under the timeline, not over it. Someone landing here
       wants the places first; the reflection is what they read if the places
@@ -161,6 +172,24 @@ const { title, summary, rows, tripCount, placeCount, prev, next } = Astro.props;
     .timeline {
       --rail: 4.5rem;
     }
+  }
+
+  /* One view at a time. `html.trips-map` is set before first paint by the
+     page's head script, and only by a page that has a map; trips-view.ts moves
+     it after that. Without JavaScript nothing sets it, so a reader without JS
+     gets the timeline: the map cannot work without JS, and the list is the
+     content. Plain declarations rather than utilities, so these rules add
+     nothing to the stylesheet every page loads. */
+  .trips__map {
+    display: none;
+  }
+
+  :global(html.trips-map) .trips__map {
+    display: block;
+  }
+
+  :global(html.trips-map) .timeline {
+    display: none;
   }
 
   .essay {

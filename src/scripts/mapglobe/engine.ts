@@ -18,17 +18,26 @@
  * Two things it is built around:
  *
  *   - Not an island. A dynamic import behind an IntersectionObserver, exactly
- *     as src/scripts/mapglobe/index.ts does it. No React anywhere near it.
+ *     as src/scripts/mapglobe/showcase.ts does it. No React anywhere near it.
  *   - Colours are derived, never chosen. src/scripts/globe/palette.ts steps a
  *     fixed perceptual distance off whatever is painted behind the map, so it
  *     sits correctly in all nine themes. A theme change is a handful of
  *     setPaintProperty calls.
  *
+ * MOST OF THIS WAS BUILT FOR THE ORIGINAL SECTION, which was removed on
+ * 2 Dec 2026, so comments below still name its controls in places: the tab
+ * row, the filter chips, the route picker, the index rail and the detail card.
+ * The showcase is the only page left. What only the original section reached
+ * was stripped the same day, at the author's request: `setView` and the
+ * `survey` view with its two scales, `showPlace`, `colourTrack`, `explore`
+ * mode, link-style trip cards, and the `trail`, `walkedOn` and `tripCards`
+ * options. See "The engine was stripped" in CLAUDE.md.
+ *
  * One property worth protecting, and the reason terrain is a separate mode
- * rather than a layer: entering `explore` makes NO third-party network request.
- * Its two default chips are local files, so every byte comes from
- * public/globe/. Only Relief and `terrain` mode reach for DEM tiles, so in the
- * original section they are asked for only once the visitor asks for them.
+ * rather than a layer: the globe makes NO third-party network request until a
+ * layer that needs one is on. The local layers come from public/globe/; only
+ * Relief and `terrain` mode reach for DEM tiles. The original section opened
+ * with Relief off, so arriving on it contacted nobody.
  *
  * THE SHOWCASE GIVES THAT UP ON PURPOSE (24 Nov 2026, author's request): it
  * hands the engine `relief` among its opening layers, so its tiles are asked
@@ -74,23 +83,16 @@ import { mix, palette, type Palette } from '../globe/palette';
  */
 setWorkerUrl(workerUrl);
 
-import {
-  MAP_LAYERS,
-  TERRAIN_VIEW,
-  type MapContent,
-  type MapLayer,
-  type MapMode,
-  type MapView,
-} from './modes';
+import { MAP_LAYERS, type MapContent, type MapLayer, type MapMode } from './modes';
 
-export type { MapContent, MapLayer, MapMode, MapView };
+export type { MapContent, MapLayer, MapMode };
 
-/** One visited city, as the page hands it over. */
+/** One visited city, as the page hands it over. `when` is the card's second
+    line, which the showcase hides in its own CSS. */
 export interface MapTrip {
   id: string;
   label: string;
   when: string;
-  href: string;
 }
 
 /**
@@ -215,82 +217,41 @@ export interface FlyOptions {
 }
 
 export interface MapGlobe {
+  /** `combined`, the globe, or `terrain`, the routes on real ground. */
   setMode(mode: MapMode): void;
-  /** Which of the five optional layers the globe modes draw. Terrain ignores it. */
+  /** Which of the five optional layers the globe draws. Terrain ignores it. */
   setLayers(layers: MapLayer[]): void;
-  /** Which of the trips and the trails `combined` draws. Every other mode has
-      its own answer and ignores this. */
+  /** Which of the trips and the trails the globe draws. Terrain has its own
+      answer and ignores this. */
   setContent(content: MapContent[]): void;
   /**
-   * The angle `combined` looks from — flat on the sphere, or pitched and
-   * shaded. It changes the camera and the hillshade and NOTHING else: the same
-   * trips, the same routes, the same five layers, from a different angle.
-   *
-   * Stored whatever the mode, applied only in `combined`, exactly as the layer
-   * and content filters are.
-   *
-   * `trail` is the route to arrive on, and only one caller passes it: a route
-   * clicked on the flat globe, which moves this switch to Terrain on the
-   * reader's behalf rather than handing them to the Trails tab. Passing the two
-   * together is what makes that one camera movement instead of a flight to the
-   * route the view would have opened on followed by a second to the right one.
-   * It counts as the reader choosing a walk, so it drills; every other way into
-   * the Terrain view arrives at the region.
-   */
-  setView(view: MapView, trail?: MapTrail | null): void;
-  /**
-   * Draw one of the built-in routes, fetching its geometry on first use.
-   *
-   * `animate` is false for the route terrain mode opens on, so the map arrives
-   * already looking at it rather than flying there from the overview.
+   * Draw one of the built-in routes, fetching its geometry on first use, and
+   * fly down onto it — in terrain mode, which a route picked on the globe
+   * switches to.
    */
   loadTrail(trail: MapTrail, animate?: boolean): Promise<void>;
   /**
    * Terrain mode's other half: every route at once, grouped by area, with
-   * nothing picked. This is where the mode opens unless a route was stored.
+   * nothing picked. This is where the mode opens.
    *
-   * Also the way INTO terrain mode from a globe mode, which is how the
-   * showcase's Terrain view uses it. `animate` false is a cut — the showcase
-   * passes it under reduced motion; the original section never passes it.
+   * Also the way INTO terrain mode from the globe, which is how the showcase's
+   * Terrain view uses it. `animate` false is a cut — the showcase passes it
+   * under reduced motion.
    */
   showAllTrails(animate?: boolean): Promise<void>;
   /**
-   * Aim one of `All`'s terrain views at a TRIP rather than at a route — the
-   * ground a visited place sits on, with the walks taken there in frame.
-   *
-   * The counterpart to `loadTrail` for the index rail, where the eight trips
-   * are rows beside the ten routes. Five of them have no recorded route in
-   * them at all, which is why this cannot just be "load that trip's first
-   * route": the subject is the place.
-   *
-   * Silently does nothing for an id with no footprint, which is the same
-   * treatment the trip cards get — `visited.json` is what decides which trips
-   * the map can point at.
-   */
-  showPlace(id: string, animate?: boolean): Promise<void>;
-  /**
-   * Put a dot on the drawn route, or take it off — the map half of the detail
-   * views (16 Sep 2026). Hovering the elevation profile or a split moves this
-   * to the matching point on the ground, so the chart and the line answer each
-   * other. `null` clears it. Its layer is one of TRACK_LAYERS, so it can never
-   * show without the route it sits on.
+   * Put a dot on the drawn route, or take it off. The showcase moves it as the
+   * reader hovers a route's elevation profile, so the chart and the line answer
+   * each other, and runs it along the line during a flyover. Built for the
+   * original section's detail views (16 Sep 2026). `null` clears it. Its layer
+   * is one of TRACK_LAYERS, so it can never show without the route it sits on.
    */
   setProbe(at: [number, number] | null): void;
-  /**
-   * Colour the drawn route by a series along it — the Colour detail view. The
-   * values are 0–1, evenly spaced along the line by distance, and the ramp
-   * runs from the accent to the page's text colour so a higher value reads as
-   * "more ink" in both themes. `null` puts the flat accent back.
-   *
-   * The series is kept, so a theme change re-derives the same ramp in the new
-   * colours rather than dropping back to the flat line.
-   */
-  colourTrack(values: number[] | null): void;
   refreshTheme(): void;
   destroy(): void;
 
   /* ---- choreography, for the showcase section (24 Nov 2026) ----------------
-     Additive and unused by the original section. The showcase drives a guided
+     Additive, and built for the showcase alone. The showcase drives a guided
      tour of the trips and a follow-camera flyover along a route, and both need
      to move the camera themselves; these are the narrowest handles that allow
      it without the page reaching into MapLibre. */
@@ -412,57 +373,25 @@ const TERRAIN = { source: 'dem', exaggeration: 1.35 };
  */
 const TRAILS_VIEW = { pitch: 62, bearing: -22 };
 
-/* A GLOBE_TILT of pitch 40 / bearing 0 stood here, the angle the whole-world
-   `tilted` view leaned to. It went with that view on 14 Sep 2026 — the surviving
-   Terrain is at a ridge's scale and takes TRAILS_VIEW, which is what it was
-   always tuned for. The four-candidate measurement behind 40/0 is in the git
-   history and in CLAUDE.md if a hemisphere ever needs leaning again. */
-
 /**
- * How much wider than the route itself the Terrain view frames on ARRIVAL
- * (10 Sep 2026).
+ * How much wider than the route itself terrain mode's single-route fit frames
+ * it (10 Sep 2026, author's request).
  *
- * Six times the route's own extent, applied to the BOUNDS rather than as a zoom
- * offset, so the whole thing stays in the one `fitBounds` idiom every other
- * camera in this file uses and the padding keeps working. Six is 2^2.6, so it
- * is about two and a half zoom levels out from the drilled frame: a 14 km walk
- * becomes an 84 km box, which at this frame lands near z8 — close enough that
- * the mesh still reads as mountains, wide enough that the mountains rather than
- * the walk are the subject. That is the whole difference between the view's two
- * scales, and it is one number.
- */
-const REGION_GROWTH = 6;
-
-/**
- * And how much wider the Trails tab's own single-route fit is, in zoom levels
- * (10 Sep 2026, author's request — the third of three changes asked for
- * together).
- *
- * Applied as a bounds growth like the above rather than by subtracting from a
- * zoom, for the same reason. 1.6 is a little over half a zoom level, which is
+ * Applied to the BOUNDS rather than as a zoom offset, so the whole thing stays
+ * in the one `fitBounds` idiom every other camera in this file uses and the
+ * padding keeps working. 1.6 is a little over half a zoom level, which is
  * deliberately modest: the single-route view was not wrong, it was tight, and
  * the ask was for a route to sit in more of its surroundings rather than for a
  * different picture. One number to revert.
+ *
+ * Two more growths stood beside it until 2 Dec 2026, both for the original
+ * section: six times a route's extent for its Terrain view's arrival, and 1.6
+ * times a trip's ground for its index rail.
  */
 const TRAIL_GROWTH = 1.6;
 
 /**
- * And how much wider than a TRIP's own ground the Terrain view frames it
- * (10 Sep 2026).
- *
- * Far smaller than REGION_GROWTH, and the reason is what it is applied to. Six
- * is right for a 14 km walk, which is a line on a mountain and needs the
- * mountain put around it. A trip's box is already region-sized before anything
- * is added to it — Tokyo's built-up footprint is 140 km across, and Chengdu's
- * grows to 130 km once the three walks up the Changping valley are folded in —
- * so the same multiplier would frame a thousand kilometres of China to show one
- * valley. 1.6 is a margin around ground that is already the subject rather than
- * a search for context that is missing.
- */
-const PLACE_GROWTH = 1.6;
-
-/**
- * How close a fit is allowed to get to ONE route or ONE place — the cap that
+ * How close a fit is allowed to get to ONE route — the cap that
  * stops a short walk being framed from three metres away (14 Sep 2026,
  * author's request: *"the terrain for single trail view some of it is too near.
  * Use lamasi-muluozi range as default"*; loosened to this value the next day,
@@ -514,13 +443,9 @@ const PLACE_GROWTH = 1.6;
  * gain is only in size: z14 is no more visible and the DEM is two levels
  * overzoomed, which shows.
  *
- * IT IS ON THE REGION FIT AS WELL AS THE DRILLED ONE, and that is not
- * belt-and-braces — it is what stops the drill running BACKWARDS if this number
- * is ever lowered again. At z12 it mattered: six times a 1.5 km extent asks for
- * z12.9, so capping only the drilled frame would have left Cape Krathing
- * arriving at z12.9 and zooming OUT to z12 when the reader picked it. At z13.5
- * no region fit reaches the cap, so it currently binds on the drilled frame
- * alone; leave it on both.
+ * (The "drill step" column is the original section's Terrain view, which framed
+ * a route's region first and the route itself on a click. That view went on
+ * 2 Dec 2026; the cap now binds on terrain mode's single-route fit alone.)
  *
  * And it decides where the camera LANDS, not how close the reader may get:
  * the map's own maxZoom is untouched at 22, and four notches of wheel take the
@@ -860,14 +785,15 @@ function buildStyle(p: Palette, land: FC, coast: FC, regions: FC): StyleSpecific
       /* `lineMetrics` is what makes `line-gradient` legal on the track layer —
          MapLibre only computes the along-line progress a gradient is keyed on
          when the source asks for it. It costs a little tile-time per route and
-         nothing on the wire. See `colourTrack`. */
+         nothing on the wire. The flyover draws the line on with it; see
+         `paintGradient`. */
       track: { type: 'geojson', data: EMPTY, lineMetrics: true },
       /* The two ends of that track, as their own source rather than as extra
          features on `track`. A circle layer over a LineString draws a circle at
          every vertex, so there is no way to mark just the ends off one source. */
       'track-ends': { type: 'geojson', data: EMPTY },
-      /* And a single point somewhere along it, driven by the detail card's
-         charts. Its own source for the same reason the ends have one. */
+      /* And a single point somewhere along it, driven by the page's elevation
+         chart and flyover. Its own source for the same reason the ends have one. */
       probe: { type: 'geojson', data: EMPTY },
       /* Every recorded route at once, and a dot on each start — what terrain
          mode opens on. Kept separate from `track` rather than folded into it:
@@ -1423,68 +1349,45 @@ const NO_LAYERS: ReadonlySet<MapLayer> = new Set();
  * things and two nullable, and `createMapGlobe(stage, labels, trips, mode,
  * layers, trails, trail)` is a line nobody can check by reading. Every one of
  * these is required: a default here would be a second place that decides what
- * the map opens as, and index.ts is the only place that should.
+ * the map opens as, and the page is the only place that should.
  */
 export interface MapGlobeOptions {
   host: HTMLElement;
   labelLayer: HTMLElement;
   trips: MapTrip[];
   /** Every recorded route, exactly as src/data/trails.json carries them. The
-      overview draws all of these; the picker below the map lists the same. */
+      overview draws all of these; the showcase's panel lists the same. */
   trails: MapTrail[];
   mode: MapMode;
   layers: MapLayer[];
   /** Which of the trips and the trails the `combined` mode draws. */
   content: MapContent[];
-  /** The angle `combined` opens at. Every other mode has its own and ignores it. */
-  view: MapView;
-  /** The route to open terrain mode ON, if the reader left inside one. Null is
-      the ordinary case and means the overview of all of them. */
-  trail: MapTrail | null;
-  /**
-   * Which recorded routes were walked on each trip, keyed by trip id.
-   *
-   * Derived at build time from date containment — see `walkedOn` in
-   * src/lib/content.ts — and handed over rather than worked out here, because
-   * the trips arrive without their dates and the derivation is a fact about
-   * the content collection rather than about the map.
-   *
-   * The engine reads it for exactly one thing: what a trip's terrain view has
-   * to frame. Chengdu's three walks are 100 km from the city footprint, so
-   * fitting the footprint alone would put the reader on a plain with the
-   * mountains they came for off the edge of the frame.
-   */
-  walkedOn: Record<string, string[]>;
   /**
    * Told which route is on the map as a single track, or null when none is —
-   * the overview, a trip, or any flat globe view, where the track layers are
-   * hidden. The page uses it to show and fill the detail card (16 Sep 2026).
+   * the overview, or the globe, where the track layers are hidden. Built for the
+   * original section's detail card (16 Sep 2026); the showcase uses it to know
+   * which route its trail panel and flyover are on.
    *
    * A callback rather than a getter, because the engine decides this in more
-   * places than the page can see: `openTerrainView` picks a route of its own
-   * when the reader arrives with none, `showPlace` clears it, and leaving for
-   * a flat view hides it without forgetting it. It fires from `applyLayers`,
-   * which every one of those paths already ends in, and only when the answer
-   * has changed.
+   * places than the page can see: leaving for the globe hides the track without
+   * forgetting the route. It fires from `applyLayers`, which every path that
+   * can change the subject already ends in, and only when the answer has
+   * changed.
    */
   onSubject?: (trail: MapTrail | null) => void;
   /**
-   * What a trip's card on the map is. `link`, the default, goes to the trip's
-   * page — the original section's behaviour. `button` carries
-   * `data-mapglobe-trip` instead and leaves the click to the page, which is how
-   * the showcase section opens its own trip panel and flies there.
-   */
-  tripCards?: 'link' | 'button';
-  /**
    * Where to look for `[data-mapglobe-reserve]` controls — the boxes cards are
-   * kept out from under and camera fits are padded clear of. Defaults to the
-   * host's parent, which is where the original section keeps every control.
-   * The showcase passes its whole stage, because on a desktop its title block
-   * and timeline float over the map from OUTSIDE the map's own wrapper, and on
-   * a phone the same two sit above and below it. Only boxes that overlap the
-   * map count either way.
+   * kept out from under and camera fits are padded clear of. The showcase
+   * passes its whole stage, because on a desktop its title block and timeline
+   * float over the map from OUTSIDE the map's own wrapper, and on a phone the
+   * same two sit above and below it. Only boxes that overlap the map count.
+   *
+   * Trip cards are buttons carrying `data-mapglobe-trip`, and the click is the
+   * page's: the showcase opens its own trip panel and flies there. Until
+   * 2 Dec 2026 a `tripCards` option could make them links to each trip's page,
+   * which is what the original section used.
    */
-  reserveRoot?: HTMLElement;
+  reserveRoot: HTMLElement;
   /**
    * What kind of walk a route is, as its card on the map says it — written to
    * the card as `data-mapglobe-kind` for the page's CSS to draw a sign from.
@@ -1492,6 +1395,13 @@ export interface MapGlobeOptions {
    * three-way split, which tells a climb from a hike (25 Nov 2026).
    */
   trailKind?: (trail: MapTrail) => string;
+  /**
+   * Told about every wheel over the map, and where it went: `true` when it
+   * zoomed the map — Ctrl or ⌘ held, a trackpad pinch, or the map full screen
+   * — and `false` when it scrolled the page (2 Dec 2026). The showcase pauses a
+   * flyover on the first, and on the second shows how to zoom.
+   */
+  onWheel?: (zooms: boolean) => void;
 }
 
 export async function createMapGlobe({
@@ -1502,13 +1412,10 @@ export async function createMapGlobe({
   mode,
   layers,
   content: openContent,
-  view: openView,
-  trail,
-  walkedOn,
   onSubject,
-  tripCards = 'link',
   reserveRoot,
   trailKind = (route: MapTrail) => route.kind,
+  onWheel,
 }: MapGlobeOptions): Promise<MapGlobe> {
   /* land-polygons.json, NOT land.json. The ring file is coastline drawn as line
      geometry on a sphere, where a jump from longitude +179.87 to -180 wraps
@@ -1576,49 +1483,19 @@ export async function createMapGlobe({
      below, so it is declared before them rather than beside `applyMode`. */
   let current: MapMode = mode;
 
-  /** Which optional layers `explore` draws. Every other mode ignores it. */
+  /** Which optional layers the globe draws. Terrain ignores it. */
   let chosen: ReadonlySet<MapLayer> = new Set(layers);
 
-  /** Which of the trips and the trails `combined` draws. Every other mode has
-      its own answer to that and ignores this. */
+  /** Which of the trips and the trails the globe draws. Terrain has its own
+      answer to that and ignores this. */
   let content: ReadonlySet<MapContent> = new Set(openContent);
 
-  /** The angle `combined` looks from. Every other mode has its own and ignores
-      it — `explore` is always flat, `terrain` is always pitched. */
-  let view: MapView = openView;
+  /** The globe's camera is always flat. A pitched globe was the original
+      section's Terrain view, which went on 2 Dec 2026 with `setView`. */
+  const FLAT = { pitch: 0, bearing: 0 };
 
   /**
-   * Whether the `All` tab's Terrain view is up — ONE predicate, and THE ONE
-   * PLACE THE VIEW ID IS TESTED BY NAME.
-   *
-   * There were four of these while there were four views: `meshView`,
-   * `tiltView`, `surveyView` and `leaning`, because the interesting question
-   * was never which position the pill was in but which capability was in play —
-   * is the camera leaning, is the mesh attached, is this the scale that draws
-   * the other routes. With one terrain view left those are all the same
-   * question, and asking it once is the point: `view === 'survey'` spelled at
-   * each of the dozen sites that branch on it is how one of them ends up
-   * disagreeing with the rest, which is exactly what the cut version was
-   * written to prevent.
-   */
-  function terrainView(): boolean {
-    return current === 'combined' && view === TERRAIN_VIEW;
-  }
-
-  /**
-   * The angle a globe mode's camera sits at.
-   *
-   * Flat is the default and the only option `explore` has. Terrain takes
-   * terrain MODE's own angle, because it is looking at the same kind of thing —
-   * one route on real ground — and a second set of numbers for that would be
-   * two tilts for one idea.
-   */
-  function viewAngle(): { pitch: number; bearing: number } {
-    return terrainView() ? { ...TRAILS_VIEW } : { pitch: 0, bearing: 0 };
-  }
-
-  /**
-   * A box grown about its own centre, for the Terrain view and for the widened Trails
+   * A box grown about its own centre, for terrain mode's widened single-route
    * fit.
    *
    * Latitude is clamped to the Web Mercator limit rather than to +/-90: a fit
@@ -1639,8 +1516,8 @@ export async function createMapGlobe({
     );
   }
 
-  /** The optional layers the CURRENT mode actually draws — the five filter
-      chips, shared by the two globe modes.
+  /** The optional layers the CURRENT mode actually draws — the five layer
+      switches, which belong to the globe.
       Terrain has none: at one ridge, boundaries and country names name nothing
       the reader can see, and its own hillshade is not the `relief` layer. */
   function activeLayers(): ReadonlySet<MapLayer> {
@@ -1657,7 +1534,7 @@ export async function createMapGlobe({
    * and no name, or a name over a route nobody drew.
    */
   function showsTrips(): boolean {
-    return current === 'explore' || (current === 'combined' && content.has('trips'));
+    return current === 'combined' && content.has('trips');
   }
 
   function showsTrails(): boolean {
@@ -1678,9 +1555,9 @@ export async function createMapGlobe({
      for markers, so `retier` decides which labels are on the map at all and
      `declutter` decides which of those can be read.
 
-     What it buys is that every label is a themeable DOM node styled by
-     MapGlobeStage.astro's own CSS, so a country name follows the theme picker
-     for free and a trip label is a real link. */
+     What it buys is that every label is a themeable DOM node styled by the
+     page's own CSS (MapShowcase.astro's), so a country name follows the theme
+     picker for free and a trip label is a real link or button. */
 
   /**
    * What a card contributes to a merged card, and nothing else on the map has
@@ -1837,8 +1714,8 @@ export async function createMapGlobe({
    *
    * A card rather than the halo the atlas ranks wear, and the count is the
    * reason: eight boxed cards is a map, sixty is a pin board. These are also
-   * the only labels that are CONTROLS — a trip card opens its trip page, an
-   * area card zooms into that area, a route card flies to that route — so they
+   * the only labels that are CONTROLS — a trip card opens its trip, an area
+   * card zooms into that area, a route card flies to that route — so they
    * have to read as pressable, and the atlas names have to read as not.
    */
   function fillCard(el: HTMLElement, name: string, sub: string): void {
@@ -1870,22 +1747,13 @@ export async function createMapGlobe({
    * area or merged card lists in `data-mapglobe-members`. Written on those two
    * kinds of card so a page can find the card a trip or route is drawn on
    * whichever card that turns out to be — the showcase lights it when the
-   * reader points at the same place in its sheet (25 Nov 2026). A trip card
-   * built as a link carries no id, so in the original section a merged card
-   * lists only its routes; nothing there reads the attribute.
+   * reader points at the same place in its sheet (25 Nov 2026).
    */
   function cardMembers(el: HTMLElement): string[] {
     const { mapglobeTrip, mapglobeTrail, mapglobeMembers } = el.dataset;
     if (mapglobeTrip) return [mapglobeTrip];
     if (mapglobeTrail) return [mapglobeTrail];
     return mapglobeMembers ? mapglobeMembers.split(' ') : [];
-  }
-
-  function cardLink(href: string, name: string, sub: string): HTMLElement {
-    const el = document.createElement('a');
-    el.href = href;
-    fillCard(el, name, sub);
-    return el;
   }
 
   /* `type="button"`, which is not decoration: these live inside the page and a
@@ -1900,9 +1768,8 @@ export async function createMapGlobe({
   /* ---- the trips --------------------------------------------------------- */
   for (const trip of shown) {
     const [lat, lon] = visited[trip.id]!.at;
-    const el =
-      tripCards === 'button' ? cardButton(trip.label, trip.when) : cardLink(trip.href, trip.label, trip.when);
-    if (tripCards === 'button') el.dataset.mapglobeTrip = trip.id;
+    const el = cardButton(trip.label, trip.when);
+    el.dataset.mapglobeTrip = trip.id;
     addLabel({
       el,
       at: [lon, lat],
@@ -1925,8 +1792,8 @@ export async function createMapGlobe({
      on, and switching it off again never re-requests it.
 
      This is what carries the "no third-party byte" property now that the mode
-     which guaranteed it by drawing nothing is gone: `explore` opens on two
-     local files, and the reader chooses when that stops being true.
+     which guaranteed it by drawing nothing is gone: a globe opened on local
+     layers stays local, and the page chooses when that stops being true.
 
      That granularity is the difference between a filter row and a menu of
      downloads: a reader who wants rivers should not also pay 82 KB for borders,
@@ -2064,7 +1931,7 @@ export async function createMapGlobe({
         .then(retier)
         .catch((error: unknown) => {
           // A layer that will not load is a plainer globe, not a broken page —
-          // the same rule index.ts applies to the engine as a whole.
+          // the same rule showcase.ts applies to the engine as a whole.
           console.error(`mapglobe: the ${layer} layer could not be loaded`, error);
         }),
     );
@@ -2260,11 +2127,8 @@ export async function createMapGlobe({
   }
 
   function reserved(rect: DOMRect): Box[] {
-    const frame = reserveRoot ?? host.parentElement;
-    if (!frame) return [];
-
     const boxes: Box[] = [];
-    for (const el of frame.querySelectorAll<HTMLElement>(
+    for (const el of reserveRoot.querySelectorAll<HTMLElement>(
       '[data-mapglobe-reserve], .maplibregl-ctrl-attrib',
     )) {
       const box = el.getBoundingClientRect();
@@ -2743,21 +2607,53 @@ export async function createMapGlobe({
   map.on('render', declutter);
 
   /* ---- who gets the wheel ------------------------------------------------ */
-  /* MapLibre calls preventDefault on the wheel, which stops the *browser* scrolling — but this
-     site scrolls with Lenis, which has its own window listener that
-     preventDefault does nothing about, so the page moved while the map zoomed.
-     Lenis honours data-lenis-prevent on an ancestor of the event target.
-     Crucially the attribute comes back OFF at either zoom limit, so scrolling
-     past the closest or furthest point hands the wheel back to the page instead
-     of trapping it under the cursor. */
-  const updateWheelOwner = (deltaY: number): void => {
-    const zoom = map.getZoom();
-    const canZoom = deltaY < 0 ? zoom < map.getMaxZoom() - 0.01 : zoom > map.getMinZoom() + 0.01;
-    if (canZoom) host.dataset.lenisPrevent = '';
-    else delete host.dataset.lenisPrevent;
-  };
+  /* THE PAGE, unless Ctrl or ⌘ is held (2 Dec 2026, author's request). The map
+     used to take every wheel it could still zoom with and hand it back only at
+     either zoom limit, so a reader scrolling down the travel page who reached
+     the map with the cursor zoomed the whole earth out before the page moved
+     again — or had to move the mouse off it. This is the rule Google Maps calls
+     cooperative gestures: a plain wheel scrolls the page, Ctrl or ⌘ + wheel
+     zooms the map, and so does a trackpad pinch, which browsers send as a
+     wheel with Ctrl held.
 
-  host.addEventListener('wheel', (event) => updateWheelOwner(event.deltaY), { passive: true });
+     Done by switching MapLibre's scroll zoom off for a plain wheel BEFORE its
+     own listener sees the event: this runs in the capture phase on the
+     container, and MapLibre listens on the canvas container inside it. A
+     disabled handler leaves the event alone, so it bubbles on to Lenis's
+     window listener and the page scrolls exactly as it does everywhere else.
+     Stopping the event instead would cut Lenis out as well, and the page would
+     scroll natively over the map and smoothly everywhere else.
+
+     A zooming wheel still sets `data-lenis-prevent`, which Lenis honours on an
+     ancestor of the target, because MapLibre's preventDefault stops the
+     browser scrolling but not Lenis. Lenis already ignores a wheel with Ctrl
+     held, but not one with ⌘, so on a Mac the page would scroll as the map
+     zoomed.
+
+     FULL SCREEN zooms with a plain wheel: behind a map that fills the screen
+     there is no page to scroll.
+
+     MapLibre's own `cooperativeGestures` option is not used because it is two
+     rules in one: it also stops one finger moving the map on a touch screen,
+     which is a separate decision about phones. */
+  const wheelZooms = (event: WheelEvent): boolean =>
+    event.ctrlKey || event.metaKey || Boolean(document.fullscreenElement?.contains(host));
+
+  host.addEventListener(
+    'wheel',
+    (event) => {
+      const zooms = wheelZooms(event);
+      if (zooms) {
+        map.scrollZoom.enable();
+        host.dataset.lenisPrevent = '';
+      } else {
+        map.scrollZoom.disable();
+        delete host.dataset.lenisPrevent;
+      }
+      onWheel?.(zooms);
+    },
+    { capture: true, passive: true },
+  );
   host.addEventListener('pointerleave', () => {
     delete host.dataset.lenisPrevent;
   });
@@ -2770,8 +2666,8 @@ export async function createMapGlobe({
 
      There were four modes until 7 Sep 2026, and three of them were the same
      globe at the same scale. Switching between those deliberately did NOT move
-     the camera; with `explore` the only globe left, that behaviour now lives
-     entirely in the filter chips, which change what is drawn and never where
+     the camera; with `combined` the only globe left, that behaviour now lives
+     entirely in the layer switches, which change what is drawn and never where
      the reader is looking. Only `terrain` is a journey, and only a return from
      it flies home. */
 
@@ -2926,22 +2822,11 @@ export async function createMapGlobe({
     for (const id of TRIP_LAYERS) {
       map.setLayoutProperty(id, 'visibility', trips ? 'visible' : 'none');
     }
-    /* Every route at once, in every globe view including Terrain — which used
-       to be the exception written out here, because Terrain 1 and Terrain 2
-       hid the other nine as sub-pixel specks in other countries and Terrain 4
-       did not. Only Terrain 4 survived (14 Sep 2026), so the condition is gone
-       rather than inverted, and the reasoning that earned it is why: this view
-       exists to be navigated. At its region scale a neighbouring walk is
-       genuinely in frame — three of these routes are legs of one trek up the
-       same valley — and the objection it was built for was that reaching
-       another route meant zooming out. A line the reader can see beside the one
-       they are on is the cheapest possible answer to that, and the routes off
-       in other countries are off the edge of the frame, which costs nothing.
-       The focused route still draws its own track over the top, so "this one"
-       and "the others" stay two different marks. */
-    const others = routes;
+    /* Every route at once, on the globe and on terrain mode's overview. A
+       focused route in terrain mode draws its own track instead, and
+       `showsTrails` is false there, so the other nine are not drawn. */
     for (const id of OVERVIEW_LAYERS) {
-      map.setLayoutProperty(id, 'visibility', others ? 'visible' : 'none');
+      map.setLayoutProperty(id, 'visibility', routes ? 'visible' : 'none');
     }
     /* The routes have to BE there before they can be drawn, and in `combined`
        nothing else will have asked for them. Same shape as `ensureData` for the
@@ -2953,20 +2838,15 @@ export async function createMapGlobe({
        somewhere in Johor — not wrong exactly, but a mark that answers no
        question the globe is being asked, and it competes with the footprints
        that do. On the overview it would be one route drawn twice. */
-    /* AND in the `All` tab's Terrain view, which is the point of it: it frames
-       exactly one route on real ground. `routes` gates it as well, so the
-       Trails content chip still switches every route off — including this one,
-       which then leaves a bare mountainside, and that is the right reading of
-       "show me no routes". */
-    const oneTrack = focused && ((!globe && !overview) || (terrainView() && routes));
+    const oneTrack = !globe && focused !== null;
     for (const id of TRACK_LAYERS) {
       map.setLayoutProperty(id, 'visibility', oneTrack ? 'visible' : 'none');
     }
-    /* The detail card follows the track, not `focused`: a route the Terrain
-       view remembers while the reader is back on the flat globe is not on the
-       map, and a card describing it would be describing nothing on screen.
-       Only a change is reported — this runs on every layer and content click
-       too, and the page rebuilds a card when it hears this. */
+    /* The page's subject follows the track, not `focused` (written for the
+       original section's detail card): a route terrain mode remembers while
+       the reader is back on the globe is not on the map, and a panel
+       describing it would be describing nothing on screen. Only a change is
+       reported — this runs on every layer and content click too. */
     const subject = oneTrack ? focused : null;
     if (subject !== reported) {
       reported = subject;
@@ -2974,7 +2854,7 @@ export async function createMapGlobe({
     }
     /* Here rather than at each call site: every path that can change which
        route is the subject already ends up in this function — loadTrail,
-       showPlace, showOverview, setView, setContent and setLayers alike. */
+       showOverview, applyMode, setContent and setLayers alike. */
     paintTrails();
 
     const active = activeLayers();
@@ -2994,23 +2874,8 @@ export async function createMapGlobe({
        it does so unasked: this is the mode that fetches elevation, the reader
        came here for terrain, and the routes are the only marks on the map
        whose surroundings are the point. The globe shades nothing unless the
-       chip says otherwise.
-
-       AND THE `All` TAB'S TERRAIN VIEW SHADES UNASKED TOO (10 Sep 2026),
-       for the same reason the overview does and one more: a tilt with no
-       shading under it is a flat map at an awkward angle, so a control called
-       Terrain that only moved the camera would not show any. Note what this
-       does NOT do — it does not add `relief` to `chosen`. The reader's own
-       filter set is left exactly as they left it and comes back when the view
-       goes flat, which is the same two-axes split the site's theme keys use.
-       The chip is marked on and disabled while this is up; see markLayers in
-       index.ts, and the note there for why disabling beats leaving a control
-       that cannot control. */
+       Relief layer is on. */
     if (current === 'terrain') setHillshade(focused ? 'terrain' : 'globe');
-    /* The terrain view takes the harder setting terrain mode uses on a single
-       ridge, because it is at a single ridge's scale and the gentle one
-       disappears there. */
-    else if (terrainView()) setHillshade('terrain');
     else setHillshade(active.has('relief') ? 'globe' : null);
 
     retier();
@@ -3039,11 +2904,9 @@ export async function createMapGlobe({
    */
   function attachTerrainWhenSettled(): void {
     const attach = (): void => {
-      /* A single route only — in terrain mode, or in the `All` tab's Terrain
-         view, which is the same picture with the trips and the layer chips
-         left on. Terrain mode's OVERVIEW stays on the globe, and so does a
-         flat `All`. See the note below. */
-      if (!(current === 'terrain' && focused) && !terrainView()) return;
+      /* A single route in terrain mode only. Terrain mode's OVERVIEW stays on
+         the globe, and so does `combined`. See the note in applyMode. */
+      if (current !== 'terrain' || !focused) return;
       map.setProjection({ type: 'mercator' });
       /* The source, here rather than only in applyMode. Opening the page
          straight into terrain mode draws its route BEFORE the first applyMode
@@ -3059,88 +2922,11 @@ export async function createMapGlobe({
     else attach();
   }
 
-  /**
-   * Arrive in the `All` tab's Terrain view.
-   *
-   * It is the only camera on the page that REQUIRES a route: it exists to put
-   * one walk on real ground, and there is nothing to frame without one. So
-   * unlike terrain mode — where CLAUDE.md records that picking a default is
-   * exactly what the overview exists not to do — a default here is forced, and
-   * the order of preference is what makes it defensible: whatever the reader
-   * was last looking at, and only then the first in the manifest.
-   *
-   * A manifest with no routes at all leaves the camera alone. Flying somewhere
-   * empty says less than staying put, which is the same call `showOverview`
-   * makes for the same reason.
-   */
-  async function openTerrainView(animate: boolean, target: MapTrail | null = null): Promise<void> {
-    /* A route the reader named on their way in — a card or an index row clicked
-       on the flat globe, which moves the switch to Terrain rather than
-       leaving the tab (14 Sep 2026). That IS the reader choosing a walk, so it
-       is the one arrival that drills; `drilled` is left to `loadTrail`, which
-       sets it from its own third argument.
-
-       Before the preferences below, not after: a route that was clicked outranks
-       the trip, the focused route and the stored id alike, because it is the
-       only one of the four the reader asked for in the same gesture. */
-    if (target) {
-      await loadTrail(target, animate, true).catch((error: unknown) => {
-        console.error('mapglobe: the route a terrain view was aimed at could not be drawn', error);
-      });
-      return;
-    }
-
-    /* Terrain arrives at the region, always. Resuming it halfway drilled in
-       would make the same control show two different pictures depending on
-       where the reader had been, which is the property the view switch exists
-       not to have. */
-    drilled = false;
-
-    /* A trip the reader picked from the index outlives a trip out to the globe
-       and back, exactly as a route does. Checked first because when it is set
-       there is no focused route to fall back on — `showPlace` cleared it. */
-    if (place) {
-      await showPlace(place.id, animate);
-      return;
-    }
-
-    if (focused) {
-      fitTrack(animate);
-      return;
-    }
-    /* The route the page handed over — whatever the reader last looked at,
-       under `mapglobe-trail`, which the Trails tab writes too — and only then
-       the first in the manifest. One answer to "which route", wherever it was
-       given. */
-    const opening = trail ?? trails[0];
-    if (!opening) return;
-    /* `false` is the third argument, and it is what makes Terrain open at the
-       region rather than on the walk. Arriving in a view is not the reader
-       drilling into anything; only a click on a route is. */
-    await loadTrail(opening, animate, false).catch((error: unknown) => {
-      console.error('mapglobe: the opening route for a terrain view could not be drawn', error);
-    });
-  }
-
   function applyMode(next: MapMode, animate: boolean): void {
     const wasGlobe = current !== 'terrain';
-    /* Read BEFORE `current` moves. Leaving `All` while its Terrain view is up
-       means leaving a ridge at z11 in mercator with a terrain mesh attached,
-       which is a journey home rather than a change of angle — and the test for
-       it stops being true the moment `current` is reassigned. */
-    const wasMesh = terrainView();
     current = next;
 
     if (next !== 'terrain') {
-      /* The Terrain view is a globe MODE with a mercator camera, so it leaves
-         before the three lines below get a chance to put the sphere back. */
-      if (terrainView()) {
-        applyLayers();
-        ensureTerrainSource();
-        void openTerrainView(animate);
-        return;
-      }
-
       // Detach BEFORE going back to the globe, for the reason above — the order
       // of these three lines is the whole point of them.
       map.setTerrain(null);
@@ -3148,25 +2934,20 @@ export async function createMapGlobe({
       map.setProjection({ type: 'globe' });
 
       // Same globe, same scale: leave the camera where the reader put it. Only
-      // arriving back from terrain MODE — or from the Terrain view, which is
-      // the same picture with the trips left on — is a journey home.
-      if (!wasGlobe || wasMesh) {
-        const home = { ...GLOBE_HOME, ...viewAngle() };
+      // arriving back from terrain mode is a journey home.
+      if (!wasGlobe) {
+        const home = { ...GLOBE_HOME, ...FLAT };
         if (animate) map.flyTo({ ...home, duration: 2200, essential: true });
         else map.jumpTo(home);
         return;
       }
 
-      /* Globe to globe keeps its centre and its zoom, and the ANGLE is not
-         either of those — it belongs to the tab being entered. `explore` is
-         always flat and `combined` is whatever its view switch last said, so
-         crossing between them has to tilt or level the camera even though the
-         reader has not moved. Skipped when it already matches, so switching
-         tabs at the same angle stays the no-op it has always been. */
-      const angle = viewAngle();
-      if (map.getPitch() !== angle.pitch || map.getBearing() !== angle.bearing) {
-        if (animate) map.easeTo({ ...angle, duration: 900, essential: true });
-        else map.jumpTo(angle);
+      /* Globe to globe keeps its centre and its zoom, but the globe is flat, so
+         a camera a tour or a trip left pitched is levelled. Skipped when it is
+         already flat, so asking for the mode the map is in stays a no-op. */
+      if (map.getPitch() !== FLAT.pitch || map.getBearing() !== FLAT.bearing) {
+        if (animate) map.easeTo({ ...FLAT, duration: 900, essential: true });
+        else map.jumpTo(FLAT);
       }
       return;
     }
@@ -3229,22 +3010,20 @@ export async function createMapGlobe({
   /**
    * The angle a camera fit arrives at.
    *
-   * Terrain mode's fits carry its pitch and bearing; a globe mode's carry
+   * Terrain mode's fits carry its pitch and bearing; the globe's carry
    * nothing, which leaves the camera's own — flying the globe to a pitched
    * camera would tilt the whole earth. The same group card is clickable in both
    * `terrain` and `combined`, which is why this is a function rather than a
    * constant spread at each call site.
    */
   function fitAngle(): { pitch?: number; bearing?: number } {
-    if (current === 'terrain') return TRAILS_VIEW;
-    return terrainView() ? viewAngle() : {};
+    return current === 'terrain' ? TRAILS_VIEW : {};
   }
 
   function setLayers(next: MapLayer[]): void {
     chosen = new Set(next);
-    // Both globe modes read the set — the chips are the same chips — so only
-    // terrain ignores it, where the change is remembered and costs nothing
-    // until the reader switches back.
+    // Only the globe reads the set. Terrain ignores it, and the change is
+    // remembered and costs nothing until the reader switches back.
     if (current !== 'terrain') applyLayers();
   }
 
@@ -3260,71 +3039,11 @@ export async function createMapGlobe({
     if (current === 'combined') applyLayers();
   }
 
-  /**
-   * The angle `combined` looks from (10 Sep 2026, author's request).
-   *
-   * `easeTo` with nothing but a pitch and a bearing, which is the whole point
-   * of this control: the centre and the zoom are the reader's and are not
-   * touched, so whatever they had spun to and framed is still framed when the
-   * camera tilts. A `flyTo` would re-frame it; `jumpTo` would snap. 900ms is
-   * short enough not to feel like a journey — this is not the two-second
-   * departure a mode change is — and long enough that the horizon arriving
-   * reads as the camera leaning rather than as a new picture.
-   *
-   * `applyLayers` first, so the shading is already on the land the camera is
-   * tilting over rather than appearing a second after it settles.
-   *
-   * Stored whatever the mode, applied only in the one that reads it, exactly as
-   * setLayers and setContent are. A reader who puts `All` on Terrain, goes to
-   * look at a route and comes back finds it on Terrain; one who does it and
-   * switches to `Trips` sees no change at all, because `explore` is always flat.
-   *
-   * THE `easeTo` AT THE FOOT IS NOW UNREACHABLE-BY-DESIGN, and it is kept
-   * deliberately. With four views there were two flat ones, and moving between
-   * them was an ease in place — the reader's centre and zoom preserved while
-   * the camera leaned. With `tilted` gone every remaining transition is
-   * globe↔Terrain, so `wasMesh` or `terrainView()` catches all of them and this
-   * line is the flat→flat case of a pill that has one flat position. It costs
-   * a line, it is the correct behaviour if a second flat view is ever added
-   * back, and deleting it would leave `setView` silently doing nothing at all
-   * in that case.
-   */
-  function setView(next: MapView, target: MapTrail | null = null): void {
-    /* Read before `view` moves, for the same reason applyMode reads it before
-       `current` does: leaving Terrain is a flight home, and after the
-       assignment there is no way to tell which direction this was. With two
-       positions left it is the only thing this variable is still for. */
-    const wasMesh = terrainView();
-    view = next;
-    if (current !== 'combined') return;
-
-    applyLayers();
-
-    if (terrainView()) {
-      ensureTerrainSource();
-      void openTerrainView(true, target);
-      return;
-    }
-
-    // Back to the sphere. Detach first — the order is the same requirement
-    // applyMode documents, and for the same MapLibre reason.
-    map.setTerrain(null);
-    map.setProjection({ type: 'globe' });
-
-    if (wasMesh) {
-      /* From a ridge at z11 the world has to be flown back to. There is nothing
-         to preserve: the centre and zoom the reader had on the globe were
-         replaced by the route's when they entered the Terrain view. */
-      map.flyTo({ ...GLOBE_HOME, ...viewAngle(), duration: 2000, essential: true });
-      return;
-    }
-
-    /* Flat to flat — see the note above for why this is kept with one flat
-       position left. The property it protects is that the centre and the zoom
-       are the reader's, so whatever they had spun to is still framed. */
-    map.easeTo({ ...viewAngle(), duration: 900, essential: true });
-  }
-
+  /* `setView` stood here: the angle `combined` looked from, flat or the
+     original section's Terrain view, a pitched mercator camera on one route
+     with a real mesh, at a route's region and then at the route. It went with
+     that section on 2 Dec 2026, and so did `openTerrainView`, `drilled` and
+     the region growth. The showcase's own Terrain view is terrain MODE. */
 
   /* ---- the routes --------------------------------------------------------- */
   /**
@@ -3337,47 +3056,6 @@ export async function createMapGlobe({
 
   /** What `onSubject` was last told, so it is only told about changes. */
   let reported: MapTrail | null = null;
-
-  /**
-   * The Terrain view only: whether the reader has drilled from the region to
-   * the one route inside it.
-   *
-   * A boolean rather than a second view id, because the two scales are one
-   * view's before-and-after rather than two things to choose between. The pill
-   * would otherwise need a second Terrain position to say what one click on a
-   * route card already says, and the reader would have to know to move it.
-   * That is not hypothetical — those two positions EXISTED, as Terrain 1 and
-   * Terrain 2, and cutting them to this one boolean is what the author asked
-   * for on 14 Sep 2026.
-   */
-  let drilled = false;
-
-  /**
-   * What a terrain view is aimed at when that is a TRIP rather than a route.
-   *
-   * Mutually exclusive with `focused` by construction: `showPlace` clears the
-   * route and empties its track, and `loadTrail` clears the place. Exactly one
-   * thing is the subject, so exactly one row of the index rail is marked, and
-   * there is never a track drawn for a route the reader is not looking at.
-   *
-   * It is NOT persisted, unlike the route under `mapglobe-trail`. The stored
-   * key answers "which route", and a place is how the reader gets between
-   * routes rather than an answer to that question — so a reload comes back to
-   * the walk they were reading, which is the thing worth returning to.
-   */
-  let place: MapTrip | null = null;
-
-  /**
-   * Where each drawn route is, by id — filled in by `buildOverview` as the
-   * geometry lands.
-   *
-   * Only `placeBounds` reads it, and only because a trip's ground is its
-   * footprint UNION the walks taken there. Deriving it from the geometry rather
-   * than carrying an extent in the manifest is the same rule `MapTrail` states:
-   * a second copy of where a route is could disagree with the line on the map,
-   * and would be believed.
-   */
-  const routeBounds = new Map<string, LngLatBounds>();
 
   /**
    * Where the drawn track is, or null when nothing is drawn.
@@ -3482,8 +3160,6 @@ export async function createMapGlobe({
     for (const row of settled) {
       if (!row || row.coords.length < 2) continue;
       const bounds = boundsOf(row.coords);
-      // What `placeBounds` reads to fold a trip's walks into its own ground.
-      routeBounds.set(row.trail.id, bounds);
       plots.push({
         trail: row.trail,
         coords: row.coords,
@@ -3595,10 +3271,10 @@ export async function createMapGlobe({
   /**
    * One route's card.
    *
-   * It carries `data-mapglobe-trail`, which is the same attribute the picker's
-   * chips carry — so the page's own delegated click handler picks the route up
-   * without the engine having to know anything about the panel below the map,
-   * and the two paths into a route cannot drift apart. See index.ts.
+   * It carries `data-mapglobe-trail`, so the page's own delegated click handler
+   * picks the route up without the engine having to know anything about the
+   * page. The showcase's handler reads it beside its own `data-xp-trail`, which
+   * its panel's tiles carry, so the two paths into a route cannot drift apart.
    */
   function addTrailLabel(plot: Plot, area: Area): void {
     const { trail } = plot;
@@ -3763,88 +3439,11 @@ export async function createMapGlobe({
     retier();
   }
 
-  /** Both track sources emptied and the extent forgotten — what a place has
-      instead of a route. Nothing flies anywhere; the caller does that. */
-  function emptyTrack(): void {
-    source('track').setData(EMPTY);
-    source('track-ends').setData(EMPTY);
-    trackBounds = null;
-  }
-
-  /**
-   * A trip's ground: its built-up footprint, plus every walk taken on it.
-   *
-   * The union rather than either half, and Chengdu is why. Its footprint is the
-   * city; its three recorded walks are legs of one trek 100 km west of it, up
-   * the Changping valley. Framing the footprint alone puts the reader on the
-   * Sichuan basin with the mountains they came to see off the edge of the
-   * frame, and framing the walks alone drops the place the trip is named after.
-   *
-   * A route whose geometry has not arrived yet is simply left out, which is why
-   * `showPlace` waits for it when it is coming. Null when there is nothing to
-   * frame at all — a trip with no footprint in `visited.json` and no route —
-   * so the caller leaves the camera alone rather than flying to the null island.
-   */
-  function placeBounds(trip: MapTrip): LngLatBounds | null {
-    const ring = visited[trip.id]?.ring;
-    const box = ring ? boundsOf(ring) : new LngLatBounds();
-    for (const outline of visited[trip.id]?.more ?? []) box.extend(boundsOf(outline));
-    let known = Boolean(ring);
-
-    for (const id of walkedOn[trip.id] ?? []) {
-      const route = routeBounds.get(id);
-      if (!route) continue;
-      box.extend(route);
-      known = true;
-    }
-
-    return known ? box : null;
-  }
-
-  /**
-   * Aim a terrain view at a trip — the index rail's other kind of row.
-   *
-   * The five trips with no recorded route in them are the reason this exists at
-   * all: "show me Tokyo" cannot be expressed as "load Tokyo's first route", and
-   * a rail that listed eight places and let you click three of them would be
-   * worse than one that listed none.
-   *
-   * The wait is for the routes, not for the map. A trip's walks are part of its
-   * ground and they can be a hundred kilometres from its footprint, so a fit
-   * computed before they land would frame the city and then never correct
-   * itself. `applyLayers` has already asked for them by the time this waits.
-   */
-  async function showPlace(id: string, animate = true): Promise<void> {
-    const trip = trips.find((row) => row.id === id);
-    if (!trip) return;
-
-    place = trip;
-    focused = null;
-    drilled = false;
-    emptyTrack();
-    applyLayers();
-
-    if (showsTrails()) await ensureAllTrails();
-    // The reader can pick something else, or leave, while the geometry is in
-    // flight. Whatever they did last wins — same guard as `showOverview`.
-    if (place !== trip) return;
-
-    const box = placeBounds(trip);
-    if (!box) return;
-
-    map.fitBounds(grow(box, PLACE_GROWTH), {
-      padding: framePadding(),
-      /* A place is capped for the same reason a route is. None of the eight is
-         small enough to reach it today — the tightest is Phuket's footprint
-         with one walk folded in — but a trip whose footprint is a village
-         would over-zoom exactly as Cape Krathing did. */
-      maxZoom: TRACK_MAX_ZOOM,
-      ...fitAngle(),
-      duration: animate ? 2000 : 0,
-      essential: true,
-    });
-    attachTerrainWhenSettled();
-  }
+  /* `showPlace` stood here, with `placeBounds` and the route extents it read:
+     the original section's index rail aimed its Terrain view at a TRIP, framing
+     the trip's footprint together with the walks taken on it. It went with that
+     section on 2 Dec 2026, and so did the `walkedOn` option, which nothing else
+     in the engine read. */
 
   function setTrailFilter(ids: readonly string[] | null): void {
     const next = ids ? new Set(ids) : null;
@@ -3862,9 +3461,6 @@ export async function createMapGlobe({
   /** Leave a route for the view of all of them. */
   function showAllTrails(animate = true): Promise<void> {
     focused = null;
-    // The overview is every route and no place. A place left set here would be
-    // where `All` flew to on the way back, which is not what was asked for.
-    place = null;
     applyMode('terrain', animate);
     return ensureAllTrails();
   }
@@ -3894,51 +3490,19 @@ export async function createMapGlobe({
   }
 
   /**
-   * Put the camera on the drawn track.
+   * Frame the drawn route, in terrain mode — the only mode that draws one.
    *
-   * The padding scales with the frame rather than sitting at a fixed 80px: at
-   * 390px that would be 160 of the 390 given away to margin, and a 20 km run
-   * would be fitted into the strip left over.
+   * TRAIL_GROWTH wider than the route's own extent, at terrain mode's angle.
+   * The padding is `framePadding()`, which scales with the frame and steps
+   * clear of the page's controls, rather than a fixed 80px: at 390px that
+   * would be 160 of the 390 given away to margin.
    */
-  /**
-   * Frame the drawn route.
-   *
-   * `factor` is how much wider than the route's own extent to frame — 1 is the
-   * route filling the frame, and the two callers that pass more are the Terrain
-   * view on arrival and the Trails tab's own widened fit. It went from a bare
-   * `fitBounds` to this on 10 Sep 2026; the padding, pitch and bearing are
-   * unchanged.
-   *
-   * The angle comes from `fitAngle()` rather than the literal 62/-22 that used
-   * to be written here. Those were a duplicate of TRAILS_VIEW that happened to
-   * agree with it, and the `All` tab's Terrain view needs the same angle from
-   * the same place — a third copy is how one of them ends up half a degree off.
-   */
-  /**
-   * How much wider than the route's own extent to frame it, by whoever is
-   * asking. One number, three answers, and no call site passes it — a fit that
-   * had to be told its own scale is a fit that can be told the wrong one.
-   */
-  function trackFactor(): number {
-    /* The Terrain view's two scales, and the one place the difference between
-       them lives. It ARRIVES at the region — the author's spec — and tightens
-       to the walk itself once the reader has picked one. `drilled` is reset on
-       every arrival in the view, so leaving it and coming back starts wide
-       again rather than resuming halfway down. */
-    if (terrainView()) return drilled ? 1 : REGION_GROWTH;
-    return current === 'terrain' ? TRAIL_GROWTH : 1;
-  }
-
   function fitTrack(animate: boolean): void {
     if (!trackBounds) return;
-    const factor = trackFactor();
-    map.fitBounds(factor === 1 ? trackBounds : grow(trackBounds, factor), {
+    map.fitBounds(grow(trackBounds, TRAIL_GROWTH), {
       padding: framePadding(),
-      /* The cap only ever pulls the camera BACK, so the wide arrival scales are
-         untouched by it — the widest REGION_GROWTH fit lands at z9.4, four
-         levels away. It binds on the drilled frame of the three smallest
-         routes, and on the Trails tab's own single-route fit, which had the
-         same problem more mildly. */
+      /* The cap only ever pulls the camera BACK. It binds on the three
+         smallest routes; see TRACK_MAX_ZOOM. */
       maxZoom: TRACK_MAX_ZOOM,
       ...fitAngle(),
       duration: animate ? 2000 : 0,
@@ -3949,22 +3513,10 @@ export async function createMapGlobe({
     attachTerrainWhenSettled();
   }
 
-  /**
-   * `drill` belongs to the `All` tab's Terrain view, and it is what tells "the
-   * reader chose this walk" apart from "this view had to open on something".
-   * Only the first tightens the frame from the region to the route; see
-   * `trackFactor`. The globe and terrain MODE ignore it, and the arrival paths
-   * pass false.
-   */
-  async function loadTrail(trail: MapTrail, animate = true, drill = true): Promise<void> {
+  async function loadTrail(trail: MapTrail, animate = true): Promise<void> {
     const coords = await trailGeometry(trail);
 
     focused = trail;
-    /* One subject at a time. A route and a place cannot both be what the view
-       is aimed at, and leaving a stale place set would mark a row in the index
-       for somewhere the camera is not. */
-    place = null;
-    drilled = drill;
     drawTrack(coords);
 
     /* Coming from the globe, applyMode does the flying — it reads `trackBounds`
@@ -3973,19 +3525,13 @@ export async function createMapGlobe({
        ridge instead of jumping to it: the second fit used to start from the
        destination the first one had already jumped to, so the animation had
        nowhere to go. */
-    /* `!terrainView()` is what keeps a route picked inside the `All` tab IN the
-       `All` tab (10 Sep 2026). Without it, choosing a route from a card on a
-       Terrain view would fly to the ridge and land the reader in the Trails tab,
-       having silently changed their mode, their panel and what is on the map —
-       for a click that meant "show me this one, here". */
-    if (current !== 'terrain' && !terrainView()) {
+    if (current !== 'terrain') {
       applyMode('terrain', animate);
       return;
     }
 
-    // Already somewhere that frames one route: the overview handing over to
-    // one, one handing over to another, or the Terrain view being re-aimed. The
-    // layers change, the mode does not.
+    // Already in terrain mode: the overview handing over to one route, or one
+    // route handing over to another. The layers change, the mode does not.
     applyLayers();
     fitTrack(animate);
   }
@@ -3996,28 +3542,16 @@ export async function createMapGlobe({
      replace a route with an empty hillside. Exactly one route is on the map at
      any time now, and the way to change it is to pick another. */
 
-  /* Terrain mode's opening view is drawn BEFORE the first applyMode rather
-     than after it, whichever of the two it is. applyMode reads `focused` and
-     `trackBounds` to decide where the camera goes, so in this order the map
-     arrives already framed; the other way round it would frame the Taiwan
-     placeholder and then jump once the geometry landed.
-
-     The overview is awaited for the same reason — its camera is the extent of
-     ten routes, and that is not known until they are in hand. */
-  if (mode === 'terrain') {
-    if (trail) {
-      await loadTrail(trail, false).catch((error: unknown) => {
-        // A route that will not load is the placeholder ridge, not a broken page.
-        console.error('mapglobe: the opening route could not be drawn', error);
-      });
-    } else {
-      await ensureAllTrails();
-    }
-  }
+  /* A map opened straight into terrain mode opens on the overview, awaited
+     BEFORE the first applyMode: its camera is the extent of every route, and
+     that is not known until they are in hand. (It could also open on one
+     route, through a `trail` option the original section used to restore the
+     route a reader had left on. That went on 2 Dec 2026.) */
+  if (mode === 'terrain') await ensureAllTrails();
 
   applyMode(mode, false);
 
-  /* ---- the detail card's two hooks into the map ---------------------------- */
+  /* ---- the probe and the drawn-on line: the page's hooks into the track ----- */
   function setProbe(at: [number, number] | null): void {
     source('probe').setData(
       at
@@ -4029,22 +3563,18 @@ export async function createMapGlobe({
     );
   }
 
-  /**
-   * The series the track is currently coloured by, or null for the flat
-   * accent. Kept so `refreshTheme` can re-derive the ramp — the colours in a
-   * `line-gradient` expression are literals, and a theme change would
-   * otherwise leave a route painted in the old theme's ink.
-   */
-  let trackSeries: number[] | null = null;
-
-  /** Stops in the gradient. More than this is invisible on a 3px line, and an
-      expression with 900 literal colours is one MapLibre has to re-evaluate
-      per tile. */
-  const GRADIENT_STOPS = 48;
-
   /** How much of the track the flyover has drawn, or null for all of it. */
   let reveal: number | null = null;
 
+  /**
+   * The track's `line-gradient`: the flyover's drawn-on line, or nothing.
+   *
+   * Kept a function so `refreshTheme` can call it, because the colours in a
+   * `line-gradient` expression are literals and a theme change would otherwise
+   * leave a half-drawn route in the old theme's ink. It also coloured the whole
+   * line by height for the original section's Colour view, through
+   * `colourTrack`, until 2 Dec 2026.
+   */
   function paintGradient(): void {
     if (reveal !== null) {
       /* The walked part in the accent and the rest not at all. `step` rather
@@ -4064,36 +3594,11 @@ export async function createMapGlobe({
       ]);
       return;
     }
+    /* `undefined` rather than `null`: MapLibre's `setPaintProperty` treats the
+       two the same way — the property is unset and the layer falls back to
+       `line-color` — but the typings only admit one of them. */
     map.setPaintProperty('track-casing', 'line-gradient', undefined);
-    if (!trackSeries || trackSeries.length < 2) {
-      /* `undefined` rather than `null`: MapLibre's `setPaintProperty` treats
-         the two the same way — the property is unset and the layer falls back
-         to `line-color` — but the typings only admit one of them. */
-      map.setPaintProperty('track', 'line-gradient', undefined);
-      return;
-    }
-    const n = Math.min(GRADIENT_STOPS, trackSeries.length);
-    const stops: (number | string)[] = [];
-    for (let k = 0; k < n; k++) {
-      const at = k / (n - 1);
-      const v = trackSeries[Math.round(at * (trackSeries.length - 1))]!;
-      /* Accent at the bottom of the range, the page's ink at the top. The
-         accent is the route's own colour, so the lowest ground on it looks
-         exactly as a route looks; everything above steps toward the text
-         colour, which is "more ink" in light and in dark alike. */
-      stops.push(at, mix(p.visited, p.ink, Math.min(1, Math.max(0, v))));
-    }
-    map.setPaintProperty('track', 'line-gradient', [
-      'interpolate',
-      ['linear'],
-      ['line-progress'],
-      ...stops,
-    ]);
-  }
-
-  function colourTrack(values: number[] | null): void {
-    trackSeries = values;
-    paintGradient();
+    map.setPaintProperty('track', 'line-gradient', undefined);
   }
 
   /* ---- theme -------------------------------------------------------------- */
@@ -4230,7 +3735,7 @@ export async function createMapGlobe({
     zoom?: number,
     padding: Partial<Record<'top' | 'right' | 'bottom' | 'left', number>> = {},
   ): Promise<void> {
-    const target = { ...GLOBE_HOME, ...(zoom === undefined ? {} : { zoom }), ...viewAngle() };
+    const target = { ...GLOBE_HOME, ...(zoom === undefined ? {} : { zoom }), ...FLAT };
     const pad = { ...NO_PADDING, ...padding };
     if (animate) map.flyTo({ ...target, padding: pad, duration: 2200 });
     else map.easeTo({ ...target, padding: pad, duration: 0 });
@@ -4284,15 +3789,9 @@ export async function createMapGlobe({
     setMode: (next) => applyMode(next, true),
     setLayers,
     setContent,
-    setView,
-    /* Wrapped rather than passed straight through: the internal function takes
-       a third argument, `drill`, which no caller outside the engine has any
-       business setting — a click on a route always means the reader chose it. */
-    loadTrail: (next, animate) => loadTrail(next, animate),
+    loadTrail,
     showAllTrails,
-    showPlace,
     setProbe,
-    colourTrack,
     refreshTheme,
     destroy: () => map.remove(),
     flyToTrip,

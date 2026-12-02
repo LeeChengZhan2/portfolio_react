@@ -183,12 +183,13 @@ at runtime — the routes included, which is why picking one costs a request to 
 nowhere else. Strava is reached only by Claude, through its connector, when a route is added;
 never by the build and never by the page.
 
-**The one third-party request on the page is elevation.** The original section asks for it only on
-demand: its Relief chip, the `All` tab's Terrain view and the Trails tab read DEM tiles from
-Mapterhorn. The redesigned section below it opens with relief ON (24 Nov 2026), so it asks as soon
-as its map starts, about a screen before it scrolls into view and never from the top of the page.
-Measured on arrival: 11 requests and 783 KB on a 1440px desktop, 5 and 411 KB at 390px. Nothing
-else requests anything outside this directory. Worth knowing before debugging the console: **Mapterhorn is a sparse pyramid** — a tile containing no land does not exist, so a
+**The one third-party request on the page is elevation.** The map opens with relief ON (24 Nov
+2026), so it reads DEM tiles from Mapterhorn as soon as it starts, and its Terrain view reads more.
+Since 2 Dec 2026 the map is the travel preview's first view, so it starts on arrival; a reader who
+chose the timeline's Gallery or Compact view never starts it at all. Measured on arrival:
+11 requests and 783 KB on a 1440px desktop, 5 and 411 KB at 390px. The original section, removed
+on 2 Dec 2026, opened with relief off and asked only on demand. Nothing else requests anything
+outside this directory. Worth knowing before debugging the console: **Mapterhorn is a sparse pyramid** — a tile containing no land does not exist, so a
 whole-globe view produces a handful of expected 404s. Measured: `0/0/0`, `2/3/1` and `6/53/26`
 return 200 while `3/0/0` and `6/54/28` return 404. MapLibre draws nothing where a tile is missing,
 which is the right answer for open ocean, and `engine.ts` filters those 404s out of its own error

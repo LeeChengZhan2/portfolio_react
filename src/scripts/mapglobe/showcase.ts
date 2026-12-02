@@ -1,12 +1,12 @@
 /**
- * Bootstrap for the SHOWCASE section — the redesigned MapLibre earth that sits
- * under the original one on /about/travel-preview (24 Nov 2026).
+ * Bootstrap for the SHOWCASE section — the redesigned MapLibre earth on
+ * /about/travel-preview (24 Nov 2026), and since 2 Dec 2026 the page's only map.
  *
  * Eager and deliberately tiny. It finds the section, waits until it is a screen
  * away, and only then imports the app, which imports the engine. A visitor who
- * reads the timeline and leaves pays for this file and nothing else — the same
- * deferral the original section gets from its own IntersectionObserver, and the
- * same reason neither is a React island.
+ * reads the timeline and leaves pays for this file and nothing else — the
+ * deferral an Astro island would give, without the React runtime an island
+ * costs to drive a canvas React never touches.
  *
  * The app and the engine are reached ONLY through dynamic imports. A static
  * value import from either would hoist MapLibre into the page's eager bundle;

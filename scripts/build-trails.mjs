@@ -73,37 +73,37 @@
  * descent and the range come from — they are just not shipped WITH THE LINE.
  *
  * THE PROFILE IS A THIRD FILE, NOT MORE COLUMNS ON THE LINE (16 Sep 2026).
- * The five route-detail views on the preview page — an elevation profile, the
- * per-kilometre splits, the line coloured by height, and the heart-rate trace —
- * all need the recording as a SERIES rather than as a shape, and a series wants
- * to be sampled by distance rather than by what Douglas-Peucker happened to
- * keep: a 2D simplification drops the top of a climb that lies on a straight
- * path, and a chart drawn from it would miss the summit. So the profile is
- * resampled from the FULL track at a fixed step along it — about 25 to 100 m,
- * chosen so every route lands at a few hundred samples, and stretched a little
- * so it divides the walk exactly — with the elevation and the clock
- * interpolated at each step and the heart rate taken from the nearest fix. It
- * is fetched only when one of those views is opened, so the line the map draws
- * costs exactly what it did before.
+ * A route's PROFILE is the recording as a SERIES rather than as a shape. The
+ * showcase draws its elevation chart and runs its flyover's clock off it, as
+ * the original section's five route-detail views did until that section was
+ * removed (2 Dec 2026). A series wants to be sampled by distance rather than by
+ * what Douglas-Peucker happened to keep: a 2D simplification drops the top of a
+ * climb that lies on a straight path, and a chart drawn from it would miss the
+ * summit. So the profile is resampled from the FULL track at a fixed step along
+ * it — about 25 to 100 m, chosen so every route lands at a few hundred samples,
+ * and stretched a little so it divides the walk exactly — with the elevation
+ * and the clock interpolated at each step and the heart rate taken from the
+ * nearest fix. It is fetched only when the page needs it, so the line the map
+ * draws costs exactly what it did before.
  *
  * ON A FETCHED ROUTE THE PROFILE RUNS TO STRAVA'S DISTANCE (30 Nov 2026). The
  * cumulative distance along the points is scaled to end at Strava's distance
  * before the step is chosen, the samples are taken and the splits are cut. The
- * original section's chart places each sample at index × step and its splits
- * count up their own metres, so without this Belumut's chart and splits would
- * run to 14.5 km under a figure reading 13.1. The scale is one factor for the
- * whole walk: a gap in the recording is shrunk with everything else rather than
- * found and dropped, so the split it falls in can come out long or short.
+ * original section's chart placed each sample at index × step and its splits
+ * counted up their own metres, so without this Belumut's chart and splits would
+ * have run to 14.5 km under a figure reading 13.1. The scale is one factor for
+ * the whole walk: a gap in the recording is shrunk with everything else rather
+ * than found and dropped, so the split it falls in can come out long or short.
  *
- * The profile carries heart rate and, for the runs, power. They are in the
- * recording and the Effort view draws them; whether a public page should is
- * the author's call, and dropping that view is the only edit needed to stop
- * shipping them.
+ * The profile carries heart rate and, for the runs, power. The original
+ * section's Effort view drew them; since it went, nothing on the site reads
+ * either, but every profile file still ships them publicly. That is the
+ * author's decision (2 Dec 2026): the same activities are public on Strava,
+ * heart rate included, so the files keep them.
  *
  * The manifest goes in src/data/ rather than public/globe/ because nothing
- * fetches it: MapGlobeStage.astro imports it at build time and renders the
- * picker from it. Only the geometry is fetched, and only for a route someone
- * actually picks.
+ * fetches it: the preview page and MapShowcase.astro import it at build time.
+ * Only the geometry and the profiles are fetched.
  *
  * A RUN NEVER DROPS A ROUTE ON ITS OWN (30 Nov 2026). A route in the current
  * manifest with no source file here stops the run, listing the missing ids,
@@ -775,7 +775,7 @@ for (const { stem, entry, path } of sources) {
     cum = cum.map((d) => d * scale);
   }
   /* The nominal step, stretched a little so it divides the walk exactly. The
-     original section's chart places sample i at i × step, so with a round step
+     original section's chart placed sample i at i × step, so with a round step
      the last sample sat up to one step past the end, and its readout said
      "13.2 km" on a walk printed as 13.1. */
   const total = cum[cum.length - 1];

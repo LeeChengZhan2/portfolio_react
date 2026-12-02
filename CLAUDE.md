@@ -376,7 +376,8 @@ and finds the class name in the `@apply` line. The rule using it is page-scoped;
 generates is not. Measured on the travel preview's interaction mock-up (10 Sep 2026): six
 utilities used by that file alone cost **0.21 KB gz site-wide**, and written as plain CSS
 declarations they cost nothing. Removing it and the three.js earth (24 Nov 2026) took the shared
-sheet from 10.22 to 10.12 KB gz.
+sheet from 10.22 to 10.12 KB gz. Removing the original MapLibre section (2 Dec 2026) took it from
+10,151 to 9,883 B gz: 33 utilities, `@apply`'d or named in markup by that one component alone.
 
 So **a value only one component uses is a plain declaration, not `@apply`.** Utilities the site
 already uses elsewhere stay as `@apply`; they cost nothing. Keep comments in those files free of
@@ -558,9 +559,10 @@ of the original three candidates. Sepia now sits lowest at 94.3, so "too dark" w
 objection; do not reintroduce it under another name.
 ## The travel earth (`/about/travel-preview`)
 
-**The MapLibre earth, twice, since 24 Nov 2026**: the original section (next) and, under it, the
-same engine with a redesigned frontend (see "The showcase"). The preview page used to carry two
-other sections, and both were removed at the author's call:
+**One MapLibre earth since 2 Dec 2026**: the redesigned frontend, "The showcase" below. From
+24 Nov it sat under the original section so the two could be compared; the original went on
+2 Dec (see "The original section was removed" below). The preview page used to carry two other
+sections as well, and both were removed at the author's call:
 
 - a **three.js earth** in six stylised looks behind a switcher (23 Aug 2026). The MapLibre one was
   built beside it so the two could be judged in the same page, and MapLibre won on what it can do:
@@ -604,25 +606,354 @@ strokes were right. Nothing in `scripts/` generated that mask; `public/globe/REA
 to rasterise if one is ever wanted again.
 
 **`/about/travel-preview` is throwaway.** `noindex`, out of the sitemap, reachable only from a
-small link in the `/about/travel` header. When the earth is ready: move `MapGlobeStage` onto the
-real page, then delete this route and the link.
+small link in the `/about/travel` header. When the earth is ready, moving it onto the real page is
+done in `about/travel/index.astro`: copy the preview's `MapShowcase` element into TravelContent's
+`map` slot, with the two values the preview builds for it; give the head script the preview's
+map-first default; and import `src/scripts/mapglobe/showcase.ts` beside `trips-view`. Then delete
+this route and the link. See "Map, Gallery, Compact" below.
 
 **The body of both pages is `TravelContent.astro`.** Extracted from `about/travel/index.astro`
 so the preview renders the real page rather than a copy of it — two pages claiming to show "all
 the travel information" from two sets of markup is a second source of truth that agrees at first
-and stops later. The map goes in its `after-timeline` slot; a page that passes nothing renders
-nothing there, so `/about/travel` is untouched by the preview's existence.
+and stops later. The map goes in its `map` slot, inside the timeline's own section (an
+`after-timeline` slot under the section until 2 Dec 2026). A page that passes nothing gets no map
+markup and the two layouts it always had, so `/about/travel` is untouched by the preview.
 
 **Not an island, and it is not close.** The engine is a dynamic `import()` behind an
 `IntersectionObserver` with `rootMargin: 600px`. That is the same deferral `client:visible`
 gives, without 55.9 KB of React runtime to drive a canvas React never touches. Nothing loads
-until the map is a screen away, so a visitor who reads the timeline and leaves pays nothing.
+until the map is a screen away and showing. Since the map became the timeline's default view
+(2 Dec 2026) that is on arrival for a first visit; a reader on Gallery or Compact never loads it,
+because a map in a `display: none` view never intersects.
 
 **`maplibre-gl` is in `vite.optimizeDeps.include`, and it has to be.** Same failure as the
 carousel, same cause: a dep first reached from a lazy import is discovered mid-session, Vite
 re-optimizes, the hash changes, and the in-flight import dies on `504 (Outdated Optimize Dep)`.
 Observed on this page in `npm run dev` — with three.js first — not guessed. Production builds
 never had it.
+
+### The original section was removed (2 Dec 2026)
+
+At the author's request: *"There is a old and redesign section. i want to remove the old one."*
+The showcase is now the page's only map. It is the map the author chose to keep, so nothing about
+it was meant to change, and the checks below say nothing did.
+
+**What went:** `MapGlobeStage.astro`, its page script `src/scripts/mapglobe/index.ts`, and all of
+`detail.ts` except the two things the showcase read from it, the `TrailProfile` type and
+`loadProfile`. Those are now `src/scripts/mapglobe/profile.ts`, imported statically by the
+showcase app: the dynamic import only existed to keep the five route views out of its chunk.
+From `modes.ts`, everything only the section read went too: the six layout tabs and `baseMode`,
+the four defaults it checked a stored choice against, and the five route views (`MAP_INFO`).
+`MapMode`, `MapContent` and `MapView` are plain union types now, since nothing loops over them;
+`MAP_LAYERS` and `TERRAIN_VIEW` stay because the engine reads them as values. The showcase's
+"Redesign · The map above, rebuilt on the same engine…" line went as well, since there is no map
+above it now.
+
+The section's seven `mapglobe-*` storage keys are never read again. A returning visitor's browser
+keeps them until it is cleared; nothing on the site uses them.
+
+**The engine was left alone in this step**, because it is shared and stripping it put the map the
+author kept at risk. It was stripped later the same day, at the author's request, and checked
+against this build; see "The engine was stripped" below.
+
+**Most of what this file says about the engine still holds**, because the showcase runs on it: the
+colour contract, the `glyphs` trap, the worker URL, the DEM source, the hillshade anchoring,
+decluttering, merged and stacked cards, the fit cap, and the transient mis-framing. What
+"The MapLibre earth" says about tabs, chips, the route picker, the index rail, the detail card,
+the layout tabs and their storage keys is history.
+
+**Heart rate still ships, by the author's decision.** The Effort view was the only thing that
+drew it, and it went with the section. But `scripts/build-trails.mjs` still writes heart rate, and
+power on the runs, into every `public/globe/trails/<id>.profile.json`, and those files are public.
+The showcase reads only position, elevation and the clock from them. The author decided on
+2 Dec 2026 to keep it: *"This is public in strava also."* Stopping it would mean taking the `hr`
+and `power` lines out of the build script and rebuilding the trails, which needs the source
+recordings on the machine (see "Adding a trail").
+
+Measured in one session, before and after, against the production build, by walking the emitted
+module graph:
+
+| | before | after |
+|---|---|---|
+| `/about/travel-preview` HTML | 24.39 | **18.75** KB gz |
+| its CSS | 12.90 | **8.04** KB gz |
+| its own eager script | 3.46 | **0.48** KB gz |
+| detail views, on the first card | 3.69 | — |
+| showcase app, on approach | 9.91 | **9.90** KB gz |
+| MapLibre engine, on approach | 256.20 | **256.23** KB gz |
+| shared CSS (`BaseLayout.css`, every page) | 10,151 | **9,883** B gz |
+
+The engine's 30 bytes are `MAP_LAYERS` moving into it: it used to be imported from the section's
+page script, which read it too. The shared sheet lost 33 utilities that only the section's source
+named (none is used anywhere else in the build, checked against every built page and script) and
+two default theme variables, `--leading-tight` and `--tracking-normal`. The one rule still reading
+the first carries Tailwind's baked-in fallback of the same value, 1.25.
+
+**Checked against the production build.** Every built page other than the preview is
+byte-identical apart from the shared stylesheet's file name. Every rule that left the page's
+stylesheet carries the old section's scope id, apart from the redesign line's two rules and four
+`@property` registrations the shared sheet still makes. And in Chrome, 31 checks, all passing:
+
+- no trace of the old section in the DOM, and one WebGL map;
+- the top of the page contacting no third party, and the map contacting only Mapterhorn once
+  ready, with the engine fetched once, on approach (true then; the map became the first view
+  later the same day, and now starts on arrival);
+- trip cards as buttons, and a trip panel with its "Earth" breadcrumb, closed by Escape;
+- Terrain with route cards and no trip cards;
+- a trail panel reading 13.1 km and 1,201 m, its profile fetched once through `profile.ts`, and
+  its chart cursor moving;
+- the flyover starting and counting distance, and Escape stopping it;
+- the dark theme;
+- 390px with no horizontal overflow, and a trail opening with its profile;
+- clean consoles.
+
+`npm run build` reports 0 errors, 0 warnings and 0 hints, and all 941 internal links resolve.
+
+### The engine was stripped (2 Dec 2026)
+
+At the author's request, the same day: everything in the engine that only the original section
+reached went.
+
+| Gone | What it served |
+|---|---|
+| `setView`, the `survey` view, `openTerrainView`, `drilled`, the region growth | its Terrain view: a pitched mercator camera with a real mesh, on a route's region, then the route |
+| `showPlace`, `placeBounds`, the route extents, the place growth, the `walkedOn` option | its index rail's trip rows |
+| `colourTrack` and the height-series gradient | its Colour detail view |
+| `explore` mode | its Trips tab |
+| link-style trip cards and the `tripCards` option | its trip cards, which linked to each trip's page |
+| the `trail` option | the route it reopened a returning reader on |
+| `TERRAIN_VIEW` in modes.ts | that view's id, as data |
+
+`reserveRoot` is required now, since its default was the original section's layout. The engine
+went from 4,330 lines to 3,769, and the page's payload lost `walkedOn`, which only the engine read:
+the showcase gives each trip its own routes. `MapView` stays in modes.ts as the showcase's own two
+view names; the engine has no view axis any more.
+
+**Kept on purpose:** the cards' second line (the year, a distance, a count). The showcase hides it
+in its CSS, and leaving it out of the engine means touching the card-merging pass, which measures
+the cards, for no visible gain. And the globe-to-globe levelling in `applyMode`: nothing calls
+`setMode('combined')` on the globe today, but it is five lines and keeps `setMode` honest.
+
+**The showcase lost nothing, and that was measured, not assumed.** A script drove the same
+sequence on the build before the strip and the build after it: the globe, the Terrain overview,
+Lamasi – Muluozi, the overview again, Belumut, the globe again, Bali, and a zoom into the
+Changping group. At each step it recorded the map canvas alone, every overlay hidden, and every
+visible card's text, position and stacking offset. The build before was recorded twice, to measure
+the noise:
+
+| state | before vs before | before vs after |
+|---|---|---|
+| globe | 0 px | 0 px |
+| Terrain overview | 0 px | 0 px |
+| Lamasi – Muluozi | 368 px, 0.03% | 1,009 px, 0.09% |
+| overview again | 0 px | 0 px |
+| Belumut | 1,317 px, 0.12% | 196 px, 0.02% |
+| globe again, Bali | 0 px | 0 px |
+| zoomed into Changping | 41 px | 41 px |
+
+Every card matched in every state, in text, position (within 2 px) and offset, including
+"Muluozi – Wuguishi" stacked 31 px clear of its neighbour in the Changping zoom. The two
+single-route views differ within the noise two runs of one build show. The functional suite passes
+too.
+
+| | before | after |
+|---|---|---|
+| MapLibre engine, on approach | 256.23 | **255.51** KB gz |
+| showcase app | 9.90 | **9.86** KB gz |
+| `/about/travel-preview` HTML | 18.75 | **18.69** KB gz |
+| shared CSS | 9,883 | **9,883** B gz, byte-identical |
+
+### Map, Gallery, Compact: the map is the timeline's first view (2 Dec 2026)
+
+The author: *"migrate the redesign MapLibre section into Gallery and Compact view. You need to
+design it to let three of the section only show 1 section in 1 time and the mablibre should be the
+default view."* So on the preview the timeline's switch has three positions, **Map · Gallery ·
+Compact**, and exactly one view shows at a time, Map first.
+
+**On the preview only.** `/about/travel` keeps its two layouts and ships no map. Its HTML is
+unchanged apart from two asset names; its CSS grew by 38 B gz and its script by 15 B gz. Moving
+the map there is the step "throwaway" above describes.
+
+How it works:
+
+- **The map is a sibling of the list, under the same heading and switch.** TravelContent takes a
+  `map` slot and renders it inside the "Where I've been" section after the `<ol>`, so choosing a
+  view swaps what is below the switch and nothing else. The switch learns there is a map from
+  `Astro.slots.has('map')`, and only then shows the Map option.
+- **One class on `<html>` per view**, as the two layouts already worked: `trips-map`,
+  `trips-compact`, or neither for Gallery. TravelContent hides the list under `trips-map` and the
+  map otherwise. The switch's lit option is keyed off the same classes, so it is right on the first
+  painted frame.
+- **The preview's head script makes Map the default.** Nothing stored, or storage refusing to
+  answer, sets `trips-map` before first paint; only a stored `gallery` or `compact` does not. It is
+  the same `trips-view` key as before, now with three values. A stored `map` reads as Gallery on
+  `/about/travel`, whose head script only knows `compact`.
+- **No JavaScript, no map.** Nothing sets the class without JS, so the list shows, the map is
+  hidden and the switch hides itself as before. The map cannot work without JS, and the list is the
+  content.
+- **A hidden map never loads.** A map in a `display: none` view never intersects, so
+  `showcase.ts` never imports the app, and a reader on Gallery or Compact downloads none of it. On
+  Map, a first visit loads the engine on arrival, and with relief on by default **the top of the
+  page now contacts Mapterhorn**, which it did not while the map was a section a screen down.
+- **`.xp` lost its 5rem gap and hairline**, which separated it from the timeline above it. It sits
+  24 px under the switch now, where the list does.
+- **`trips-view.ts` still refreshes ScrollTrigger after every switch**, and the map view needs it
+  as much as the layouts do: the essay below moves by the same thousands of pixels.
+- **At 390px "Where I've been" wraps to two lines** beside the three-option switch, where two
+  options left it one line.
+
+Three things in the showcase, because a map can now be put away and brought back:
+
+- **A view change is not a theme change.** The app repainted on every class change on `<html>`,
+  and a repaint re-drapes the terrain, which is a visible flash. It now repaints only when `dark`
+  or a `theme-*` class changed.
+- **Put away mid-tour or mid-flight, it stops** rather than flying where nobody can see it: the
+  same observer calls `interrupt()` when the section has no box. The reel already paused itself off
+  screen.
+- **Put away while it loads, it goes home when it comes back.** A hidden stage measures nothing,
+  so the first home camera would have sized the globe to nothing: zoom 0.4, the clamp.
+  `goHomeCamera` now waits while the stage has no box (`homeOwed`), and the observer sends the
+  camera home when the stage is shown.
+
+**Found while checking that, and left alone:** the ordinary home view is measured while `.xp-map`
+is still at its entrance `scale: 0.985`. Measured, the map's box is 1385×774 at that moment, against
+1406×786 a second later, so the globe lands about 1.5% smaller and 5 px further left than
+`homeCamera()` intends. It is very likely the "about 2% larger than MapLibre" the placeholder
+sphere shows (see "One photo at a time, and no title"). Fixing it moves the default globe, so it
+waits on the author. A map sent home after being put away mid-load is framed by the formula
+exactly, 1.1% larger than an ordinary arrival.
+
+**Verified in Chrome against the production build**, 38 checks, all passing:
+
+- first visit: the first animation frame already shows the map and not the list; Map pressed and
+  lit; nothing stored yet; the map 24 px under the switch and the essay under the map; the engine
+  loading on its own;
+- Gallery: the list in, the map out, the classes cleared and `gallery` stored; the entries in view
+  revealing after the switch, and the last one appearing when scrolled to;
+- Compact: likewise, with `compact` stored;
+- back to Map: the canvas at the stage's size again, and the globe **pixel-identical** to before it
+  was put away;
+- a flyover stopped by switching to Gallery, and the map still working on return;
+- stored `compact`, stored `gallery`: the first frame is that list with no map flash, and the engine
+  is never fetched, even with the page scrolled to the end;
+- no JS: the list, no map, no switch;
+- 390px: no horizontal overflow, the switch inside the page, switching working;
+- `/about/travel`: two options, no map, a stored `map` opening Gallery, Compact still working;
+- put away mid-load: the globe back at its home size and place;
+- clean consoles throughout.
+
+The removal's 31-check suite asserted "the top of the page contacts nobody" three ways; those three
+now assert that Mapterhorn is the only third party contacted, and it passes at 30 of 30.
+
+| | before | after |
+|---|---|---|
+| `/about/travel-preview` HTML | 18.69 | **18.74** KB gz |
+| its CSS | 8.04 | **8.02** KB gz |
+| `TravelContent.css`, both travel pages | 2.69 | **2.73** KB gz |
+| `trips-view.js`, both travel pages | 0.37 | **0.39** KB gz |
+| showcase app | 9.86 | **9.96** KB gz |
+| shared CSS | 9,883 | **9,883** B gz, byte-identical |
+
+**The essay still reads as if the list is above it.** Its first heading is "Why the list looks like
+this", and in the Map view the list is hidden. That is the author's prose, left to them.
+
+### The wheel scrolls the page; Ctrl or ⌘ zooms the map (2 Dec 2026)
+
+The author: *"when I come in travel preview page and scroll down when scroll until the map my
+cursoe is in the map section. this make my scroll down become zoom out of the earth ... I need to
+move my cursor to scroll down."* The map took every wheel it could still zoom with and handed it
+back to the page only at the furthest zoom-out, so reaching the map with the pointer meant zooming
+the whole earth out before the page moved again. With the map as the first view, right under the
+switch, every reader scrolling down hit it.
+
+**The rule is Google Maps' "cooperative" one:** a plain wheel scrolls the page; Ctrl or ⌘ + wheel
+zooms the map, and so does a trackpad pinch, which browsers send as a wheel with Ctrl held. Drag,
+double-click zoom and the cards are untouched. In full screen a plain wheel zooms, since there is no
+page behind it to scroll.
+
+How, and why that way (engine.ts, "who gets the wheel"):
+
+- **A capture listener on the map's container switches MapLibre's scroll zoom off for a plain
+  wheel and on for a zooming one, before MapLibre sees the event.** MapLibre listens on the canvas
+  container inside it, and a disabled handler leaves the event alone, so it bubbles on to Lenis's
+  window listener and the page scrolls smoothly, exactly as it does off the map. Measured: one
+  notch over the map moved the page 108 px, easing in over about 300 ms rather than in one jump.
+  `stopPropagation` would have cut Lenis out too, and the page would have scrolled natively over the
+  map and smoothly everywhere else.
+- **A zooming wheel still sets `data-lenis-prevent`.** Lenis skips a wheel with Ctrl held on its
+  own (`if (event.ctrlKey) return` in its source) but not one with ⌘, so on a Mac the page would
+  have scrolled as the map zoomed.
+- **MapLibre's own `cooperativeGestures` was not used**: it is two rules in one, and the second
+  stops one finger moving the map on a touch screen. That is a separate decision about phones, not
+  asked for.
+- **The engine reports each wheel** through a new `onWheel(zooms)` option, so the page acts on the
+  same decision rather than re-deriving it. The showcase used to pause a flyover on any wheel over
+  the map; it now pauses only on one that zoomed, since a wheel that scrolled the page past the map
+  was never a gesture on it. The handler is reached through a variable set further down
+  showcase-app.ts, because the engine can report a wheel while it is still loading, before the
+  flyover code exists.
+
+**The hint is up all the time, in the bottom-right corner just above the map's credit** (the
+author's requests, the same day: *"make it permanantly and put in other place not in the middle of
+the earth"*, then the bottom corner, then *"right sorry"*). "Hold Ctrl and scroll to zoom the map",
+⌘ on a Mac by the same user-agent test MapLibre makes, in the map buttons' glass, right-aligned with
+"© Mapterhorn" and 6 px above it, so the two read as one small group. Things that look wrong and are
+not:
+
+- **Its offsets are the credit's, written down.** MapLibre puts the credit 10 px from the right and
+  the bottom and it is 24 px tall, so the hint sits at `right: 0.625rem; bottom: 2.5rem`. The credit
+  moves twice, up 5.5rem over the author's timeline when it slides up and left of a panel open on
+  the right, and the hint copies both rules, so it follows. Measured: in every state the right edges
+  agree to the pixel and the gap is 6 px.
+- **It is not `data-mapglobe-reserve`, on purpose.** Reserving it would keep cards from under it,
+  but would also make every route and group fit step around it, moving framings the author tuned,
+  for a line of help. A card that lands under it stays clickable: the hint takes no pointer.
+- **Hidden where it is wrong or in the way:** in full screen, where a plain wheel zooms; during a
+  flyover, whose readout runs along the foot and with a panel open reaches this corner; on a screen
+  with no hover; and in the phone layout, where the credit moves to the top-left. A tour keeps it:
+  the tour's caption is in the other corner.
+- **Screen readers are not told about it**, being a mouse affordance.
+
+**Where it was before, so it is not tried again:**
+
+- first, a pop-up in the middle of the globe for 1.4 s after a plain wheel. Asked to stay and to
+  move off the earth. It also showed that a hint over the globe must not look like a place card: in
+  the map controls' white glass it read as one more place, one called "Hold Ctrl", so it was briefly
+  drawn in the solid buttons' dark pill;
+- then right-aligned under the map's buttons, top-right: *"There is werid"*;
+- then the bottom-left corner, under the panel's photos, for one build, which crossed with the
+  author's correction to the right.
+
+**A comment shipped a utility, again.** The first build of the permanent hint grew the shared
+stylesheet: a CSS comment in MapShowcase.astro naming that dark colour pair's token in backticks was
+read by Tailwind as its filter utility of the same name, and the rule went into the sheet every page
+loads. It is the same word, and the same trap, as recorded under "Showcase layout". The comment was
+reworded and the sheet is byte-identical again. `cmp` the shared sheet after touching any comment.
+
+**Verified in Chrome against the production build.** The wheel itself, with real wheel input, 14
+checks: a plain wheel over the map scrolling the page smoothly with the map's cards unmoved; Ctrl +
+wheel zooming with the page and the browser's own zoom unmoved; ⌘ + wheel zooming with the page
+unmoved; a wheel off the map scrolling as before; a plain wheel during a flyover leaving it flying,
+Ctrl + wheel pausing it; full screen zooming on a plain wheel; a clean console. The hint, 28 checks:
+at 1280×720, 1440×900 and 1920×1080, up with no wheel, 6 px above the credit with their right edges
+together, clear of the photo panel, of the trail tiles in Terrain and of the globe disc, measured off
+a canvas-only screenshot; the layers menu opening clear of it; riding up with the credit over the
+author's timeline; up during a tour and clear of its caption; moving left with the credit when a
+trail's panel opens; hidden during a flyover and in full screen, back after each; up in the dark
+theme in its ink; absent on a phone and in a narrow window; clean consoles. The views suite (38) and
+the functional suite (30) pass unchanged.
+
+| | before | after |
+|---|---|---|
+| MapLibre engine | 255.51 | **255.55** KB gz |
+| showcase app | 9.96 | **10.03** KB gz |
+| `/about/travel-preview` CSS | 8.02 | **8.16** KB gz |
+| `/about/travel-preview` HTML | 18.74 | **18.79** KB gz |
+| shared CSS | — | byte-identical |
+
+**Phones are unchanged, and have the same trap in another form:** one finger on the map moves the
+globe rather than the page. The fix there is the other half of the cooperative rule, two fingers to
+move the map, and it changes how the map is handled on a phone, so it waits on the author.
 
 ### The colour contract
 
@@ -641,7 +972,7 @@ finds something painted. The stage sits in a `bg-band` panel, so the sea steps o
 the map onto a plain section and it steps off the page instead. Get this wrong and the sea
 matches its own frame and the globe reads as a hole.
 
-**A theme change is a handful of `setPaintProperty` calls.** `index.ts` watches `<html>` for
+**A theme change is a handful of `setPaintProperty` calls.** The showcase app watches `<html>` for
 class changes with a `MutationObserver` — the site's theme controls only add and remove classes,
 so neither side needs to know about the other. A draped terrain view needs one more step: the
 `once('idle')` re-attach under "The route picker".
@@ -678,7 +1009,14 @@ in both when the index rail frames the trip. New entries come from `scripts/buil
 
 ## The MapLibre earth (`/about/travel-preview`, 2 Sep 2026)
 
-The page's one map since 24 Nov 2026. It was built as a **second** earth, directly under the
+> **This section's frontend was removed on 2 Dec 2026** — see "The original section was removed"
+> above. Its engine, `src/scripts/mapglobe/engine.ts`, is the one the showcase runs on, so what
+> this section records about the engine still holds. What it records about the section's own
+> controls is history: the tab row, the filter chips, the route picker, the index rail, the detail
+> card, the layout tabs and their storage keys, and the files `MapGlobeStage.astro`, `index.ts`
+> and `detail.ts` that held them.
+
+The page's only engine since 24 Nov 2026. It was built as a **second** earth, directly under the
 three.js one, so the two could be judged in the same page and the same theme rather than from
 screenshots; "The travel earth" above records how that ended. `MapGlobeStage.astro` plus
 `src/scripts/mapglobe/`.
@@ -912,8 +1250,10 @@ Things that look like shortcuts and are not:
 - **`map.on('error')` is wired to the console.** MapLibre reports tile, source and style failures
   as events rather than by throwing, so a 404ing DEM tile or a rejected paint property is
   otherwise a map that silently does nothing.
-- **The wheel is handed back at either zoom limit**, via `data-lenis-prevent`, because
-  MapLibre's `preventDefault` stops the browser scrolling but not Lenis.
+- **The wheel was handed back at either zoom limit**, via `data-lenis-prevent`, because
+  MapLibre's `preventDefault` stops the browser scrolling but not Lenis. Replaced on 2 Dec 2026:
+  a plain wheel now always scrolls the page, and Ctrl or ⌘ zooms. See "The wheel scrolls the page"
+  under "The travel earth".
 - **Ascent is summed off a 3 m threshold.** GPS altitude noise is a couple of metres per sample;
   summing raw positive deltas turns a flat walk into a thousand metres of climbing.
 - **`land.json` rings fill as polygons with no hole handling.** The source carries no outer/inner
@@ -3123,8 +3463,10 @@ The author asked for the MapLibre section to be duplicated under itself and its 
 as "an impressive version", with proper research at the design stage. The duplicate is
 `MapShowcase.astro`, `src/scripts/mapglobe/showcase.ts` (the eager bootstrap, an
 IntersectionObserver and nothing else) and `showcase-app.ts` (the app, imported on approach). Same
-engine, same data, same colour contract; the original section above is untouched apart from one
-guard, recorded below. Both are on the page so they can be compared.
+engine, same data, same colour contract. Both were on the page so they could be compared until
+2 Dec 2026, when the original section was removed and this became the page's only map (see "The
+original section was removed"). Where the subsections below mention the original section, they
+record what was true when they were written.
 
 ### The research, and what it decided
 
@@ -3207,9 +3549,10 @@ Things that look wrong and are not:
   inside its own padding, so it is cleared before every engine fit. `flyToTrip` animates it to
   zero as it flies, and every way into Terrain calls `clearPadding` first (`unpad()` in the app).
   `offset` is still right for a trip beside the open panel, because there the earth should turn.
-- **The original section's click handler now ignores clicks outside its own section.** Both maps
-  build route cards with `data-mapglobe-trail`, and without that one guard a click on a showcase
-  card re-aimed the original map. It is the only change to the original section.
+- **The original section's click handler ignored clicks outside its own section.** Both maps
+  built route cards with `data-mapglobe-trail`, and without that one guard a click on a showcase
+  card re-aimed the original map. It was the only change made to the original section, and it
+  went with it on 2 Dec 2026.
 - **Elements built in script need `:global`**, scoped under `.xp`: the breadcrumb, the panel's
   buttons and their icons. Astro's scope attribute is only ever on the file's own markup. The first
   build rendered the breadcrumb as bare stacked text and the Fly button as a 120px play triangle.
@@ -3223,14 +3566,16 @@ Things that look wrong and are not:
 The author asked for Relief on by default in this section. The Relief switch in the layers popover
 ships `checked`, and the app reads its starting layers and content off the switches
 (`LAYER_ORDER` and `CONTENT_ORDER` in showcase-app.ts), so the markup is the only place a default
-is written. The original section is untouched: its Relief chip still starts off.
+is written. The original section's Relief chip started off.
 
 - **This section now contacts a third party on arrival, on purpose.** The hillshade reads
-  Mapterhorn's DEM tiles as soon as the map starts. The map starts about a screen before the
-  section scrolls into view, so the top of the page still contacts nobody. Measured: 11 requests
-  and 783 KB on a 1440px desktop, 5 and 411 KB at 390px. The original section alone still
-  contacts nobody, verified with the showcase's script blocked. With Mapterhorn blocked, the land
-  is drawn flat and nothing else breaks.
+  Mapterhorn's DEM tiles as soon as the map starts. The map started about a screen before the
+  section scrolled into view, so the top of the page contacted nobody, until 2 Dec 2026: the map
+  is the timeline's first view now and starts on arrival (see "Map, Gallery, Compact"), while a
+  reader on Gallery or Compact never starts it. Measured: 11 requests and 783 KB on a 1440px desktop,
+  5 and 411 KB at 390px. The original section alone contacted nobody, verified with the
+  showcase's script blocked. With Mapterhorn blocked, the land is drawn flat and nothing else
+  breaks.
 - **The credit has to stay readable**, now from the first view. Below 52rem the bottom-right
   credit was covered by the sheet at half and full height, by the tour caption and by the
   flyover's readout. There it now sits top-left, under the breadcrumb. Its "i" button is drawn
@@ -3316,7 +3661,7 @@ reduced-motion `[data-xp-motion]` rule went with them.
 | trail panel | the date and the shape | the shape |
 
 - **The card's second line is hidden in this section's CSS**, `.mapglobe__label-when` set to
-  `display: none`, not removed in the engine: the original section above still shows it.
+  `display: none`, not removed in the engine, which still builds it: the original section showed it.
   `display: none` also takes it out of the card's accessible name.
 - **A merged card can still read "Bangkok +2" at 390px.** That is the width budget naming what
   else is in the card, not a tally of trips, and it is left alone.
@@ -3523,7 +3868,7 @@ never meet on screen.
   `layoutOverview` now writes on every line and start dot. `paintTrails` goes through it, and
   `refreshTheme` goes through `paintTrails`, so a live theme switch repaints the lines in the dark
   shades; verified by counting pixels before and after. A page that sets no `--mapglobe-kind-*`
-  keeps the accent, which is the original section, unchanged to the pixel.
+  keeps the accent, which is what the original section did, unchanged to the pixel.
 - **Anything carrying a kind takes `--xp-kind-colour`**, set by the same rules that set the
   sign's drawing: a sign, a trail's tile (outline, start dot and hover border), a filter switch's
   track when on, a route card's sign, and the timeline's trail marks. Those marks were grey
@@ -3981,10 +4326,12 @@ hidden timeline:
 
 - **The route-to-route mis-framing the review found applies here too.** Switching from one trail
   to another inside Terrain frames the second about 285px high, because the engine's fit
-  starts from a drilled camera. The fix belongs in the engine and would move both sections at once.
+  starts from a drilled camera. The fix belongs in the engine.
 - The tour stays on the globe and never drops into Terrain. With relief on, it still fetches
   hillshade tiles for each place it stops at.
-- Heart rate is not shown here; the Effort view stays in the original section.
+- Heart rate is not shown here. The Effort view that drew it went with the original section on
+  2 Dec 2026, but every profile file still carries it, by the author's decision; see "The original
+  section was removed".
 
 ## Reveal animation contract
 
@@ -4521,6 +4868,8 @@ positioned into the gutter.
 trip with the caption underneath. `compact` collapses to a thumbnail on the left and text on the
 right, with a hairline between entries. The author picked the gallery as the default and asked
 for the collapse; both were mocked up first at `/layout-preview`, a throwaway page since deleted.
+On `/about/travel-preview` there is a third view, Map, and it is the default there (2 Dec 2026);
+see "Map, Gallery, Compact" under "The travel earth".
 
 Nothing is re-rendered. `TripEntry.astro` emits one DOM and the compact rules are overrides
 keyed off `html.trips-compact`, written as overrides rather than a second complete rule set so
@@ -4674,7 +5023,7 @@ Colour-view threshold failure as before.
 
 ### Adding a trail (30 Nov 2026)
 
-The routes on both earths are fetched from Strava through the claude.ai Strava connector, the
+The routes on the earth are fetched from Strava through the claude.ai Strava connector, the
 tools named `mcp__claude_ai_Strava__*`. Nobody exports a file by hand any more. The connector needs
 the author's Strava subscription, and Strava connected in the Claude account the session uses;
 without those tools, stop and say so. Nothing in the build or on the page talks to Strava: Claude
@@ -4704,11 +5053,10 @@ trails as a hike." Only activities the author names go on the site. Their everyd
    without that shape needs an entry in `OVERRIDES` in `scripts/build-trails.mjs`, keyed by the
    stem. All three half marathons have one.
 5. **Build and look.** `node scripts/build-trails.mjs`, then `npm run build && npm run links`, then
-   both map sections on `npm run preview`. The kind badges, the climb class, "Half marathon", the
-   trip a walk falls in and the panel outlines all follow from the manifest. The one text that
-   counts the routes is the tooltip on the `All` tab's Trails chip, `CONTENT_COPY` in
-   `MapGlobeStage.astro`: "The eleven recorded routes". And the manifest's first route, the newest
-   hike, is the one the `All` tab's Terrain view opens on for a visitor who has picked none.
+   the map on `npm run preview`. The kind badges, the climb class, "Half marathon", the trip a walk
+   falls in and the panel outlines all follow from the manifest, and nothing on the page counts the
+   routes. (Until 2 Dec 2026 the original section did, in a tooltip that read "The eleven recorded
+   routes", and opened its Terrain view on the manifest's first route.)
 
 **The file.** One JSON per activity, outside the repo, because it is the whole recording, heart
 rate included. The header of `scripts/save-strava-trail.mjs` writes the format out: Strava's id,
