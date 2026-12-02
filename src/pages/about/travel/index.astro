@@ -2,7 +2,16 @@
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import TravelContent from '../../../components/astro/TravelContent.astro';
-import { getSections, getTrips, tripYear } from '../../../lib/content';
+import MapShowcase, { type ShowcaseTrip } from '../../../components/astro/MapShowcase.astro';
+import trails from '../../../data/trails.json';
+import {
+  formatTripDates,
+  getSections,
+  getTrips,
+  tripPhotos,
+  tripYear,
+  walkedOn as walkedOnTrips,
+} from '../../../lib/content';
 
 /**
  * /about/travel has its own template because it is the only About section that
@@ -11,8 +20,10 @@ import { getSections, getTrips, tripYear } from '../../../lib/content';
  * Astro's static-beats-dynamic rule silently pick a winner is the kind of thing
  * that is invisible until it is wrong.
  *
- * The page's markup lives in TravelContent so /about/travel-preview can render
- * the same thing rather than a copy of it.
+ * The timeline has three views, one at a time — Map, Gallery and Compact — and
+ * Map is the default. The map is MapShowcase, the MapLibre earth. It was built
+ * and judged on a throwaway /about/travel-preview, and moved here on
+ * 2 Dec 2026 once the author was satisfied with it; that route is gone.
  */
 const entry = await getEntry('sections', 'travel');
 if (!entry) throw new Error('src/content/sections/travel.md is missing — this page renders its prose.');
@@ -42,20 +53,64 @@ const sections = await getSections();
 const index = sections.findIndex((section) => section.id === entry.id);
 const prev = sections[index - 1];
 const next = sections[index + 1];
+
+/**
+ * Which recorded routes were walked on which trip, from the dates alone.
+ *
+ * Derived here rather than inside MapShowcase because this is the page that
+ * has the trip entries, and the pairing is a fact about the content
+ * collection. Three walks fall inside Chengdu, one inside Phuket and one inside
+ * Seoul & Busan; `walkedOn` throws at build time if a route ever falls inside
+ * two trips at once.
+ *
+ * `Object.fromEntries` because the value crosses into the page as JSON, and a
+ * Map does not survive that.
+ */
+const walkedOn: Record<string, string[]> = Object.fromEntries(
+  [...walkedOnTrips(trips, trails)].map(([id, routes]) => [id, routes.map((route) => route.id)]),
+);
+
+/**
+ * What the map needs about each trip: a label and somewhere to go for its
+ * cards on the globe (positions come from the built-up footprint in
+ * public/globe/visited.json, keyed by the same id), the dates to place it on
+ * its timeline, the country and the summary for its panel, and the photo for
+ * its reel: the `cover` the Gallery view draws, or a cover.* dropped into the
+ * trip's folder (see `tripPhotos`). Dates are formatted by the same
+ * lib/content.ts helpers the timeline uses, so the two cannot print a trip
+ * differently.
+ */
+const photos = await tripPhotos(trips);
+const showcaseTrips: ShowcaseTrip[] = trips.map((trip) => ({
+  id: trip.id,
+  label: trip.data.title.split(',')[0]!.trim(),
+  country: trip.data.country ?? null,
+  when: tripYear(trip.data) ?? 'Undated',
+  dates: formatTripDates(trip.data) ?? 'Dates to confirm',
+  start: trip.data.start ?? null,
+  summary: trip.data.summary ?? null,
+  href: `/about/travel/${trip.id}`,
+  cover: photos.get(trip.id),
+}));
 ---
 
 <BaseLayout title={entry.data.title} description={entry.data.summary}>
-  {/* Restores a stored layout choice before the timeline is parsed. `is:inline`
-      is required — a bundled script runs after paint, which would show the
-      gallery and then collapse it. Same shape and same try/catch as the theme
-      script in BaseLayout, and for the same reasons. */}
+  {/* Sets the view before the timeline is parsed. The map is the default:
+      nothing stored, or storage refusing to answer, means `trips-map`. Only a
+      stored `gallery` or `compact` moves off it, so a returning reader who
+      chose a layout never sees the map flash first. `is:inline` is required —
+      a bundled script runs after paint, which would show one view and then
+      swap it. Same shape and same try/catch as the theme script in
+      BaseLayout, and for the same reasons. */}
   <Fragment slot="head">
     <script is:inline>
       try {
-        if (localStorage.getItem("trips-view") === "compact") {
-          document.documentElement.classList.add("trips-compact");
-        }
-      } catch (e) {}
+        var view = localStorage.getItem("trips-view");
+        if (view === "compact") document.documentElement.classList.add("trips-compact");
+        else if (view !== "gallery") document.documentElement.classList.add("trips-map");
+      } catch (e) {
+        document.documentElement.classList.add("trips-map");
+      }
     </script>
   </Fragment>
 
@@ -68,35 +123,19 @@ const next = sections[index + 1];
     prev={prev}
     next={next}
   >
-    {/* A way through to the globe experiment. Deliberately a small link rather
-        than a button: the timeline is the page, and this is a side door to an
-        unfinished thing. Remove it — and the preview route — once a globe look
-        is chosen and lands here properly. */}
-    <p class="preview-link" slot="header-extra">
-      <a href="/about/travel-preview">See these trips on a globe &rarr;</a>
-    </p>
+    <MapShowcase slot="map" trips={showcaseTrips} walkedOn={walkedOn} />
 
     <Content slot="essay" />
   </TravelContent>
 </BaseLayout>
 
 <script>
-  // Layout toggle. The initial view is already applied by the inline head
-  // script above; this only handles the click. Imported here rather than in
-  // BaseLayout so the other fourteen pages do not carry it.
+  // The view switch and the map's bootstrap. The first view is already set by
+  // the inline head script above; trips-view only handles the click. The
+  // bootstrap is tiny: it imports the map's app and engine once the map is a
+  // screen away and showing, so a reader on Gallery or Compact never
+  // downloads them. Imported here rather than in BaseLayout so no other page
+  // carries either.
   import '../../../scripts/trips-view';
+  import '../../../scripts/mapglobe/showcase';
 </script>
-
-<style>
-  @reference "#styles";
-
-  .preview-link {
-    @apply mt-1;
-  }
-
-  .preview-link a {
-    @apply font-mono text-xs tracking-[0.12em] text-fg-meta uppercase transition-colors;
-    @apply underline decoration-line-strong underline-offset-4;
-    @apply hover:text-accent hover:decoration-accent;
-  }
-</style>

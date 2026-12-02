@@ -1,5 +1,5 @@
 /**
- * The MapLibre earth on /about/travel-preview: BOTH a stylised globe of the
+ * The MapLibre earth on /about/travel: BOTH a stylised globe of the
  * places visited AND a real terrain surface the recorded GPS tracks are draped
  * on.
  *

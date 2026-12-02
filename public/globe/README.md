@@ -1,6 +1,6 @@
 # Globe data
 
-Everything the MapLibre earth on `/about/travel-preview` needs. In `public/` rather than
+Everything the MapLibre earth on `/about/travel` needs. In `public/` rather than
 `src/assets/` deliberately: these are fetched at runtime by
 `src/scripts/mapglobe/engine.ts`, not imported, so they never enter a JS bundle and no
 other page pays for them. `land.json` alone is 880 KB — inlined into a chunk, that
@@ -185,7 +185,7 @@ never by the build and never by the page.
 
 **The one third-party request on the page is elevation.** The map opens with relief ON (24 Nov
 2026), so it reads DEM tiles from Mapterhorn as soon as it starts, and its Terrain view reads more.
-Since 2 Dec 2026 the map is the travel preview's first view, so it starts on arrival; a reader who
+Since 2 Dec 2026 the map is the travel page's first view, so it starts on arrival; a reader who
 chose the timeline's Gallery or Compact view never starts it at all. Measured on arrival:
 11 requests and 783 KB on a 1440px desktop, 5 and 411 KB at 390px. The original section, removed
 on 2 Dec 2026, opened with relief off and asked only on demand. Nothing else requests anything

@@ -47,6 +47,13 @@ newly tracked here; the theme layer is ~0.4 KB of it.
 The travel section (20 Aug 2026) costs **0.36 KB gz of JavaScript, on `/about/travel` alone** —
 the layout toggle, and nothing else. The trip pages and the timeline itself ship none.
 
+**Since 2 Dec 2026 `/about/travel` also carries the travel map**, as the default of its three
+views. Its own eager script is 0.73 KB gz (the toggle plus the map's bootstrap), it links
+MapLibre's 10.35 KB gz stylesheet in the head, and a reader on the Map view fetches the 10.03 KB gz
+app and the 255.55 KB gz engine on arrival. A reader on Gallery or Compact fetches neither, and the
+trip pages still ship none. Every other page's eager JS went 52.16 → 52.02 KB gz, from re-chunking
+alone. See "The map moved onto /about/travel" under "The travel earth".
+
 Measured by walking the emitted module graph, not by scraping `<script src>` out of the HTML:
 GSAP is reached through static imports between chunks, so an HTML-only count misses most of it
 and reports a number that moves when Rolldown re-chunks. Site-wide eager JS went 50.0 → 50.3 KB
@@ -87,10 +94,10 @@ Legacy CRA shipped 101.8 KB gz and it blocked first paint.
 Routes live: `/`, `/about`, `/about/{personal,travel,photography,investing}`,
 `/about/travel/{seoul-busan,chengdu,tokyo,phuket,taiwan,bali,guangzhou-shenzhen,shanghai,bangkok}`, `/work`,
 `/work/{ai-agent-bms,cloud-data-platform,bms-platform,alliance-bank,bank-negara,school-fyp,open-source}`,
-`/404`, `/theme-preview`, `/about/travel-preview` — 26 pages. The last two are `noindex` and
-excluded from the sitemap. `/theme-preview` is the eight light themes side by side, reachable
-from the picker in the header; `/about/travel-preview` is the travel page with a 3D earth under
-the timeline, reachable from a small link on `/about/travel`. Both are throwaway.
+`/404`, `/theme-preview` — 25 pages. The last is `noindex`, excluded from the sitemap and
+throwaway: the eight light themes side by side, reachable from the picker in the header.
+`/about/travel-preview`, where the travel map was built, became `/about/travel` on 2 Dec 2026 and
+is gone; its URL is a 404.
 
 **Content was rewritten against the author's CV on 19 Aug 2026**, which moved the site's
 whole story. It used to say "BMS driver development"; the CV says the current work is
@@ -557,7 +564,12 @@ its row.
 **Dim slate was cut** (22 Aug 2026, author's call) — a 94.9 L* cool slate that was the darkest
 of the original three candidates. Sepia now sits lowest at 94.3, so "too dark" was not the
 objection; do not reintroduce it under another name.
-## The travel earth (`/about/travel-preview`)
+## The travel earth (`/about/travel`)
+
+> **On `/about/travel` since 2 Dec 2026**, as the first of the timeline's three views. It was built
+> and judged on a throwaway `/about/travel-preview`, which is gone; see "The map moved onto
+> /about/travel" below. Where a section here says `/about/travel-preview` or "the preview", it
+> records where the work was done, and all of it applies to `/about/travel` now.
 
 **One MapLibre earth since 2 Dec 2026**: the redesigned frontend, "The showcase" below. From
 24 Nov it sat under the original section so the two could be compared; the original went on
@@ -605,19 +617,15 @@ rings, so four of the six looks — dots, hex, vector and relief — carried a f
 strokes were right. Nothing in `scripts/` generated that mask; `public/globe/README.md` says what
 to rasterise if one is ever wanted again.
 
-**`/about/travel-preview` is throwaway.** `noindex`, out of the sitemap, reachable only from a
-small link in the `/about/travel` header. When the earth is ready, moving it onto the real page is
-done in `about/travel/index.astro`: copy the preview's `MapShowcase` element into TravelContent's
-`map` slot, with the two values the preview builds for it; give the head script the preview's
-map-first default; and import `src/scripts/mapglobe/showcase.ts` beside `trips-view`. Then delete
-this route and the link. See "Map, Gallery, Compact" below.
+**`/about/travel-preview` was throwaway, and went on 2 Dec 2026** when the earth moved onto the
+real page. See "The map moved onto /about/travel" below for what that took.
 
-**The body of both pages is `TravelContent.astro`.** Extracted from `about/travel/index.astro`
-so the preview renders the real page rather than a copy of it — two pages claiming to show "all
-the travel information" from two sets of markup is a second source of truth that agrees at first
-and stops later. The map goes in its `map` slot, inside the timeline's own section (an
-`after-timeline` slot under the section until 2 Dec 2026). A page that passes nothing gets no map
-markup and the two layouts it always had, so `/about/travel` is untouched by the preview.
+**The body of the page is `TravelContent.astro`.** Extracted from `about/travel/index.astro`
+(23 Aug 2026) so the preview could render the real page rather than a copy of it — two pages
+claiming to show "all the travel information" from two sets of markup is a second source of truth
+that agrees at first and stops later. The map goes in its `map` slot, inside the timeline's own
+section (an `after-timeline` slot under the section until 2 Dec 2026). A page that passes nothing
+gets no map markup and the two layouts the timeline always had; no page does that now.
 
 **Not an island, and it is not close.** The engine is a dynamic `import()` behind an
 `IntersectionObserver` with `rootMargin: 600px`. That is the same deferral `client:visible`
@@ -770,9 +778,10 @@ design it to let three of the section only show 1 section in 1 time and the mabl
 default view."* So on the preview the timeline's switch has three positions, **Map · Gallery ·
 Compact**, and exactly one view shows at a time, Map first.
 
-**On the preview only.** `/about/travel` keeps its two layouts and ships no map. Its HTML is
-unchanged apart from two asset names; its CSS grew by 38 B gz and its script by 15 B gz. Moving
-the map there is the step "throwaway" above describes.
+**On the preview only, until later the same day.** `/about/travel` kept its two layouts and
+shipped no map; its HTML was unchanged apart from two asset names, its CSS grew by 38 B gz and its
+script by 15 B gz. Since "The map moved onto /about/travel" below, everything in this section is
+true of `/about/travel`, and a stored `map` opens the map there.
 
 How it works:
 
@@ -955,6 +964,80 @@ the functional suite (30) pass unchanged.
 globe rather than the page. The fix there is the other half of the cooperative rule, two fingers to
 move the map, and it changes how the map is handled on a phone, so it waits on the author.
 
+### The map moved onto `/about/travel` (2 Dec 2026)
+
+The author: *"I have travel and travel preview page and now I am statisfied on the travel preview
+page and want it become travel page."* So `/about/travel` is now what the preview was, with the map
+the first of three views, and `/about/travel-preview` is gone. It was done the way the preview's
+own notes said it would be:
+
+- **`about/travel/index.astro` took the preview's three parts:** the `MapShowcase` element in
+  TravelContent's `map` slot, with the `walkedOn` and `showcaseTrips` values the preview built for
+  it; the map-first head script; and `src/scripts/mapglobe/showcase.ts`, imported beside
+  `trips-view`.
+- **It kept its own title, description and indexing.** "Travel", the section's summary, its own
+  canonical, and no `noindex`. The preview's "Travel — globe preview" title and its robots tag were
+  the preview's, not the page's. The Preview flag went with the route, and so did "See these trips
+  on a globe →", the link from the travel page to the preview.
+- **`travel-preview.astro` was deleted**, and the sitemap filter lost its second clause. The URL is
+  a 404 now, with no redirect: the page was `noindex`, out of the sitemap and linked from one
+  place, and the site has not launched.
+- **A stored `map` opens the map on `/about/travel` now**, where it used to read as Gallery. Same
+  origin, same `trips-view` key, so a view chosen on the preview carries over.
+
+Measured in one session, before and after, against the production build, by walking the emitted
+module graph:
+
+| | `/about/travel` before | the preview | `/about/travel` now |
+|---|---|---|---|
+| HTML | 10.17 | 18.79 | **18.61** KB gz |
+| stylesheets | 2, 12.61 | 4, 31.12 | **3, 30.04** KB gz |
+| its own eager script | 0.44 | 0.88 | **0.73** KB gz |
+| showcase app, on the Map view | — | 10.03 | **10.03** KB gz |
+| MapLibre engine, on the Map view | — | 255.55 | **255.55** KB gz |
+| every other page's eager JS | 52.16 | | **52.02** KB gz |
+| shared CSS (`BaseLayout.css`) | 9,883 | | **9,865** B gz |
+
+Things that look wrong and are not:
+
+- **Every other page's HTML changed, by two asset names.** The shared stylesheet lost a rule and
+  Rolldown re-chunked, so the shared CSS and JS file names moved. Otherwise all 24 pages are byte
+  for byte what they were, compared with hashes normalised, and so is the sitemap.
+- **The shared sheet lost `.decoration-line-strong`**, which only the old "See these trips on a
+  globe" link used. The new sheet is the old one minus that rule, exactly. So the comment and
+  README edits in this change shipped nothing.
+- **Every other page's eager JS fell by 0.14 KB gz from re-chunking alone.** With one importer of
+  `trips-view.ts` left, Rolldown inlined it into the travel page's own script. ScrollTrigger now
+  shares a chunk with Vite's preload helper (`preload-helper.*.js`, 18.00 KB gz) instead of having
+  one of its own. The BaseLayout entry differs only in its import line, and two chunks became one.
+- **The page's CSS is one file where the preview had two.** TravelContent's styles were a chunk of
+  their own while two pages shared them; with one page left they merge into its stylesheet. Rule
+  for rule it is the preview's two files minus the Preview flag's eight rules, in the same order,
+  with two `@property` registrations each file carried written once.
+- **MapLibre's stylesheet is render-blocking on `/about/travel` now**, 10.35 KB gz in the head. It
+  is the exception recorded under "Never statically import a value from a lazily-imported engine",
+  moved with the map. With the map as the first view, it is needed on arrival anyway.
+- **The engine chunk and MapLibre's stylesheet kept their file names**, so they are byte-identical
+  to the preview's. The showcase app changed only in an import path.
+
+**Verified in Chrome against the production build**, served by the `astro preview` daemon on :4321,
+with the four suites from the preview page's last session pointed at `/about/travel`: views 40 of 40, functional 30
+of 30, wheel 14 of 14 and hint 28 of 28. The views suite's block asserting "the real page has no
+map" was rewritten for the new state, and now checks:
+
+- a stored `map` opening the map on the first frame;
+- the real title, no robots tag and the page's own canonical;
+- no Preview flag, no link to the preview and none of its wording;
+- the old URL returning a 404;
+- a trip page's "← Travel" landing on the Map view.
+
+Screenshots at 1440 and 390 match the preview without its flag. `npm run build` reports 0 errors,
+0 warnings and 0 hints for 25 pages, and all 891 internal links resolve.
+
+**The essay still reads as if the list is above it** ("Why the list looks like this"), and on the
+real page, in the Map view, the list is not there. The essay is the author's prose, so it is left
+to them, as before.
+
 ### The colour contract
 
 **Nothing about the map's colour is chosen.** `src/scripts/globe/palette.ts` steps a fixed
@@ -1014,7 +1097,8 @@ in both when the index rail frames the trip. New entries come from `scripts/buil
 > this section records about the engine still holds. What it records about the section's own
 > controls is history: the tab row, the filter chips, the route picker, the index rail, the detail
 > card, the layout tabs and their storage keys, and the files `MapGlobeStage.astro`, `index.ts`
-> and `detail.ts` that held them.
+> and `detail.ts` that held them. The engine and the showcase on it moved onto `/about/travel`
+> later the same day, and the preview page this heading names is gone.
 
 The page's only engine since 24 Nov 2026. It was built as a **second** earth, directly under the
 three.js one, so the two could be judged in the same page and the same theme rather than from
@@ -3466,7 +3550,9 @@ IntersectionObserver and nothing else) and `showcase-app.ts` (the app, imported 
 engine, same data, same colour contract. Both were on the page so they could be compared until
 2 Dec 2026, when the original section was removed and this became the page's only map (see "The
 original section was removed"). Where the subsections below mention the original section, they
-record what was true when they were written.
+record what was true when they were written. Later the same day the showcase moved onto
+`/about/travel` as the timeline's default view, and the preview page this heading names went (see
+"The map moved onto /about/travel" under "The travel earth").
 
 ### The research, and what it decided
 
@@ -4868,8 +4954,8 @@ positioned into the gutter.
 trip with the caption underneath. `compact` collapses to a thumbnail on the left and text on the
 right, with a hairline between entries. The author picked the gallery as the default and asked
 for the collapse; both were mocked up first at `/layout-preview`, a throwaway page since deleted.
-On `/about/travel-preview` there is a third view, Map, and it is the default there (2 Dec 2026);
-see "Map, Gallery, Compact" under "The travel earth".
+Since 2 Dec 2026 there is a third view, Map, and it is the default; see "Map, Gallery, Compact"
+under "The travel earth".
 
 Nothing is re-rendered. `TripEntry.astro` emits one DOM and the compact rules are overrides
 keyed off `html.trips-compact`, written as overrides rather than a second complete rule set so

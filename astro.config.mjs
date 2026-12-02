@@ -11,13 +11,13 @@ export default defineConfig({
   trailingSlash: 'never',
   integrations: [
     react(),
-    // Preview pages are noindex, and a noindex page in the sitemap is
-    // a contradiction a crawler reports back at you. Both entries are throwaway:
-    // drop each one when its page goes.
+    // The theme preview is noindex, and a noindex page in the sitemap is
+    // a contradiction a crawler reports back at you. It is throwaway: drop the
+    // entry when its page goes. (/about/travel-preview went on 2 Dec 2026.)
     sitemap({
       filter: (page) => {
         const path = new URL(page).pathname;
-        return !path.startsWith('/theme-preview') && path !== '/about/travel-preview';
+        return !path.startsWith('/theme-preview');
       },
     }),
   ],
@@ -41,10 +41,11 @@ export default defineConfig({
     // them at server start means there is nothing left to discover.
     // Production builds never had this — they resolve the whole graph up front.
     // `maplibre-gl` is here for the same reason and it is not hypothetical: the
-    // earth on /about/travel-preview is a dynamic import behind an
-    // IntersectionObserver, so Vite first sees it when the visitor scrolls —
+    // earth on /about/travel is a dynamic import behind an
+    // IntersectionObserver, so Vite first sees it mid-session —
     // and the in-flight import dies on `504 (Outdated Optimize Dep)`. It was
-    // observed with three.js, which sat on the same page until 24 Nov 2026.
+    // observed with three.js, on the travel preview page where the earth was
+    // built, before that page was retired.
     optimizeDeps: {
       include: ['gsap', 'gsap/ScrollTrigger', '@gsap/react', 'maplibre-gl'],
     },

@@ -5,8 +5,8 @@
  * underneath) and `compact` (thumbnail left, text right, a hairline between
  * entries). A page that passes TravelContent a map gets a third, `map`, which
  * shows the map in the timeline's place — and makes it the default (2 Dec 2026,
- * author's request: three views, one at a time, the map first). Only
- * /about/travel-preview has one; elsewhere gallery is the default.
+ * author's request: three views, one at a time, the map first). /about/travel
+ * has one; on a page without a map, gallery would be the default.
  *
  * Nothing is re-rendered; the only thing that changes is a class on <html> —
  * `trips-map` or `trips-compact`, or neither for gallery — and CSS does the
@@ -29,10 +29,9 @@ const STORAGE_KEY = "trips-view";
 const root = document.documentElement;
 
 /**
- * The view showing, read off <html>. A page without a map never has
- * `trips-map` set — its head script only knows `compact` — so a `map` stored
- * on the preview page reads as gallery there, as it should: that page has no
- * map to show.
+ * The view showing, read off <html>. Only a page with a map sets `trips-map`,
+ * so on a page without one a stored `map` would read as gallery, as it should:
+ * there is no map to show.
  */
 function currentView(): View {
   if (root.classList.contains("trips-map")) return "map";

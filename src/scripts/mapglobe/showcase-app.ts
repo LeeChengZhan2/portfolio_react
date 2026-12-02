@@ -1,8 +1,9 @@
 /**
- * The SHOWCASE — the redesigned frontend for the MapLibre earth, on
+ * The SHOWCASE — the redesigned frontend for the MapLibre earth, built on
  * /about/travel-preview (24 Nov 2026). It was built under the original section
  * it duplicated, so the two could be compared; that section was removed on
- * 2 Dec 2026, and this is the page's only map.
+ * 2 Dec 2026, and later that day this map moved onto /about/travel as the
+ * first of the timeline's views.
  *
  * Same engine, same data, a different frontend. Where the original asked the
  * reader to understand nine tabs and three floating panels before anything
@@ -325,7 +326,7 @@ export async function startShowcase(root: HTMLElement): Promise<void> {
   let padded = false;
 
   /** Whether the globe still owes the stage its home view: the map view was put
-      away while the camera was being sent home — on the travel preview, a
+      away while the camera was being sent home — on the travel page, a
       reader who switches to Gallery while the map is still loading. A hidden
       stage measures nothing to size the globe by, so it goes home when the
       stage is shown again. See the observer on <html> below. */
@@ -357,7 +358,7 @@ export async function startShowcase(root: HTMLElement): Promise<void> {
   arrive();
 
   /* <html>'s classes carry two things this map answers to: the theme, and on
-     the travel preview, which of the timeline's views is showing (2 Dec 2026).
+     the travel page, which of the timeline's views is showing (2 Dec 2026).
      Only a theme change repaints. A repaint re-drapes the terrain, which is a
      visible flash, and choosing a view is not a theme change.
 

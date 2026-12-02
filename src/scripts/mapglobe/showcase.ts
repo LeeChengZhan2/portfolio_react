@@ -1,6 +1,7 @@
 /**
- * Bootstrap for the SHOWCASE section — the redesigned MapLibre earth on
- * /about/travel-preview (24 Nov 2026), and since 2 Dec 2026 the page's only map.
+ * Bootstrap for the SHOWCASE section — the redesigned MapLibre earth, built on
+ * /about/travel-preview (24 Nov 2026) and since 2 Dec 2026 the first of the
+ * timeline's views on /about/travel.
  *
  * Eager and deliberately tiny. It finds the section, waits until it is a screen
  * away, and only then imports the app, which imports the engine. A visitor who
