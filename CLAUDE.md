@@ -780,7 +780,9 @@ just as much. The section header above it is now "track geometry" rather than "G
 **The ascent threshold is not lost, it moved** — `scripts/build-trails.mjs` does that arithmetic
 now, off the FULL recording rather than the simplified line. That split is the reason the readout
 can be trusted and it predates this change; what is new is that it is the only path left, so
-nothing in the browser computes a distance any more.
+nothing in the browser computes a distance any more. (Since 30 Nov 2026 a route's printed ascent
+is Strava's own figure; the 3 m rule now sums only the splits and a GPX file's ascent. See
+"Adding a trail".)
 
 **Clear went too, in the same session.** It was flagged as probably vestigial and then removed
 when the author asked why it was still there — the reasoning that killed the GPX loader kills it
@@ -1278,41 +1280,51 @@ picker leads to.)
 
 | | | |
 |---|---|---|
-| Belumut | Johor, Malaysia · 25 Jul 2026 | 14.5 km · 1,127 m · 66–1,017 m |
-| Muluozi – Lamasi | Changping Valley, Chuanxi · 30 Jun 2026 | 10.6 km · 94 m · 3,407–3,667 m |
-| Muluozi – Wuguishi | Changping Valley, Chuanxi · 29 Jun 2026 | 11.1 km · 201 m · 3,664–3,754 m |
-| Lamasi – Muluozi | Changping Valley, Chuanxi · 28 Jun 2026 | 11.5 km · 316 m · 3,412–3,675 m |
-| Cape Krathing | Phuket, Thailand · 17 Nov 2025 | 3.8 km · 203 m · 1–136 m |
-| Lambak | Johor, Malaysia · 31 Aug 2025 | 5.4 km · 529 m · 63–518 m |
-| Pulai | Johor, Malaysia · 9 Aug 2025 | 10.2 km · 557 m · 41–622 m |
-| Iskandar City | Johor, Malaysia · 25 Apr 2026 | 20.7 km |
+| Green Railway | Busan, Korea · 8 Nov 2026 | 2.4 km · 12 m · 16–25 m |
+| Belumut | Johor, Malaysia · 25 Jul 2026 | 13.1 km · 1,201 m · 66–1,017 m |
+| Muluozi – Lamasi | Changping Valley, Chuanxi · 30 Jun 2026 | 9.5 km · 100 m · 3,407–3,667 m |
+| Muluozi – Wuguishi | Changping Valley, Chuanxi · 29 Jun 2026 | 11.1 km · 193 m · 3,664–3,754 m |
+| Lamasi – Muluozi | Changping Valley, Chuanxi · 28 Jun 2026 | 11.1 km · 313 m · 3,412–3,675 m |
+| Cape Krathing | Phuket, Thailand · 17 Nov 2025 | 4.1 km · 216 m · 1–136 m |
+| Lambak | Johor, Malaysia · 31 Aug 2025 | 5.8 km · 538 m · 63–518 m |
+| Pulai | Johor, Malaysia · 9 Aug 2025 | 10.1 km · 557 m · 41–622 m |
+| Iskandar City | Johor, Malaysia · 25 Apr 2026 | 20.8 km |
 | Kulai | Johor, Malaysia · 21 Dec 2025 | 21.3 km |
 | Dato Onn | Johor Bahru, Malaysia · 21 Sep 2025 | 21.2 km |
 
+Distance and climb are Strava's own figures since 30 Nov 2026, and the elevation range is
+measured off the recording. Green Railway, a walk filed as a hike, was added the same day, the
+first route added through "Adding a trail".
+
 The three Changping Valley walks are legs of one trek and fall inside the Chengdu trip
-(26 Jun – 1 Jul 2026); Cape Krathing falls inside Phuket (14–18 Nov 2025). Nothing links them in
+(26 Jun – 1 Jul 2026); Cape Krathing falls inside Phuket (14–18 Nov 2025), and Green Railway
+inside Seoul & Busan (5–10 Nov 2026). Nothing links them in
 code — that is an observation, not a feature, and a trip page showing its own routes is the
 obvious next step if this earth wins.
 
-**It is a build step, and it has to be.** The ten GPX exports are 31 MB of XML: Strava samples
-every two seconds and writes a heart rate on every point, so one afternoon on a hill is 27,533 of
-them. `scripts/build-trails.mjs` simplifies at 4 m with Douglas–Peucker — under one GPS fix's own
-error, so there is no real detail left to lose — and 124,219 points become 2,341. That is 46 KB
-on disk and 11 KB gzipped across ten files. The GPX originals stay outside the repo; the script
-reads them from `~/Downloads/gpx` by default, laid out as `hike/` and `run/`, walking nested
-folders.
+**It is a build step, and it has to be.** The eleven recordings are 127,051 points: a sample
+every one to three seconds with a heart rate on every point, so one afternoon on a hill is 27,533
+of them. `scripts/build-trails.mjs` simplifies at 4 m with Douglas–Peucker — under one GPS fix's
+own error, so there is no real detail left to lose — and 127,051 points become 2,381. That is
+48 KB on disk and 11 KB gzipped across eleven files. The recordings stay outside the repo. Since
+30 Nov 2026 they are files fetched from Strava through the claude.ai connector, 5.4 MB of JSON;
+until then they were Strava's GPX exports, 32 MB of XML for the first ten. The script reads them
+from `~/Downloads/gpx` by default, laid out as `hike/` and `run/`, walking nested folders. See
+"Adding a trail".
 
-**The figures and the geometry are measured on different tracks, deliberately.** Distance, ascent,
-elevation range and point count come from the FULL recording; only the drawn line is simplified.
+**The figures and the geometry are measured on different tracks, deliberately.** Elevation range,
+descent and point count come from the FULL recording; only the drawn line is simplified.
 Simplifying a GPS trace cuts its measured length by a few percent, so measuring the simplified
 line would quietly shorten every distance the page prints, and nobody would ever catch it. The two
-never touch, so tightening the tolerance cannot move a printed number. It was cross-checked once
-against a completely separate code path — dropping `Lambak_Johor_Malaysia_Morning_Hike.gpx` on the
-frame, which parsed in the browser, read back the same 5.4 km and 63–518 m as the built-in route.
-**That second path no longer exists** (7 Sep 2026), so the build script is now the only thing that
-measures a route, and a regression in it has nothing to disagree with. If these figures ever need
-checking again, do it in `scripts/build-trails.mjs` against a known GPX rather than looking for a
-drop target in the page.
+never touch, so tightening the tolerance cannot move a printed number. Distance, climb and the
+durations are no longer measured here at all (30 Nov 2026): they are Strava's own figures, copied
+as they are, because Strava's totals are not sums of its own points — see "Adding a trail". It
+was cross-checked once against a completely separate code path — dropping
+`Lambak_Johor_Malaysia_Morning_Hike.gpx` on the frame, which parsed in the browser, read back the
+same 5.4 km and 63–518 m as the built-in route did then. **That second path no longer exists**
+(7 Sep 2026). If these figures ever need checking again, compare distance, climb and the
+durations with the activity on Strava, and the elevation range in `scripts/build-trails.mjs`
+against the fetched file.
 
 Things that look like shortcuts and are not:
 
@@ -1370,11 +1382,14 @@ Things that look like shortcuts and are not:
   independent groups would misdescribe the control; the `Hikes` / `Runs` legends are plain text
   inside it. Radio rather than the `aria-pressed` toggles next door, because those five layers are
   independent and these ten are one choice.
-- **The date is shifted by longitude before it is formatted.** GPX times are UTC and three of the
-  ten start before 04:00 local, so printed as UTC they would be dated the previous day — and a GPX
-  file carries no timezone at all. 15° per hour is an hour out for Sichuan and cannot move any of
-  these dates, since every one starts at least five hours from midnight. A recording that starts
-  near local midnight is the case to distrust.
+- **The date and the clocks come from Strava's local start time** (30 Nov 2026). A GPX file has
+  UTC times and no time zone, so until then the build estimated the offset from longitude at 15°
+  per hour — and that was an hour out for nine of the ten routes, because Malaysia and Sichuan
+  keep UTC+8 at longitudes that round to +7. Every clock the page printed was an hour early, and
+  the two half marathons that started at 04:02 read 03:02. A fetched route carries `start_local`,
+  the wall clock where it started, and the date and both clocks are read off it with nothing
+  estimated. The longitude rule survives only for a GPX file, where the date is safe unless a
+  recording starts within an hour of midnight and the clock should not be trusted.
 - **Three run names are a hand-written table in the build script.** The derived name works for the
   hikes, where Strava writes `<where>, <region…> <activity>` and the first comma is the split. The
   runs do not follow that shape at all ("First Half Marathon Morning Run - Dato Onn"). A file not
@@ -1456,7 +1471,7 @@ engine.ts is the one variable that says which. `applyMode`, `applyLayers`, `reti
 **The overview draws every route and names them in three groups.** Six of the ten are inside one
 corner of Johor, three are legs of one trek up the Changping valley, and one is in Phuket — so a
 card per route is not a thing the map can show at the zoom that holds all ten. The cards read
-"Johor · 6 routes", "Changping Valley · 3 routes", "Cape Krathing · 3.8 km". Click a
+"Johor · 6 routes", "Changping Valley · 3 routes", "Cape Krathing · 4.1 km". Click a
 group and the camera zooms into it, where the group is replaced by its members; click a route and
 it flies down to the ridge. A group of one is just the route, so Phuket is one click, not two.
 
@@ -2766,8 +2781,11 @@ the three runs add `power`. No cadence, no temperature, no waypoints, no laps, a
 **The manifest gained seven fields and they are all free**, in the sense that the build script was
 already reading every byte they come from: `descent`, `start`, `end`, `elapsed`, `moving` and
 `shape`. The two that are worth more than they look are `moving` and `start` — Belumut is 8 h 19 min
-elapsed against **2 h 53 min moving**, and two of the half marathons started at 03:02, which is a
-fact about the walk that no distance can carry.
+elapsed against **6 h 23 min moving**, and two of the half marathons started at 04:02, which is a
+fact about the walk that no distance can carry. (Both corrected on 30 Nov 2026, when the trails
+moved to Strava's own figures. The build's own rules had put Belumut at 2 h 53 min moving,
+because a steep climb is slower than its 1.8 km/h standstill speed, and had both runs an hour
+early at 03:02.)
 
 **`shape` is derived from the geometry, not declared.** The second half of the track is hashed into
 a grid of 40 m cells and asked how much of it lands on the first half: over 60% is an out-and-back,
@@ -2784,18 +2802,23 @@ Douglas–Peucker at 4 m keeps 445 of Belumut's 27,533 fixes, and it keeps them 
 *turns* — so the top of a climb that lies on a straight stretch is dropped, and a chart drawn off
 the line would miss the summit. The profile resamples the FULL recording every 25–100 m, chosen per
 route so each lands at 150–450 samples, with position, elevation and clock interpolated and the
-heart rate taken from the nearer fix.
+heart rate taken from the nearer fix. Since 30 Nov 2026 the step is stretched a little so it
+divides the walk exactly, and on a fetched route the distance along the recording is scaled to end
+at Strava's distance first. The chart puts sample i at i × step, so this is what makes the
+profile and the splits end at the distance the Summary prints.
 
 - **The recording's true top and bottom are pinned into the nearest sample.** Interpolating every
   50 m missed Belumut's summit by a metre, and the card then read "1,016 m" beside a Summary saying
   "1,017 m" — two figures from one recording, disagreeing on screen. Only the elevation is
   overwritten; the position and clock stay the sample's own, which is within half a step.
 - **It is fetched per route, on first use, and cached** — `loadProfile` keeps the promise exactly as
-  the engine keeps a route's geometry. 1.7–4.3 KB gzipped each. Summary needs none at all, which is
+  the engine keeps a route's geometry. 1.0–4.8 KB gzipped each. Summary needs none at all, which is
   why it is the default view: arriving on a route costs nothing new.
 - **Every printed figure still comes off the full recording.** That was already the contract for
   distance and ascent; the splits and the durations join it. Nothing the page prints is measured
-  from anything the page draws.
+  from anything the page draws. (Since 30 Nov 2026 distance, ascent and the durations are
+  Strava's own figures instead, copied from the activity's summary; the splits, descent and
+  elevation range still come off the full recording.)
 
 #### Things that look like shortcuts and are not
 
@@ -3402,8 +3425,8 @@ it:
 
 | kind | trails | ascent |
 |---|---|---|
-| Climbs | Belumut, Pulai, Lambak | 529–1,127 m |
-| Hikes | the three Changping Valley legs, Cape Krathing | 94–316 m |
+| Climbs | Belumut, Pulai, Lambak | 538–1,201 m |
+| Hikes | the three Changping Valley legs, Cape Krathing, Green Railway | 12–313 m |
 | Runs | Iskandar City, Kulai, Dato Onn | — |
 
 The split is decided once in the frontmatter and handed on: to the app as `trailKinds` in the
@@ -4648,6 +4671,95 @@ showcase with its own first, opening its panel; the accent footprint in two plac
 ending on it; the About summary; a clean console. The showcase suites were re-run with no
 regression (28 of 28, 18 of 18), and the original section is unchanged at 12 of 13, the same
 Colour-view threshold failure as before.
+
+### Adding a trail (30 Nov 2026)
+
+The routes on both earths are fetched from Strava through the claude.ai Strava connector, the
+tools named `mcp__claude_ai_Strava__*`. Nobody exports a file by hand any more. The connector needs
+the author's Strava subscription, and Strava connected in the Claude account the session uses;
+without those tools, stop and say so. Nothing in the build or on the page talks to Strava: Claude
+fetches when asked, and the build reads files.
+
+**The author asks by name, date or link, and says the kind:** "Add my Strava activity <…> to the
+trails as a hike." Only activities the author names go on the site. Their everyday runs never do.
+
+1. **The summary.** `search_activities` (by name, or by date with `start_date_min` and
+   `start_date_max`), or `list_activities` with `range_start` and `range_end` around the date.
+   Call it **without `use_preferred_units`**, so the figures come back raw SI and unrounded. Match
+   on the activity id; a link is `strava.com/activities/<id>`. Write that one activity object, as
+   returned, to a scratch file.
+2. **The points.** `get_activity_streams` with `time`, `location`, `altitude` and `heart_rate`,
+   plus `watts` for a run, and **no `resolution`**, which returns every sample. The response is
+   too big for the conversation, so the harness saves it to a file. Pass that file on; do not read
+   it in.
+3. **Save it.** `node scripts/save-strava-trail.mjs <activity.json> <streams-file> <folder>`, with
+   `hike` or `run` as the folder (a subfolder such as `hike/CcC` only groups files). It writes
+   `~/Downloads/gpx/<folder>/<stem>.json`. The stem defaults to the activity's name with every run
+   of other characters turned into one underscore, which is how Strava names a GPX export. The
+   route's id is the slug of the stem; pass `--stem` to choose another. The script refuses a
+   summary fetched with preferred units, streams whose last second is not the summary's elapsed
+   time (two different activities), and any path inside the repo.
+4. **Name it, if it is a run.** The label and place come from the activity's name, split at the
+   first comma: "Belumut, Johor, Malaysia Hike" becomes Belumut, in Johor, Malaysia. A name
+   without that shape needs an entry in `OVERRIDES` in `scripts/build-trails.mjs`, keyed by the
+   stem. All three half marathons have one.
+5. **Build and look.** `node scripts/build-trails.mjs`, then `npm run build && npm run links`, then
+   both map sections on `npm run preview`. The kind badges, the climb class, "Half marathon", the
+   trip a walk falls in and the panel outlines all follow from the manifest. The one text that
+   counts the routes is the tooltip on the `All` tab's Trails chip, `CONTENT_COPY` in
+   `MapGlobeStage.astro`: "The eleven recorded routes". And the manifest's first route, the newest
+   hike, is the one the `All` tab's Terrain view opens on for a visitor who has picked none.
+
+**The file.** One JSON per activity, outside the repo, because it is the whole recording, heart
+rate included. The header of `scripts/save-strava-trail.mjs` writes the format out: Strava's id,
+name, sport and `start_local`, its four summary figures under `strava`, and `points` as
+`[sec, lat, lon, ele, hr]` rows, with `watts` added on a run. `sec` is kept on every point. The
+profile clock, the splits and the flyover read it, and a phone photo is meant to find its place on
+a route by matching its own local time against `start_local` + `sec`.
+
+**Which figures are Strava's:**
+
+| Figure | Comes from | Why |
+|---|---|---|
+| distance, climb, moving, elapsed | Strava's summary, copied | Strava's totals are not sums of its own points |
+| date, start and finish clock | `start_local`, plus elapsed for the finish | the real wall clock, with no time zone guessed |
+| descent, elevation range, shape, point count | the points | Strava's summary has no descent or range |
+| the line, the profile, the splits | the points | the profile and splits are scaled to end at Strava's distance |
+
+Strava's totals and its points disagree, and that was measured. Cape Krathing's distance stream
+ends at 3.72 km where the headline says 4.12. Belumut's points add up to 14.50 km, 1.51 km of it a
+straight line across a 39-minute gap in the recording, where the headline says 13.11. Summing the
+points would print a figure Strava never shows. Copying also means a route's climb and its descent
+come from different methods, Strava's and the 3 m rule here: Belumut reads ↑ 1,201 m ↓ 1,156 m.
+
+**A run never drops a route on its own.** If a route in `src/data/trails.json` has no source file
+on the machine, `build-trails.mjs` lists the missing ids and writes nothing. The files live on one
+machine, and a run on a machine with only some of them must not quietly take the rest off the
+site. Fetch the missing ones again, finding each by its date in the manifest. When the author has
+asked for a route to come off, run `node scripts/build-trails.mjs --remove <id>`: it leaves the
+route out even if its file is there, and deletes its two generated files.
+
+**GPX still works as a fallback**, for a recording that is not on Strava or if the subscription
+ends: put the export in `hike/` or `run/`. A stem with both files is read from the JSON. A GPX file
+is measured the old way, and two of those rules are known to be wrong: its moving time undercounts
+a steep climb, and its clock is estimated from longitude, which is an hour early in Malaysia and
+Sichuan. The comments in the script say where.
+
+Done once, for all ten routes. Every one of the 124,219 fetched points matched the GPX exports
+exactly (position, elevation, seconds, heart rate, and power on the runs), and every route came
+out with Strava's figures, the same descent, range, shape and point count as before, and
+byte-identical line files. Checked in Chrome against the production build, 15 checks, all
+passing. In the original section, Belumut's summary reads 13.1 km, ↑ 1,201 m, 08:24 to 16:43 and
+6 h 23 min moving; its profile ends at 13.1 km and 16:43; its splits end at 13.1; and Kulai
+starts at 04:02. In the showcase, the trail panel reads 13.1 km, 1,201 m and 6h 23m, and the
+flyover clock runs from 08:24. The console was clean. The shared stylesheet is byte-identical
+and every link resolves.
+
+The first route added this way, the same day, was Green Railway, a 2.4 km walk in Busan that
+Strava files as a Walk and the author asked for as a hike. A Walk is not a run, so it builds as
+a hike with nothing to set, and its 12 m of climb keeps it out of the climbs. It nests under Seoul
+& Busan by its date, on both earths. Checked in Chrome against the production build, 16 checks,
+all passing.
 
 ## Additional guidelines
 

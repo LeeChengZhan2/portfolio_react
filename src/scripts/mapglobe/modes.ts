@@ -274,7 +274,7 @@ export const DEFAULT_LAYERS: readonly MapLayer[] = ['countries'];
  * *"Create 5 best view you think and a filter button on top left corner so
  * that I can swap between that 5 view"*).
  *
- * Each is a different KIND of fact the GPX recording holds, which is what
+ * Each is a different KIND of fact the recording holds, which is what
  * makes them five rather than one long card:
  *
  *   summary   the numbers — distance, climb, the clock, the shape of the walk

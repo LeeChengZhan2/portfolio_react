@@ -29,8 +29,8 @@
  *             ridge at 20 m per pixel. It used to open inside a single route
  *             with the other nine reachable only from a chip, which put the
  *             collection behind a control instead of on the map.
- *             The routes are the author's own GPX exports, simplified and
- *             measured at build time by scripts/build-trails.mjs. Dropping a
+ *             The routes are the author's own recordings, fetched from
+ *             Strava and built in by scripts/build-trails.mjs. Dropping a
  *             .gpx on the frame was removed 7 Sep 2026 — the routes are built
  *             in now, so the page had nothing left to ask for.
  *
@@ -212,7 +212,7 @@ const CONTENT_COPY: Record<MapContent, { name: string; hint: string }> = {
   trips: { name: 'Trips', hint: 'The visited places, picked out in the accent.' },
   trails: {
     name: 'Trails',
-    hint: 'The ten recorded routes, grouped by area. Click one to fly to it.',
+    hint: 'The eleven recorded routes, grouped by area. Click one to fly to it.',
   },
 };
 

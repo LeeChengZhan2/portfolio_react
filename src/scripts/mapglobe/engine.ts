@@ -96,12 +96,14 @@ export interface MapTrip {
 /**
  * One recorded route, exactly as `src/data/trails.json` carries it.
  *
- * Built by scripts/build-trails.mjs from the author's own GPX exports. Every
- * figure here is measured off the FULL recording, while the geometry the map
- * draws — fetched separately from public/globe/trails/<id>.json — is simplified
- * to a few hundred points. That split is the whole reason the readout can be
- * trusted: simplifying the line harder can never shorten the distance the page
- * claims, because the two never touch.
+ * Built by scripts/build-trails.mjs from the author's own recordings, fetched
+ * from Strava (30 Nov 2026). Distance, ascent, the clocks and the two durations
+ * are Strava's own figures; the rest is measured off the FULL recording, while
+ * the geometry the map draws — fetched separately from
+ * public/globe/trails/<id>.json — is simplified to a few hundred points. That
+ * split is the whole reason the readout can be trusted: simplifying the line
+ * harder can never shorten the distance the page claims, because the two never
+ * touch.
  *
  * There is deliberately no bounding box here. The camera is framed from the
  * geometry it just drew, so a second copy of the extent would be a second
@@ -115,7 +117,7 @@ export interface MapTrail {
   /** Where, for the readout: "Changping Valley, Chuanxi, China". */
   place: string;
   kind: 'hike' | 'run';
-  /** Already formatted — "25 Jul 2026". See localDate() in the build script. */
+  /** Already formatted — "25 Jul 2026". See wallClock() in the build script. */
   when: string;
   /** The same date sortable. Only the build script reads it — it is what orders
       the list, and therefore what picks the route terrain mode opens on. */
@@ -123,15 +125,16 @@ export interface MapTrail {
   km: number;
   /** Null where the recording carried no elevation at all. Never estimated. */
   ascent: number | null;
-  /** The mirror of `ascent`, summed with the same 3 m rule (16 Sep 2026). */
+  /** Summed off the recording with a 3 m rule (16 Sep 2026). Strava's summary
+      has no descent, so unlike `ascent` this is not Strava's figure. */
   descent: number | null;
   low: number | null;
   high: number | null;
   points: number;
   /* The clock and the durations (16 Sep 2026), for the Summary detail view.
-     Local wall-clock times by the build script's longitude rule — "07:24" —
-     and seconds for the two durations. `moving` is every interval faster than
-     a standstill; the difference from `elapsed` is time spent stopped. */
+     Local wall-clock times where the walk was — "08:24" — and seconds for the
+     two durations, all Strava's own since 30 Nov 2026. The difference between
+     `moving` and `elapsed` is time spent stopped. */
   start: string;
   end: string;
   elapsed: number | null;
