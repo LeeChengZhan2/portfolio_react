@@ -1,0 +1,2256 @@
+/* ===========================================================================
+   /preview: design H, "Journey", from the redesign mock (round 11), as a home
+   page. Loaded by src/pages/preview.astro only.
+
+   A plain stylesheet on purpose. Tailwind does not scan .css files, so nothing
+   written here can add a utility to the stylesheet every page shares, and
+   there is no @apply, @theme or theme() for @tailwindcss/vite to compile.
+   Every rule is scoped under .jr (the page's root), apart from the two lines
+   that hide BaseLayout's own header and footer, and the @property and
+   @font-face rules, which cannot be scoped.
+
+   Values are the mock's own. Where this page differs from the mock, the rule
+   says why. Three states:
+
+   - Static: no JS, reduced motion, or the script failed. Everything is
+     visible, the route is drawn whole, About is glass over a softened copy of
+     the photo. This is the mock's own static state.
+   - Live: motion.ts adds .jr-live (and .jr-touch on touch screens) and drives
+     the moves by scroll, mostly through the --jr-* numbers registered below.
+     Each is a progress from 0 to 1; the rules turn it into a property, the
+     way the mock's keyframes did.
+   - Docked: .jr-docked, added by motion.ts when the footer fits the screen.
+   ======================================================================== */
+
+@font-face {
+  /* Inter, SIL Open Font License 1.1 (rsms.me/inter). The Latin cut of the
+     variable font, weight 400 to 700 and optical size 14 to 32, as Google
+     Fonts serves it for the mock's request; served from this site, so there is
+     no request to Google. */
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The scroll progresses motion.ts writes. Registered so a progress that is not
+   set reads as its resting value, and so most do not inherit (a change then
+   restyles one element, not its whole subtree). --jr-grow and --jr-flood
+   inherit because pseudo-elements and children read them. */
+@property --jr-grow { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --jr-flood { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --jr-wait { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --jr-hold { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --jr-under { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --jr-back { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --jr-zoom { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --jr-lit { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --jr-haze { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --jr-on { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --jr-off { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --jr-sq1 { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --jr-sq2 { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --jr-sq3 { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --jr-sq4 { syntax: '<number>'; inherits: false; initial-value: 0; }
+
+/* BaseLayout's header and footer: this page draws H's own menu and footer
+   inside <main>. This stylesheet loads on /preview alone. */
+body > header.navbar,
+body > footer#contact {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Tokens. Classic is H exactly. Soft gray and dark are derived from the
+   site's own tokens, since H drew neither: the cobalt sheet and the night
+   footer stay as they are in every theme, and the rest follows the theme.
+--------------------------------------------------------------------------- */
+.jr {
+  /* Literal white: words on cobalt and on night, and the footer's keys. */
+  --jr-white: #ffffff;
+  /* H's white, split by job: the page, and a card on the ice. */
+  --jr-page: #ffffff;
+  --jr-raised: #ffffff;
+  --jr-ice: #eef1fe;
+  --jr-ice-2: #dfe5fd;
+  --jr-on-ice-2: #2b45d8;
+  --jr-cobalt: #2b45d8;
+  --jr-cobalt-2: #2238bd;
+  /* Cobalt as words on the page and the ice; lighter in dark (below). */
+  --jr-cobalt-ink: #2b45d8;
+  --jr-ink: #0c1330;
+  --jr-ink-2: #283152;
+  --jr-slate: #4b5576;
+  --jr-night: #0b1030;
+  --jr-lavender: #dde1ff;
+  --jr-on-lavender: #00115a;
+  --jr-mint: #b2efe7;
+  --jr-on-mint: #00201d;
+  --jr-yellow: #ffe36d;
+  --jr-on-yellow: #221b00;
+  --jr-on-night: #d3d9f5;
+  --jr-on-night-2: #a9b0cf;
+  --jr-rule-light: rgb(255 255 255 / 0.3);
+  --jr-focus: #2b45d8;
+
+  /* Glass. The menu is the clearest; its lists and About are frosted further. */
+  --jr-glass-1: rgb(255 255 255 / 0.62);
+  --jr-glass-2: rgb(255 255 255 / 0.4);
+  --jr-glass-hover: rgb(255 255 255 / 0.58);
+  --jr-glass-menu: rgb(255 255 255 / 0.84);
+  --jr-tint-hover: rgb(12 19 48 / 0.06);
+  --jr-key: #ffffff;
+  --jr-on-key: #0c1330;
+  --jr-glass-card: rgb(250 251 255 / 0.3);
+  --jr-glass-page: rgb(248 250 255 / 0.6);
+  --jr-glass-edge: rgb(255 255 255 / 0.9);
+  --jr-frost: blur(20px) saturate(180%) brightness(1.05);
+  --jr-frost-sheet: blur(26px) saturate(190%) brightness(1.06);
+
+  /* The map */
+  --jr-land: rgb(255 255 255 / 0.11);
+  --jr-ahead: rgb(255 255 255 / 0.34);
+  --jr-map-fade: linear-gradient(to right, transparent, #000 12%, #000 90%, transparent),
+    linear-gradient(to bottom, transparent, #000 16%, #000 86%, transparent);
+  --jr-glow: drop-shadow(0 0 8px rgb(255 255 255 / 0.95)) drop-shadow(0 0 24px rgb(255 255 255 / 0.75));
+  --jr-halo: 0 0 0 8px rgb(255 255 255 / 0.22);
+
+  /* The photo */
+  --jr-scrim: linear-gradient(to right, rgb(8 12 40 / 0.62), rgb(8 12 40 / 0.34) 36%, rgb(8 12 40 / 0) 58%),
+    linear-gradient(to top, rgb(8 12 40 / 0.42), rgb(8 12 40 / 0) 40%);
+  --jr-scrim-s: linear-gradient(to top, rgb(8 12 40 / 0.84), rgb(8 12 40 / 0.48) 36%, rgb(8 12 40 / 0) 60%);
+  --jr-ts-photo: 0 2px 24px rgb(8 12 40 / 0.42);
+
+  /* Shadows. About's card shadow turns into its sheet shadow as it grows, so
+     its three parts are named to be mixed (see .jr-about). */
+  --jr-sh-sheet: 0 -14px 44px -26px rgb(8 12 40 / 0.32);
+  --jr-sh-lift: 0 34px 60px -26px rgb(8 12 40 / 0.6);
+  --jr-sh-bar: inset 0 0 0 1px rgb(255 255 255 / 0.55), inset 0 1px 1px rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(8 12 40 / 0.1), 0 14px 34px -14px rgb(8 12 40 / 0.5);
+  --jr-sh-key: 0 1px 2px rgb(8 12 40 / 0.16), 0 0 0 0.5px rgb(8 12 40 / 0.08);
+  --jr-card-drop: rgb(4 6 20 / 0.6);
+  --jr-sheet-drop: rgb(8 12 40 / 0.32);
+  --jr-card-top: rgb(255 255 255 / 0.8);
+  --jr-sheet-top: rgb(255 255 255 / 0.85);
+  --jr-card-ring: rgb(255 255 255 / 0.35);
+
+  /* About's and Beyond's words before they are read */
+  --jr-ink-ghost: rgb(12 19 48 / 0.12);
+  --jr-ink-2-ghost: rgb(40 49 82 / 0.12);
+  --jr-cobalt-ghost: rgb(43 69 216 / 0.16);
+
+  /* The footer: a night sky with the city's light coming up from the horizon */
+  --jr-foot-sky: radial-gradient(120% 70% at 50% 122%, rgb(84 112 255 / 0.85), rgb(43 69 216 / 0.55) 34%, rgb(43 69 216 / 0) 68%),
+    linear-gradient(180deg, #060920, #0b1030 50%, #0d1550);
+  --jr-foot-glow: radial-gradient(56% 42% at 50% 112%, rgb(178 194 255 / 0.55), rgb(178 194 255 / 0) 72%);
+  --jr-glass-night: rgb(255 255 255 / 0.12);
+  --jr-ring-night: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.1);
+  --jr-glass-dock: linear-gradient(180deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.07));
+  --jr-ring-dock: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1px 1px rgb(255 255 255 / 0.3),
+    0 24px 50px -24px rgb(2 4 16 / 0.85);
+  --jr-sh-key-up: 0 1px 2px rgb(2 4 16 / 0.4), 0 10px 22px -10px rgb(2 4 16 / 0.8);
+  --jr-tip: rgb(255 255 255 / 0.84);
+  --jr-tip-ink: #0c1330;
+  --jr-tip-bar: inset 0 0 0 1px rgb(255 255 255 / 0.55), inset 0 1px 1px rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(8 12 40 / 0.1), 0 14px 34px -14px rgb(8 12 40 / 0.5);
+
+  /* B's six-lobed shape, for the section icons */
+  --jr-cookie: polygon(50.00% 6.54%,52.86% 6.39%,55.80% 5.96%,58.87% 5.40%,62.09% 4.86%,65.42% 4.57%,68.77% 4.69%,72.00% 5.38%,75.00% 6.70%,77.64% 8.63%,79.85% 11.09%,81.64% 13.93%,83.04% 16.96%,84.19% 20.01%,85.24% 22.96%,86.34% 25.72%,87.64% 28.27%,89.20% 30.67%,91.04% 33.00%,93.06% 35.38%,95.14% 37.91%,97.06% 40.64%,98.62% 43.60%,99.64% 46.75%,100.00% 50.00%,99.64% 53.25%,98.62% 56.40%,97.06% 59.36%,95.14% 62.09%,93.06% 64.62%,91.04% 67.00%,89.20% 69.33%,87.64% 71.73%,86.34% 74.28%,85.24% 77.04%,84.19% 79.99%,83.04% 83.04%,81.64% 86.07%,79.85% 88.91%,77.64% 91.37%,75.00% 93.30%,72.00% 94.62%,68.77% 95.31%,65.42% 95.43%,62.09% 95.14%,58.87% 94.60%,55.80% 94.04%,52.86% 93.61%,50.00% 93.46%,47.14% 93.61%,44.20% 94.04%,41.13% 94.60%,37.91% 95.14%,34.58% 95.43%,31.23% 95.31%,28.00% 94.62%,25.00% 93.30%,22.36% 91.37%,20.15% 88.91%,18.36% 86.07%,16.96% 83.04%,15.81% 79.99%,14.76% 77.04%,13.66% 74.28%,12.36% 71.73%,10.80% 69.33%,8.96% 67.00%,6.94% 64.62%,4.86% 62.09%,2.94% 59.36%,1.38% 56.40%,0.36% 53.25%,0.00% 50.00%,0.36% 46.75%,1.38% 43.60%,2.94% 40.64%,4.86% 37.91%,6.94% 35.38%,8.96% 33.00%,10.80% 30.67%,12.36% 28.27%,13.66% 25.72%,14.76% 22.96%,15.81% 20.01%,16.96% 16.96%,18.36% 13.93%,20.15% 11.09%,22.36% 8.63%,25.00% 6.70%,28.00% 5.38%,31.23% 4.69%,34.58% 4.57%,37.91% 4.86%,41.13% 5.40%,44.20% 5.96%,47.14% 6.39%);
+
+  /* Type */
+  --jr-t-hero: 72px;
+  --jr-t-h2: 50px;
+  --jr-t-city: 36px;
+  --jr-t-say: 32px;
+  --jr-t-h3: 23px;
+  --jr-t-row: 20px;
+  --jr-t-lede: 20px;
+  --jr-t-body: 18px;
+  --jr-t-text: 16px;
+  --jr-t-small: 15px;
+  --jr-t-tag: 13px;
+  --jr-t-foot: 56px;
+
+  /* Shape */
+  --jr-r-sheet: 40px;
+  --jr-r-card: 24px;
+  --jr-r-box: 28px;
+  --jr-r-row: 20px;
+  --jr-r-pill: 999px;
+
+  /* Scroll. --jr-screen is the small viewport, so nothing jumps when a
+     phone's address bar slides away. Static has no beats and no travel;
+     .jr-live sets them. */
+  --jr-screen: 100svh;
+  --jr-beat: 0px;
+  --jr-travel: 0px;
+  --jr-under-len: calc(var(--jr-screen) * 0.8);
+  --jr-overlap: 40px;
+  --jr-edge: max(48px, (100% - 1184px) / 2);
+  --jr-map-h: 400px;
+  --jr-x-gap: 20px;
+
+  display: flow-root;
+  position: relative;
+  isolation: isolate;
+  /* The name grows to 1.7 times and the rows slide in from the side: clipped,
+     or a phone scrolls sideways. clip, not hidden, so sticky still works. */
+  overflow-x: clip;
+  background: var(--jr-page);
+  color: var(--jr-ink);
+  font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
+  font-size: var(--jr-t-body);
+  line-height: 1.6;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Soft gray: its neutral page, band and ink; H's tints stay. */
+html.theme-soft-gray .jr {
+  --jr-page: var(--color-bg);
+  --jr-raised: var(--color-surface);
+  --jr-ice: var(--color-band);
+  --jr-ink: var(--color-fg);
+  --jr-ink-2: var(--color-fg-body);
+  --jr-slate: var(--color-fg-muted);
+  --jr-glass-card: color-mix(in srgb, var(--color-bg) 30%, transparent);
+  --jr-glass-page: color-mix(in srgb, var(--color-bg) 60%, transparent);
+  --jr-tint-hover: rgb(31 36 43 / 0.06);
+  --jr-on-key: var(--color-fg);
+  --jr-tip-ink: var(--color-fg);
+  --jr-ink-ghost: rgb(31 36 43 / 0.12);
+  --jr-ink-2-ghost: rgb(65 74 85 / 0.12);
+}
+
+/* Dark. Written after Soft gray so it wins, as :root.dark does in global.css.
+   Cobalt as words becomes #a3b1ff: #2b45d8 on the dark page is 2.7:1. The
+   tints are their tone-30 containers with the light tint as the glyph. */
+html.dark .jr {
+  --jr-page: var(--color-bg);
+  --jr-raised: var(--color-surface);
+  --jr-ice: var(--color-band);
+  --jr-ice-2: #262d56;
+  --jr-on-ice-2: #a3b1ff;
+  --jr-cobalt-ink: #a3b1ff;
+  --jr-ink: var(--color-fg);
+  --jr-ink-2: var(--color-fg-body);
+  --jr-slate: var(--color-fg-muted);
+  --jr-lavender: #283068;
+  --jr-on-lavender: #dde1ff;
+  --jr-mint: #00504a;
+  --jr-on-mint: #b2efe7;
+  --jr-yellow: #554600;
+  --jr-on-yellow: #ffe36d;
+  --jr-focus: #a3b1ff;
+
+  --jr-glass-1: rgb(13 13 15 / 0.62);
+  --jr-glass-2: rgb(13 13 15 / 0.4);
+  --jr-glass-hover: rgb(255 255 255 / 0.1);
+  --jr-glass-menu: rgb(33 33 40 / 0.86);
+  --jr-tint-hover: rgb(255 255 255 / 0.07);
+  --jr-key: var(--color-surface-2);
+  --jr-on-key: var(--color-fg);
+  --jr-glass-card: rgb(13 13 15 / 0.3);
+  --jr-glass-page: rgb(13 13 15 / 0.62);
+  --jr-glass-edge: rgb(255 255 255 / 0.12);
+
+  --jr-sh-sheet: 0 -14px 44px -26px rgb(0 0 0 / 0.6);
+  --jr-sh-lift: 0 34px 60px -26px rgb(0 0 0 / 0.7);
+  --jr-sh-bar: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 1px rgb(255 255 255 / 0.14),
+    0 1px 2px rgb(0 0 0 / 0.3), 0 14px 34px -14px rgb(0 0 0 / 0.7);
+  --jr-sh-key: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  --jr-card-drop: rgb(0 0 0 / 0.7);
+  --jr-sheet-drop: rgb(0 0 0 / 0.6);
+  --jr-card-top: rgb(255 255 255 / 0.14);
+  --jr-sheet-top: rgb(255 255 255 / 0.12);
+  --jr-card-ring: rgb(255 255 255 / 0.08);
+
+  --jr-ink-ghost: rgb(242 242 243 / 0.14);
+  --jr-ink-2-ghost: rgb(195 195 201 / 0.14);
+  --jr-cobalt-ghost: rgb(163 177 255 / 0.18);
+
+  --jr-tip: rgb(33 33 40 / 0.9);
+  --jr-tip-ink: var(--color-fg);
+  --jr-tip-bar: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 14px 34px -14px rgb(0 0 0 / 0.7);
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+--------------------------------------------------------------------------- */
+/* Base rules carry the lowest weight a rule can, so any component's own
+   colour or underline wins: written as .jr a, this one outranked .jr-navlink
+   and .jr-button and turned the menu and the links to plain ink. */
+:where(.jr) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.jr :focus-visible {
+  outline: 2px solid var(--jr-focus);
+  outline-offset: 3px;
+}
+
+.jr :is(.jr-hero, .jr-path, .jr-foot) :focus-visible {
+  outline-color: var(--jr-white);
+}
+
+:where(.jr) svg {
+  overflow: visible;
+}
+
+.jr-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.jr-wrap {
+  width: min(1184px, 100% - 96px);
+  margin-inline: auto;
+}
+
+/* Links: cobalt words on a soft line that firms up on hover */
+.jr-button {
+  display: inline-block;
+  color: var(--jr-cobalt-ink);
+  font-size: var(--jr-t-body);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.2s ease-out;
+}
+
+.jr-button:hover {
+  text-decoration-color: currentColor;
+}
+
+/* The two probes motion.ts measures: one screen and one beat, as this sheet
+   works them out, so the script never keeps a second copy of the sums. */
+.jr-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.jr-probe-screen {
+  height: var(--jr-screen);
+}
+
+.jr-probe-beat {
+  height: var(--jr-beat);
+}
+
+/* ---------------------------------------------------------------------------
+   The menu: a centred capsule of clear glass that stays with you. Its box has
+   no height, so it lays nothing out; the bar hangs from it. --jr-tone turns
+   its glass to night glass over How I got here's cobalt; the four squeezes
+   pulse as each sheet's edge passes under it. Both rest at 0.
+--------------------------------------------------------------------------- */
+.jr-top {
+  --jr-tone: calc(var(--jr-on) - var(--jr-off));
+  position: sticky;
+  z-index: 10;
+  top: 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  height: 0;
+  margin: 18px 0 -18px;
+}
+
+.jr-nav {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--jr-r-pill);
+  scale: calc(1 - (var(--jr-sq1) + var(--jr-sq2) + var(--jr-sq3) + var(--jr-sq4)) * 0.07);
+}
+
+.jr-nav::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-backdrop-filter: var(--jr-frost);
+  backdrop-filter: var(--jr-frost);
+  box-shadow: var(--jr-sh-bar);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--jr-glass-1) calc(100% - var(--jr-tone) * 100%), rgb(14 24 84 / 0.52)),
+    color-mix(in srgb, var(--jr-glass-2) calc(100% - var(--jr-tone) * 100%), rgb(14 24 84 / 0.36))
+  );
+}
+
+.jr-navlink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 104px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: var(--jr-r-pill);
+  color: color-mix(in srgb, var(--jr-ink) calc(100% - var(--jr-tone) * 100%), var(--jr-white));
+  font-size: var(--jr-t-small);
+  letter-spacing: -0.006em;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.jr-navlink:hover,
+.jr-navitem:hover {
+  background: color-mix(in srgb, var(--jr-glass-hover) calc(100% - var(--jr-tone) * 100%), rgb(255 255 255 / 0.16));
+}
+
+/* A key with a list hovers as one: the item draws it, not the link. */
+.jr-navitem .jr-navlink:hover {
+  background: none;
+}
+
+/* The page you are on: the one solid key, its words always ink */
+.jr-navlink[aria-current] {
+  background: var(--jr-key);
+  color: var(--jr-on-key);
+  font-weight: 600;
+  box-shadow: var(--jr-sh-key);
+}
+
+.jr-navlink[aria-current]:hover {
+  background: var(--jr-key);
+}
+
+.jr-chev {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  opacity: 0.55;
+  transition: rotate 0.2s ease-out, opacity 0.2s ease-out;
+}
+
+/* The chevron as its own key, to open the list by touch. Without JS it would
+   do nothing, so the drawn chevron stays inside the link instead. The two
+   share the mock's spacing: 7px gap, 10px chevron, 18px to the edge. */
+.jr-chevkey {
+  display: none;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 18px 0 7px;
+  border-radius: 0 var(--jr-r-pill) var(--jr-r-pill) 0;
+  color: color-mix(in srgb, var(--jr-ink) calc(100% - var(--jr-tone) * 100%), var(--jr-white));
+  cursor: pointer;
+}
+
+html.js .jr-chevkey {
+  display: inline-flex;
+}
+
+html.js .jr-navitem .jr-chev--drawn {
+  display: none;
+}
+
+html.js .jr-navitem .jr-navlink--menu {
+  padding-right: 0;
+  border-radius: var(--jr-r-pill) 0 0 var(--jr-r-pill);
+  min-width: 0;
+}
+
+/* Below 640px, "About Me" reads "About", so the capsule fits a 360px screen */
+.jr-short {
+  display: none;
+}
+
+/* Each key with a list: the list opens under it on the pointer, by the
+   chevron key, or (without JS) on keyboard focus. */
+.jr-navitem {
+  position: relative;
+  display: flex;
+  border-radius: var(--jr-r-pill);
+  transition: background-color 0.2s ease-out;
+}
+
+html.js .jr-navitem--list {
+  min-width: 104px;
+  justify-content: center;
+}
+
+.jr-drop {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 50%;
+  padding-top: 10px;
+  translate: -50% 0;
+  visibility: hidden;
+  transition: visibility 0s linear 0.2s;
+}
+
+.jr-drop-list {
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  min-width: 236px;
+  padding: 6px;
+  border-radius: 22px;
+  background: var(--jr-glass-menu);
+  -webkit-backdrop-filter: var(--jr-frost);
+  backdrop-filter: var(--jr-frost);
+  box-shadow: var(--jr-sh-bar);
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 0.2s ease-out, translate 0.2s ease-out;
+}
+
+html:not(.js) .jr-navitem--list:is(:hover, :focus-within) .jr-drop,
+html.js .jr-navitem[data-open] .jr-drop {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+html:not(.js) .jr-navitem--list:is(:hover, :focus-within) .jr-drop-list,
+html.js .jr-navitem[data-open] .jr-drop-list {
+  opacity: 1;
+  translate: 0 0;
+}
+
+html:not(.js) .jr-navitem--list:is(:hover, :focus-within) .jr-chev,
+html.js .jr-navitem[data-open] .jr-chev {
+  rotate: 180deg;
+  opacity: 0.9;
+}
+
+/* With JS the pointer still opens a list, where there is a pointer to hover
+   with: on touch a tap leaves :hover stuck on, and the list could not close.
+   data-shut (menu.ts) keeps a list closed under the pointer once Escape or
+   its key has closed it, until the pointer leaves: content shown on hover
+   must be dismissible without moving the pointer (WCAG 1.4.13). */
+@media (hover: hover) {
+  html.js .jr-navitem--list:hover:not([data-shut]) .jr-drop {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  html.js .jr-navitem--list:hover:not([data-shut]) .jr-drop-list {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  html.js .jr-navitem--list:hover:not([data-shut]) .jr-chev {
+    rotate: 180deg;
+    opacity: 0.9;
+  }
+}
+
+.jr-drop-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 16px 6px 8px;
+  border-radius: 16px;
+  color: var(--jr-ink);
+  font-size: var(--jr-t-small);
+  line-height: 1.45;
+  letter-spacing: -0.006em;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
+}
+
+button.jr-drop-row {
+  cursor: pointer;
+}
+
+/* The Theme key's palettes: one radio group, spaced as the list's rows. */
+.jr-drop-group {
+  display: grid;
+  gap: 2px;
+}
+
+.jr-drop--about .jr-drop-row {
+  text-transform: capitalize;
+}
+
+.jr-drop--work .jr-drop-row {
+  padding-left: 14px;
+}
+
+.jr-drop-row:hover {
+  background: var(--jr-tint-hover);
+}
+
+.jr-drop-row .jr-cookie {
+  width: 32px;
+  height: 32px;
+}
+
+.jr-drop-row .jr-cookie svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The Theme key. H's menu has no place for the site's theme controls, which
+   live in the header this page hides, so a fifth key holds them. It opens by
+   click only (theme.ts sets data-open), and it is hidden without JS, as the
+   site's own controls are. */
+.jr-navitem--theme {
+  display: none;
+}
+
+html.js .jr-navitem--theme {
+  display: flex;
+}
+
+.jr-themekey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--jr-r-pill);
+  color: color-mix(in srgb, var(--jr-ink) calc(100% - var(--jr-tone) * 100%), var(--jr-white));
+  cursor: pointer;
+}
+
+.jr-themekey svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.jr-navitem--theme .jr-drop {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+
+.jr-navitem--theme[data-open] .jr-drop {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.jr-navitem--theme[data-open] .jr-drop-list {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.jr-drop--theme .jr-drop-list {
+  min-width: 200px;
+}
+
+.jr-drop-row[aria-checked='true'] {
+  color: var(--jr-cobalt-ink);
+  font-weight: 600;
+}
+
+.jr-drop-sep {
+  height: 1px;
+  margin: 4px 10px;
+  background: color-mix(in oklab, var(--jr-ink) 12%, transparent);
+}
+
+/* A swatch: the palette's page, an accent dot and a bar of ink, coloured by
+   the theme class on the swatch itself (from src/lib/themes.ts). */
+.jr-swatch {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+
+.jr-swatch::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  background: var(--color-band);
+}
+
+.jr-swatch::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--jr-r-pill);
+  background: var(--color-accent);
+}
+
+.jr-drop-row[aria-checked='true'] .jr-swatch {
+  outline: 2px solid var(--jr-cobalt-ink);
+  outline-offset: 2px;
+}
+
+.jr-mode {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--jr-night);
+  color: #d6dcff;
+}
+
+.jr-mode svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.jr-switch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin-left: auto;
+  border-radius: var(--jr-r-pill);
+  background: color-mix(in oklab, var(--jr-ink) 18%, transparent);
+  transition: background-color 0.2s ease-out;
+}
+
+.jr-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-white);
+  box-shadow: 0 1px 2px rgb(8 12 40 / 0.3);
+  transition: translate 0.2s ease-out;
+}
+
+.jr-drop-row[aria-pressed='true'] .jr-switch {
+  background: var(--jr-cobalt);
+}
+
+.jr-drop-row[aria-pressed='true'] .jr-switch::after {
+  translate: 14px 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Every section is a sheet with the same rounded top, laid over the one before
+--------------------------------------------------------------------------- */
+.jr-sheet {
+  position: relative;
+  margin-top: calc(-1 * var(--jr-r-sheet));
+  border-radius: var(--jr-r-sheet) var(--jr-r-sheet) 0 0;
+  box-shadow: var(--jr-sh-sheet);
+}
+
+.jr-sec {
+  padding-block: 112px 128px;
+}
+
+.jr-eyebrow {
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--jr-cobalt-ink);
+}
+
+.jr-title {
+  font-size: var(--jr-t-h2);
+  line-height: 1.06;
+  letter-spacing: -0.026em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.jr-eyebrow + .jr-title {
+  margin-top: 12px;
+}
+
+/* The night veil each sheet dims under as the next slides over it: motion only */
+.jr-veil {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+   The first screen: the photo, the name on it. The photo is a real image
+   (AVIF or WebP at the screen's width) rather than the mock's CSS background,
+   because the original is a 14 MB PNG and this is the first thing the page
+   shows. The darkening is a black layer fading in rather than the mock's
+   brightness filter: the same picture, far cheaper to redraw each frame,
+   without the filter's slight saturation boost.
+--------------------------------------------------------------------------- */
+.jr-hero {
+  position: relative;
+  height: var(--jr-screen);
+}
+
+.jr-hero-photo {
+  position: relative;
+  height: var(--jr-screen);
+  overflow: hidden;
+}
+
+.jr-hero-zoom {
+  position: absolute;
+  inset: 0;
+  transform-origin: 62% 42%;
+}
+
+.jr-hero-zoom picture,
+.jr-hero-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.jr-hero-img {
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+
+.jr-hero-scrim,
+.jr-hero-dim {
+  position: absolute;
+  inset: 0;
+}
+
+.jr-hero-scrim {
+  background: var(--jr-scrim);
+}
+
+.jr-hero-dim {
+  background: #000;
+  opacity: 0;
+}
+
+.jr-hero-text {
+  position: absolute;
+  left: var(--jr-edge);
+  bottom: calc(var(--jr-overlap) + 80px);
+  width: min(660px, 100% - 96px);
+  color: var(--jr-white);
+}
+
+.jr-occupation {
+  font-size: var(--jr-t-lede);
+  line-height: 1.22;
+  font-weight: 600;
+  text-shadow: var(--jr-ts-photo);
+}
+
+.jr-headline {
+  margin-top: 12px;
+  font-size: var(--jr-t-hero);
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+  font-weight: 600;
+  text-wrap: balance;
+  text-shadow: var(--jr-ts-photo);
+}
+
+/* ---------------------------------------------------------------------------
+   About: a pane of frosted glass. Static, there is nothing behind it but the
+   page, so it carries a softened copy of the photo's foot (a 64px image,
+   blurred) and reads as the same glass either way.
+--------------------------------------------------------------------------- */
+.jr-about {
+  z-index: 1;
+  margin-top: calc(-1 * var(--jr-overlap));
+  isolation: isolate;
+  overflow: clip;
+  background: transparent;
+}
+
+.jr-about::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: -80px;
+  background: var(--jr-scrim), var(--jr-soft) 50% 96% / cover no-repeat;
+  filter: blur(40px) saturate(1.5);
+}
+
+.jr-about::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--jr-glass-page);
+  box-shadow: inset 0 1px 0 var(--jr-glass-edge);
+}
+
+.jr-about .jr-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 72px;
+}
+
+.jr-about .jr-eyebrow {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.jr-about .jr-title {
+  grid-column: 1;
+  grid-row: 2 / span 2;
+  font-size: var(--jr-t-say);
+  line-height: 1.24;
+  letter-spacing: -0.017em;
+}
+
+.jr-prose {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--jr-ink-2);
+}
+
+.jr-prose p {
+  text-wrap: pretty;
+}
+
+.jr-prose p + p {
+  margin-top: 18px;
+}
+
+.jr-about .jr-button {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: start;
+  align-self: start;
+  margin-top: 28px;
+}
+
+/* ---------------------------------------------------------------------------
+   How I got here: the cobalt sheet. The three places read down the left; the
+   map of the southern peninsula stands on the right, the route from Johor up
+   to Kuala Lumpur and down the west coast to Singapore. Secondary words are
+   the text colour at 78%, so they follow the words as they turn.
+--------------------------------------------------------------------------- */
+.jr-path {
+  z-index: 2;
+  isolation: isolate;
+  background: var(--jr-cobalt);
+  color: var(--jr-white);
+}
+
+.jr-sec.jr-path {
+  padding-block: 104px 112px;
+}
+
+.jr-sea {
+  display: none;
+}
+
+.jr-journey {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  grid-template-areas: 'list map';
+  column-gap: 72px;
+  margin-top: 44px;
+}
+
+.jr-cities {
+  grid-area: list;
+}
+
+.jr-city + .jr-city {
+  margin-top: 40px;
+}
+
+.jr-city-name {
+  font-size: var(--jr-t-city);
+  line-height: 1.06;
+  letter-spacing: -0.026em;
+  font-weight: 600;
+}
+
+.jr-stops {
+  margin-top: 14px;
+}
+
+.jr-stop {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  column-gap: 20px;
+  padding-block: 13px 15px;
+  border-top: 1px solid var(--jr-rule-light);
+}
+
+.jr-when {
+  grid-row: 1 / span 3;
+  padding-top: 2px;
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  font-weight: 600;
+  color: color-mix(in oklab, currentColor 78%, transparent);
+}
+
+.jr-what {
+  grid-column: 2;
+  font-size: var(--jr-t-lede);
+  line-height: 1.22;
+  letter-spacing: -0.006em;
+  font-weight: 600;
+}
+
+.jr-org {
+  grid-column: 2;
+  margin-top: 2px;
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  font-weight: 500;
+  color: color-mix(in oklab, currentColor 78%, transparent);
+}
+
+.jr-detail {
+  grid-column: 2;
+  margin-top: 8px;
+  font-size: var(--jr-t-text);
+  line-height: 1.5;
+  color: color-mix(in oklab, currentColor 78%, transparent);
+  text-wrap: pretty;
+}
+
+/* The map: land a breath lighter than the sea; the route ahead dotted, the
+   route travelled solid; a dot and a name at each place, Singapore ringed. */
+.jr-route {
+  grid-area: map;
+  align-self: start;
+}
+
+.jr-route-in {
+  position: relative;
+  aspect-ratio: 880 / 620;
+}
+
+.jr-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: var(--jr-map-fade);
+  mask-image: var(--jr-map-fade);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.jr-land {
+  fill: var(--jr-land);
+}
+
+.jr-leg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.jr-leg--ahead {
+  stroke: var(--jr-ahead);
+  stroke-width: 3;
+  stroke-dasharray: 0.1 12;
+}
+
+.jr-leg--1,
+.jr-leg--2 {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* The light that rides each leg: motion only. A dash of almost no length with
+   round caps draws a dot, and moving the dash moves the dot. */
+.jr-trav {
+  display: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 24;
+  stroke-linecap: round;
+  stroke-dasharray: 0.001 2;
+}
+
+.jr-pin {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+
+.jr-pin-dot,
+.jr-pin-ring {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--jr-r-pill);
+}
+
+.jr-pin-dot {
+  background: currentColor;
+}
+
+.jr-pin--sg .jr-pin-dot {
+  box-shadow: var(--jr-halo);
+}
+
+/* The ring a dot sends out as it lands: motion only */
+.jr-pin-ring {
+  border: 2px solid currentColor;
+  opacity: 0;
+}
+
+.jr-pin-name {
+  position: absolute;
+  left: 22px;
+  top: 0;
+  translate: 0 -50%;
+  font-size: var(--jr-t-small);
+  line-height: 1;
+  letter-spacing: -0.006em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.jr-pin--kl .jr-pin-name {
+  left: 0;
+  top: -20px;
+  translate: -50% -100%;
+}
+
+/* ---------------------------------------------------------------------------
+   Selected work: white cards on the ice sheet. The cards are the site's own
+   carousel island (src/components/react/Carousel.tsx, untouched), dressed as
+   H's cards from here. These rules are unlayered, so they win over the
+   island's utility classes, which Tailwind emits in a cascade layer. Its loop
+   slows to a crawl under the pointer; the mock's stopped dead.
+--------------------------------------------------------------------------- */
+.jr-work {
+  z-index: 3;
+  background: var(--jr-ice);
+}
+
+.jr-sec.jr-work {
+  padding-block: 112px 48px;
+}
+
+.jr-shelf {
+  margin-top: 28px;
+}
+
+/* The island's own region: no edge fade (H's shelf has none) and no
+   scrollbar before its loop starts. */
+.jr-shelf [role='region'] {
+  padding: 8px 0 24px;
+  -webkit-mask-image: none;
+  mask-image: none;
+  scrollbar-width: none;
+}
+
+.jr-shelf [role='region']::-webkit-scrollbar {
+  display: none;
+}
+
+/* A margin, not padding: the loop measures padding as space before the first
+   card and would keep it between the last card and the first. */
+.jr-shelf [role='region'] > ul {
+  margin: 0 0 0 var(--jr-edge);
+  gap: var(--jr-x-gap);
+}
+
+.jr-shelf [role='region'] > ul > li {
+  width: 344px;
+}
+
+.jr-shelf [role='region'] > ul > li > a {
+  gap: 0;
+  min-height: 340px;
+  padding: 28px 28px 26px;
+  border: 0;
+  border-radius: var(--jr-r-card);
+  background: var(--jr-raised);
+  color: var(--jr-ink);
+  box-shadow: none;
+  translate: none;
+  transition: none;
+}
+
+.jr-shelf [role='region'] > ul > li > a > div {
+  gap: 10px;
+  min-height: 28px;
+}
+
+.jr-shelf [role='region'] > ul > li > a > div > p {
+  font-family: inherit;
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--jr-cobalt-ink);
+}
+
+.jr-shelf [role='region'] > ul > li > a > div > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-cobalt);
+  color: var(--jr-white);
+  font-family: inherit;
+  font-size: var(--jr-t-tag);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+}
+
+.jr-shelf [role='region'] > ul > li > a > h3 {
+  margin-top: 18px;
+  font-size: var(--jr-t-h3);
+  line-height: 1.22;
+  letter-spacing: -0.017em;
+  font-weight: 600;
+  color: var(--jr-ink);
+  text-wrap: balance;
+  transition: color 0.2s ease-out;
+}
+
+.jr-shelf [role='region'] > ul > li > a:hover > h3 {
+  color: var(--jr-cobalt-ink);
+}
+
+.jr-shelf [role='region'] > ul > li > a > p {
+  margin: 10px 0 22px;
+  font-size: var(--jr-t-text);
+  line-height: 1.5;
+  color: var(--jr-slate);
+  text-wrap: pretty;
+}
+
+/* The stack as plain words, spaced apart */
+.jr-shelf [role='region'] > ul > li > a > ul {
+  gap: 4px 16px;
+  margin-top: auto;
+  padding: 0;
+}
+
+.jr-shelf [role='region'] > ul > li > a > ul > li {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  font-size: var(--jr-t-small);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--jr-ink-2);
+}
+
+.jr-after {
+  margin-top: 24px;
+}
+
+/* ---------------------------------------------------------------------------
+   Beyond the day job: the heading on the left; on the right one ice panel of
+   rows, each with its icon in the six-lobed shape, tinted, and an arrow at
+   the end. A row lifts to white under the pointer. The icons are the mock's
+   Material Symbols glyphs drawn as inline SVG, not the icon font.
+--------------------------------------------------------------------------- */
+.jr-else {
+  z-index: 4;
+  background: var(--jr-page);
+}
+
+.jr-else .jr-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: 'eye list' 'title list';
+  column-gap: 72px;
+}
+
+.jr-else .jr-eyebrow {
+  grid-area: eye;
+  padding-top: 8px;
+}
+
+.jr-else .jr-title {
+  grid-area: title;
+}
+
+.jr-tiles {
+  grid-area: list;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--jr-r-box);
+  background: var(--jr-ice);
+}
+
+.jr-tile {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 24px;
+  align-items: center;
+  column-gap: 20px;
+  padding: 16px 18px 16px 16px;
+  border-radius: var(--jr-r-row);
+  transition: background-color 0.2s ease-out;
+}
+
+.jr-tile:hover {
+  background: var(--jr-raised);
+}
+
+.jr-cookie {
+  display: grid;
+  place-items: center;
+  flex: none;
+  clip-path: var(--jr-cookie);
+}
+
+.jr-cookie svg {
+  fill: currentColor;
+}
+
+.jr-tint--lavender {
+  background: var(--jr-lavender);
+  color: var(--jr-on-lavender);
+}
+
+.jr-tint--yellow {
+  background: var(--jr-yellow);
+  color: var(--jr-on-yellow);
+}
+
+.jr-tint--mint {
+  background: var(--jr-mint);
+  color: var(--jr-on-mint);
+}
+
+.jr-tint--ice {
+  background: var(--jr-ice-2);
+  color: var(--jr-on-ice-2);
+}
+
+.jr-tile .jr-cookie {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 56px;
+  height: 56px;
+}
+
+.jr-tile .jr-cookie svg {
+  width: 24px;
+  height: 24px;
+}
+
+.jr-tile-chev {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  color: var(--jr-slate);
+  transition: translate 0.2s ease-out, color 0.2s ease-out;
+}
+
+.jr-tile:hover .jr-tile-chev {
+  translate: 3px 0;
+  color: var(--jr-cobalt-ink);
+}
+
+.jr-tile-title {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: var(--jr-t-row);
+  line-height: 1.22;
+  letter-spacing: -0.006em;
+  font-weight: 600;
+}
+
+.jr-tile-summary {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: 4px;
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  color: var(--jr-slate);
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------------------
+   The footer: night over the city, the journey's last stop. Everything is
+   centred, as the menu is. How to reach you comes first, as large as the
+   page's largest titles, its copy key beside it; the two numbers under it;
+   then Download CV, the footer's one solid key. Under them the menu's twin, a
+   dock of glass holding the site's own icons on white round keys, and after
+   a hairline the brokers' logos. The copyright closes it.
+--------------------------------------------------------------------------- */
+/* Clipped, because its parts rise from below their places: the copyright
+   started out 6px past the end of the page, so the page grew and shrank by
+   6px as the footer came up. */
+.jr-foot {
+  position: relative;
+  z-index: 5;
+  margin-top: calc(-1 * var(--jr-r-sheet));
+  overflow: clip;
+  border-radius: var(--jr-r-sheet) var(--jr-r-sheet) 0 0;
+  box-shadow: var(--jr-sh-sheet);
+  background: var(--jr-foot-sky);
+  color: var(--jr-white);
+}
+
+.jr-foot-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--jr-foot-glow);
+  pointer-events: none;
+}
+
+.jr-foot-in {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+  justify-items: center;
+  width: min(1184px, 100% - 96px);
+  margin-inline: auto;
+  padding-block: 104px 40px;
+  text-align: center;
+}
+
+.jr-contact {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.jr-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: var(--jr-t-lede);
+  line-height: 1.22;
+  letter-spacing: -0.006em;
+  font-weight: 500;
+  color: var(--jr-on-night);
+}
+
+.jr-row--email {
+  gap: 20px;
+  font-size: var(--jr-t-foot);
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+  font-weight: 600;
+  color: var(--jr-white);
+}
+
+.jr-copywrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.jr-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-glass-night);
+  box-shadow: var(--jr-ring-night);
+  color: var(--jr-white);
+  cursor: pointer;
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
+}
+
+.jr-copy svg {
+  width: 16px;
+  height: 16px;
+}
+
+.jr-row--email .jr-copy {
+  width: 54px;
+  height: 54px;
+}
+
+.jr-row--email .jr-copy svg {
+  width: 21px;
+  height: 21px;
+}
+
+.jr-copy:hover {
+  background: var(--jr-white);
+  color: var(--jr-night);
+}
+
+/* copy.ts writes the result here: a pill above the key, as the dock names
+   are. Empty is the resting state; a live region removed and re-added in one
+   frame is not reliably announced, so it fades rather than going away. */
+.jr-copystatus {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 7px 12px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-tip);
+  color: var(--jr-tip-ink);
+  font-size: var(--jr-t-tag);
+  line-height: 1;
+  letter-spacing: -0.006em;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--jr-tip-bar);
+  pointer-events: none;
+}
+
+.jr-copystatus:empty {
+  opacity: 0;
+}
+
+/* The bar between the numbers becomes a small dot */
+.jr-sep {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin-inline: 12px;
+  overflow: hidden;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-on-night-2);
+  color: transparent;
+}
+
+.jr-cv {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: 30px;
+}
+
+.jr-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px 0 20px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-white);
+  color: var(--jr-night);
+  font-size: var(--jr-t-text);
+  line-height: 1;
+  font-weight: 600;
+  box-shadow: var(--jr-sh-key-up);
+  transition: background-color 0.2s ease-out, translate 0.2s ease-out;
+}
+
+.jr-download svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--jr-cobalt);
+}
+
+.jr-download:hover {
+  background: #eef1fe;
+  translate: 0 -2px;
+}
+
+/* The dock: one capsule of glass behind both lists, a grid cell of its own,
+   so the icons and the brokers sit in it as one row with a hairline between
+   them. */
+.jr-dock {
+  grid-column: 2 / 4;
+  grid-row: 3;
+  justify-self: stretch;
+  margin-top: 64px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-glass-dock);
+  -webkit-backdrop-filter: var(--jr-frost);
+  backdrop-filter: var(--jr-frost);
+  box-shadow: var(--jr-ring-dock);
+}
+
+.jr-socials {
+  position: relative;
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  gap: 8px;
+  margin-top: 64px;
+  padding: 8px;
+}
+
+.jr-brokers {
+  position: relative;
+  grid-column: 3;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 64px;
+  padding: 8px 8px 8px 17px;
+  background: linear-gradient(rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.34)) 0 50% / 1px 52% no-repeat;
+}
+
+/* A key: a white round face holding the icon; its name rises above it on the
+   pointer or keyboard focus, as a dock's names do. The name is also the
+   link's accessible name. */
+.jr-soc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--jr-r-pill);
+  transition: translate 0.2s ease-out, scale 0.2s ease-out;
+}
+
+.jr-soc-face {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-white);
+  box-shadow: var(--jr-sh-key-up);
+}
+
+.jr-soc-face img {
+  display: block;
+  width: var(--s, 24px);
+  height: auto;
+  max-width: none;
+}
+
+.jr-soc::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  translate: -50% 6px;
+  padding: 7px 12px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-tip);
+  color: var(--jr-tip-ink);
+  font-size: var(--jr-t-tag);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+  white-space: nowrap;
+  box-shadow: var(--jr-tip-bar);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease-out, translate 0.2s ease-out;
+}
+
+.jr-soc:is(:hover, :focus-visible) {
+  translate: 0 -6px;
+  scale: 1.08;
+}
+
+.jr-soc:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.jr-copyright {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  margin-top: 48px;
+  font-size: var(--jr-t-small);
+  line-height: 1.45;
+  color: var(--jr-on-night-2);
+}
+
+/* ---------------------------------------------------------------------------
+   Phone. The mock's frame switched at 720px.
+--------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .jr {
+    --jr-t-hero: 42px;
+    --jr-t-h2: 34px;
+    --jr-t-city: 28px;
+    --jr-t-say: 25px;
+    --jr-t-h3: 20px;
+    --jr-t-row: 18px;
+    --jr-t-lede: 18px;
+    --jr-t-body: 17px;
+    --jr-t-text: 15px;
+    --jr-t-foot: 34px;
+    --jr-r-sheet: 28px;
+    --jr-r-card: 20px;
+    --jr-r-box: 24px;
+    --jr-r-row: 16px;
+    --jr-overlap: 28px;
+    --jr-edge: 20px;
+  }
+
+  .jr-wrap,
+  .jr-foot-in {
+    width: calc(100% - 40px);
+  }
+
+  .jr-top {
+    top: 12px;
+    margin: 12px 0 -12px;
+  }
+
+  .jr-nav {
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .jr-navlink {
+    gap: 4px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 12px;
+  }
+
+  html.js .jr-navitem--list {
+    min-width: 0;
+  }
+
+  .jr-chevkey {
+    padding: 0 12px 0 4px;
+  }
+
+  .jr-themekey {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* The lists span the capsule */
+  .jr-navitem {
+    position: static;
+  }
+
+  .jr-drop,
+  .jr-navitem--theme .jr-drop {
+    left: 0;
+    right: 0;
+    translate: none;
+  }
+
+  .jr-drop-list {
+    width: auto;
+    min-width: 0;
+  }
+
+  .jr-hero-img {
+    object-position: 78% 50%;
+  }
+
+  .jr-hero-scrim {
+    background: var(--jr-scrim-s);
+  }
+
+  .jr-hero-text {
+    left: 20px;
+    width: calc(100% - 40px);
+    bottom: calc(var(--jr-overlap) + 48px);
+  }
+
+  .jr-headline {
+    margin-top: 10px;
+  }
+
+  .jr-sec,
+  .jr-sec.jr-path,
+  .jr-sec.jr-work {
+    padding-block: 72px 88px;
+  }
+
+  .jr-about .jr-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .jr-about :is(.jr-eyebrow, .jr-title, .jr-prose, .jr-button) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .jr-prose {
+    margin-top: 20px;
+  }
+
+  .jr-about .jr-button {
+    margin-top: 24px;
+  }
+
+  /* How I got here: the map above the places */
+  .jr-journey {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'map' 'list';
+    row-gap: 36px;
+    margin-top: 28px;
+  }
+
+  .jr-city + .jr-city {
+    margin-top: 36px;
+  }
+
+  .jr-stop {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 12px 14px;
+  }
+
+  .jr-when {
+    grid-row: auto;
+    padding-top: 0;
+  }
+
+  .jr-what,
+  .jr-org,
+  .jr-detail {
+    grid-column: auto;
+  }
+
+  .jr-what {
+    margin-top: 2px;
+  }
+
+  .jr-detail {
+    margin-top: 6px;
+  }
+
+  .jr-pin--sg .jr-pin-name {
+    left: 0;
+    top: 20px;
+    translate: -50% 0;
+  }
+
+  .jr-shelf {
+    margin-top: 32px;
+  }
+
+  .jr-shelf [role='region'] > ul > li {
+    width: 290px;
+  }
+
+  .jr-shelf [role='region'] > ul > li > a {
+    min-height: 372px;
+    padding: 22px;
+  }
+
+  /* Beyond the day job: the heading over the panel */
+  .jr-else .jr-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: 'eye' 'title' 'list';
+  }
+
+  .jr-else .jr-eyebrow {
+    padding-top: 0;
+  }
+
+  .jr-tiles {
+    margin-top: 28px;
+    padding: 6px;
+  }
+
+  .jr-tile {
+    grid-template-columns: 48px minmax(0, 1fr) 20px;
+    column-gap: 14px;
+    padding: 12px 10px;
+  }
+
+  .jr-tile .jr-cookie {
+    width: 48px;
+    height: 48px;
+  }
+
+  /* The footer: the email over the numbers, then the dock as one panel of
+     glass, the icons in a row and the brokers under a hairline. */
+  .jr-foot-in {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 76px 30px;
+  }
+
+  .jr-contact {
+    gap: 12px;
+  }
+
+  .jr-row {
+    font-size: var(--jr-t-text);
+  }
+
+  /* The address is longer than the mock's placeholder: 34px would not fit a
+     phone's width beside its key, so it is set to fit. */
+  .jr-row--email {
+    gap: 14px;
+    font-size: min(var(--jr-t-foot), 6.4vw);
+  }
+
+  .jr-row--email .jr-copy {
+    width: 46px;
+    height: 46px;
+  }
+
+  .jr-sep {
+    flex-basis: 100%;
+    width: auto;
+    height: 0;
+    margin: 0;
+    background: none;
+  }
+
+  .jr-cv {
+    margin-top: 24px;
+  }
+
+  .jr-dock {
+    grid-column: 1;
+    grid-row: 3 / span 2;
+    margin-top: 44px;
+    border-radius: var(--jr-r-box);
+  }
+
+  .jr-socials {
+    grid-column: 1;
+    grid-row: 3;
+    gap: 6px;
+    margin-top: 44px;
+    padding: 10px 8px 8px;
+  }
+
+  .jr-brokers {
+    grid-column: 1;
+    grid-row: 4;
+    margin-top: 0;
+    padding: 12px 8px;
+    background-position: 50% 0;
+    background-size: 56% 1px;
+  }
+
+  .jr-soc,
+  .jr-soc-face {
+    width: 40px;
+    height: 40px;
+  }
+
+  .jr-soc-face img {
+    width: calc(var(--s, 24px) * 0.8);
+  }
+
+  .jr-copyright {
+    grid-row: 5;
+    margin-top: 36px;
+  }
+}
+
+@media (max-width: 639px) {
+  .jr-long {
+    display: none;
+  }
+
+  .jr-short {
+    display: inline;
+  }
+}
+
+/* Below 375px the Theme key would push the capsule to the screen's edges (it
+   measured 358px wide on a 360px screen), so the keys draw in a little. */
+@media (max-width: 374px) {
+  .jr-navlink {
+    padding: 0 10px;
+  }
+
+  .jr-chevkey {
+    padding: 0 9px 0 3px;
+  }
+
+  .jr-themekey {
+    width: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jr :is(.jr-button, .jr-navlink, .jr-navitem, .jr-chev, .jr-drop, .jr-drop-list, .jr-drop-row, .jr-switch,
+      .jr-tile, .jr-tile-chev, .jr-copy, .jr-download, .jr-soc),
+  .jr :is(.jr-soc, .jr-switch)::after {
+    transition: none;
+  }
+}
+
+/* ===========================================================================
+   Live: motion.ts drives these. Without .jr-live none of it applies.
+   ======================================================================== */
+
+/* The beat: the short stretch of scrolling each section waits, wholly on the
+   screen, before the next comes. Touch screens have none (the author's call):
+   there the page scrolls straight on. The photo holds for two screens and
+   two beats, behind About's glass while About grows, waits and holds. */
+.jr-live {
+  --jr-beat: calc(var(--jr-screen) * 0.22);
+  --jr-travel: calc(var(--jr-screen) * 2 + var(--jr-beat) * 2);
+}
+
+.jr-live.jr-touch {
+  --jr-beat: 0px;
+}
+
+/* 1. Fly in */
+.jr-live .jr-hero {
+  height: calc(var(--jr-screen) + var(--jr-travel));
+}
+
+/* The large viewport, so no strip opens under the photo when a phone's
+   address bar slides away while it holds. */
+.jr-live .jr-hero-photo {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+}
+
+.jr-live .jr-hero-text {
+  bottom: calc(var(--jr-travel) + var(--jr-overlap) + 80px);
+  transform-origin: 0 100%;
+  filter: blur(calc(var(--jr-haze) * 1px));
+}
+
+/* The name's blur is skipped on touch screens: a blur over moving text is
+   redrawn on every frame, the usual cause of stutter on a phone. */
+.jr-live.jr-touch .jr-hero-text {
+  filter: none;
+}
+
+/* 2. About: a card of glass that grows to the whole screen as it enters, its
+   words in the middle. It lies a beat further down and waits that beat where
+   it peeks while the name flies past; full size, it holds its own beat; then
+   it drifts and dims as How I got here slides up over it. */
+.jr-live .jr-about {
+  display: grid;
+  align-content: center;
+  min-height: var(--jr-screen);
+  margin-top: calc(var(--jr-beat) - var(--jr-travel) - var(--jr-overlap));
+  transform-origin: 50% 0;
+  translate: 0
+    calc((var(--jr-wait) - 1) * var(--jr-beat) + var(--jr-hold) * var(--jr-beat) + var(--jr-under) * var(--jr-under-len));
+  scale: calc(0.86 + 0.14 * var(--jr-grow));
+  border-radius: var(--jr-r-sheet) var(--jr-r-sheet) calc((1 - var(--jr-grow)) * var(--jr-r-sheet))
+    calc((1 - var(--jr-grow)) * var(--jr-r-sheet));
+  box-shadow:
+    0 calc(44px - 58px * var(--jr-grow)) calc(90px - 46px * var(--jr-grow)) calc(-40px + 14px * var(--jr-grow))
+      color-mix(in srgb, var(--jr-card-drop) calc((1 - var(--jr-grow)) * 100%), var(--jr-sheet-drop)),
+    inset 0 1px 0 color-mix(in srgb, var(--jr-card-top) calc((1 - var(--jr-grow)) * 100%), var(--jr-sheet-top)),
+    inset 0 0 0 1px color-mix(in srgb, var(--jr-card-ring) calc((1 - var(--jr-grow)) * 100%), transparent);
+}
+
+/* The real photo is behind it now: live glass, and the copy put away. */
+.jr-live:not(.jr-touch) .jr-about {
+  -webkit-backdrop-filter: var(--jr-frost-sheet);
+  backdrop-filter: var(--jr-frost-sheet);
+  background-color: color-mix(in srgb, var(--jr-glass-card) calc((1 - var(--jr-grow)) * 100%), var(--jr-glass-page));
+}
+
+.jr-live:not(.jr-touch) .jr-about::before,
+.jr-live:not(.jr-touch) .jr-about::after {
+  display: none;
+}
+
+/* On touch screens About keeps the softened copy instead of a live blur of
+   the photo, which a phone would redraw on every frame. The copy sits over
+   the sheet's own paint, so the top edge and ring move onto the tint. */
+.jr-live.jr-touch .jr-about {
+  box-shadow: 0 calc(44px - 58px * var(--jr-grow)) calc(90px - 46px * var(--jr-grow)) calc(-40px + 14px * var(--jr-grow))
+    color-mix(in srgb, var(--jr-card-drop) calc((1 - var(--jr-grow)) * 100%), var(--jr-sheet-drop));
+}
+
+.jr-live.jr-touch .jr-about::after {
+  background: color-mix(in srgb, var(--jr-glass-card) calc((1 - var(--jr-grow)) * 100%), var(--jr-glass-page));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--jr-card-top) calc((1 - var(--jr-grow)) * 100%), var(--jr-sheet-top)),
+    inset 0 0 0 1px color-mix(in srgb, var(--jr-card-ring) calc((1 - var(--jr-grow)) * 100%), transparent);
+}
+
+.jr-live .jr-about .jr-title {
+  align-self: start;
+}
+
+/* About's words light in reading order, and so does Beyond's title. One
+   inline span per block: its background runs on unbroken from line to line,
+   so growing it fills the words in the order they are read. Both layers
+   carry a size in %: a layer left at auto makes the size jump at half way. */
+.jr-live .jr-ink {
+  --jr-ink-on: var(--jr-ink);
+  --jr-ink-off: var(--jr-ink-ghost);
+  --jr-ink-edge: 140px;
+  color: transparent;
+  background:
+    linear-gradient(to right, var(--jr-ink-on) calc(100% - var(--jr-ink-edge)), var(--jr-ink-off)) 0 0 /
+      calc(var(--jr-lit) * (100% + var(--jr-ink-edge))) 100% no-repeat,
+    linear-gradient(var(--jr-ink-off), var(--jr-ink-off)) 0 0 / 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.jr-live .jr-prose .jr-ink {
+  --jr-ink-on: var(--jr-ink-2);
+  --jr-ink-off: var(--jr-ink-2-ghost);
+}
+
+/* The eyebrows light in cobalt, with a shorter soft edge for one short word */
+.jr-live .jr-eyebrow .jr-ink {
+  --jr-ink-on: var(--jr-cobalt-ink);
+  --jr-ink-off: var(--jr-cobalt-ghost);
+  --jr-ink-edge: 36px;
+}
+
+/* 3. The route. The section lies a beat below About and floods from the page
+   to cobalt as it enters (a cobalt layer fading in, so a theme change halfway
+   down still lands right); its words turn to white at 76%, where the two
+   have the same contrast on the half-flooded blue. Its foot is deep enough
+   that the map has stopped holding before the beat. */
+.jr-live .jr-path {
+  margin-top: var(--jr-beat);
+  background: var(--jr-page);
+  translate: 0 calc(var(--jr-hold) * var(--jr-beat) + var(--jr-under) * var(--jr-under-len));
+}
+
+.jr-live .jr-sea {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--jr-cobalt);
+  opacity: var(--jr-flood);
+}
+
+.jr-live .jr-path.jr-dry {
+  color: var(--jr-ink);
+}
+
+.jr-live .jr-sec.jr-path {
+  padding-bottom: max(112px, (var(--jr-screen) - var(--jr-map-h)) / 2 - 16px);
+}
+
+.jr-live .jr-route {
+  position: sticky;
+  top: calc((var(--jr-screen) - var(--jr-map-h)) / 2 + 24px);
+}
+
+.jr-live .jr-route-in {
+  transform-origin: 50% 70%;
+}
+
+.jr-live .jr-trav {
+  display: inline;
+  filter: var(--jr-glow);
+}
+
+/* 4. The handoff, after each beat: the section drifts up by only what the
+   under-move leaves, so the next sheet slides over it, and a night veil
+   comes over it. */
+.jr-live .jr-work {
+  margin-top: var(--jr-beat);
+  translate: 0 calc(var(--jr-hold) * var(--jr-beat) + var(--jr-under) * var(--jr-under-len));
+}
+
+.jr-live .jr-veil {
+  display: block;
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--jr-night);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 6. Beyond the day job: a beat below Selected work, it zooms in from a card
+   while it enters, waits its beat, then lifts off the footer, rounded at the
+   bottom too. */
+.jr-live .jr-else {
+  margin-top: var(--jr-beat);
+  transform-origin: 50% 0;
+  scale: calc(0.9 + 0.1 * var(--jr-zoom));
+  translate: 0 calc(var(--jr-hold) * var(--jr-beat));
+  border-radius: var(--jr-r-sheet);
+  box-shadow: var(--jr-sh-sheet), var(--jr-sh-lift);
+}
+
+/* 7. The footer lies a beat lower, for the last sheet's beat. */
+.jr-live .jr-foot {
+  margin-top: calc(var(--jr-beat) - var(--jr-r-sheet));
+}
+
+/* Docked: it waits behind every sheet, held at the foot of the screen, and
+   the last sheet lifts off it. Only when it fits the screen: taller, its top
+   (the address) could never be seen, so then it scrolls in as a sheet. */
+.jr-live.jr-docked .jr-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: -1;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Undocked, the footer's moves are not used: everything stays in place. */
+.jr-live:not(.jr-docked) .jr-foot :is(.jr-foot-glow, .jr-row, .jr-cv, .jr-copyright, .jr-dock, .jr-socials > li, .jr-brokers > li) {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Phone: the map holds at the top of the screen, under the menu, and the
+   places pass beneath it. Its backing takes the section's own colour through
+   the flood, so it never shows as a block of blue on white. The section only
+   waits its beat, the map waiting with it, and Selected work follows it up
+   without sliding over. */
+@media (max-width: 720px) {
+  .jr-live .jr-journey {
+    margin-top: 0;
+    row-gap: 28px;
+  }
+
+  .jr-live .jr-route {
+    z-index: 1;
+    top: 0;
+    padding: 74px 0 12px;
+    background: color-mix(in srgb, var(--jr-cobalt) calc(var(--jr-flood) * 100%), var(--jr-page));
+    translate: 0 calc(var(--jr-back) * -1 * var(--jr-beat));
+  }
+
+  .jr-live .jr-path {
+    translate: 0 calc(var(--jr-hold) * var(--jr-beat));
+  }
+
+  .jr-live .jr-sec.jr-path {
+    padding-bottom: 88px;
+  }
+
+  .jr-live .jr-path > .jr-veil {
+    display: none;
+  }
+
+  .jr-live .jr-work {
+    margin-top: calc(var(--jr-beat) - var(--jr-r-sheet));
+  }
+}

@@ -1,0 +1,19 @@
+---
+import { CLIPBOARD } from './icons';
+
+interface Props {
+  /** The value written to the clipboard. */
+  value: string;
+  /** What the key announces, e.g. "email address". */
+  label: string;
+}
+
+const { value, label } = Astro.props;
+---
+
+{/*
+  The site's copy script (src/scripts/copy.ts) is delegated: it acts on any
+  [data-copy] key and writes the result into the [data-copy-status] beside it.
+  This is the same pair as CopyButton.astro, drawn as H's round key.
+*/}
+<span class="jr-copywrap"><button type="button" class="jr-copy" data-copy={value} aria-label={`Copy ${label}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d={CLIPBOARD} stroke-linecap="round" stroke-linejoin="round"></path></svg></button><span class="jr-copystatus" data-copy-status role="status" aria-live="polite"></span></span>

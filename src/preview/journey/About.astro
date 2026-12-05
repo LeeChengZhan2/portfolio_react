@@ -1,0 +1,22 @@
+---
+import { getImage } from 'astro:assets';
+import hero from './hero.png';
+
+// The softened copy of the photo About's glass carries when nothing real is
+// behind it: tiny, since it is drawn blurred by 40px.
+const soft = await getImage({ src: hero, width: 64, format: 'webp', quality: 60 });
+---
+
+{/* Each block's words sit in one inline span, so the ink can light them in reading order. */}
+<section class="jr-sheet jr-sec jr-about" aria-labelledby="jr-about-h" style={`--jr-soft: url(${soft.src})`}>
+  <div class="jr-wrap">
+    <p class="jr-eyebrow"><span class="jr-ink">About</span></p>
+    <h2 class="jr-title" id="jr-about-h"><span class="jr-ink">Software engineer building production AI agents and the data platforms behind them.</span></h2>
+    <div class="jr-prose">
+      <p><span class="jr-ink">I'm a software engineer in Singapore, working on building automation. I design and ship the multi-agent AI systems that let an operator ask a building a question in plain English, and the cloud data platform underneath them that makes an answer possible at all.</span></p>
+      <p><span class="jr-ink">I started out in fintech in Kuala Lumpur, writing Java for bank clients. Three years on I tend to own what I build end to end — development, deployment, CI/CD — solo or in a small team. Behind it is a degree in Mathematics with Computing from Tunku Abdul Rahman University of Management and Technology, an unusual pairing of a mathematics major with a computer science minor.</span></p>
+    </div>
+    <a class="jr-button" href="/about">More about me</a>
+  </div>
+  <div class="jr-veil" aria-hidden="true"></div>
+</section>

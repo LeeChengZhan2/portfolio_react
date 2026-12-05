@@ -1,0 +1,85 @@
+---
+import { getSections, getWork } from '../../lib/content';
+import { LIGHT_THEMES, themeClass } from '../../lib/themes';
+import { SECTION_LOOK, SYMBOL_FOR_ICON } from './data';
+import { CHEVRON, SYMBOLS, SYMBOL_VIEWBOX } from './icons';
+
+const sections = await getSections();
+const work = await getWork();
+
+const look = (id: string, icon: string) =>
+  SECTION_LOOK[id] ?? { symbol: SYMBOL_FOR_ICON[icon] ?? 'person', tint: 'lavender' };
+---
+
+{/*
+  H's menu: a capsule of four keys, Home the solid one. The two lists open on
+  the pointer as in the mock; each also has a chevron key (menu.ts) so a tap or
+  a keyboard can open it, since a list that opens on hover alone cannot be
+  reached by touch. The Theme key holds the site's theme controls, which live
+  in the header this page hides; theme.ts drives it through its data hooks.
+*/}
+<header class="jr-top">
+  <nav class="jr-nav" aria-label="Main">
+    <a class="jr-navlink" href="/preview" aria-current="page">Home</a>
+
+    <div class="jr-navitem jr-navitem--list" data-jr-menu>
+      <a class="jr-navlink jr-navlink--menu" href="/about"><span class="jr-long">About Me</span><span class="jr-short">About</span><svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+      <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-about" aria-label="About Me pages"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+      <div class="jr-drop jr-drop--about" id="jr-drop-about">
+        <ul class="jr-drop-list">
+          {
+            sections.map((section) => {
+              const { symbol, tint } = look(section.id, section.data.icon);
+              return (
+                <li>
+                  <a class="jr-drop-row" href={`/about/${section.id}`}>
+                    <span class={`jr-cookie jr-tint--${tint}`} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[symbol]} /></svg></span>{section.data.navLabel}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="jr-navitem jr-navitem--list" data-jr-menu>
+      <a class="jr-navlink jr-navlink--menu" href="/work">Work<svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+      <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-work" aria-label="Work projects"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+      <div class="jr-drop jr-drop--work" id="jr-drop-work">
+        <ul class="jr-drop-list">
+          {
+            work.map((entry) => (
+              <li>
+                <a class="jr-drop-row" href={`/work/${entry.id}`}>{entry.data.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <a class="jr-navlink" href="#jr-contact">Contact</a>
+
+    <div class="jr-navitem jr-navitem--theme" data-theme-picker>
+      <button type="button" class="jr-themekey" data-theme-menu-button aria-expanded="false" aria-controls="jr-theme-menu" aria-label="Theme"><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.palette} /></svg></button>
+      <div class="jr-drop jr-drop--theme" id="jr-theme-menu">
+        <div class="jr-drop-list">
+          <div class="jr-drop-group" role="radiogroup" aria-label="Light theme">
+            {
+              LIGHT_THEMES.map((theme) => (
+                <button type="button" class="jr-drop-row" role="radio" aria-checked="false" title={theme.hint} data-theme-option data-theme={theme.id}>
+                  <span class:list={['jr-swatch', themeClass(theme.id)]} aria-hidden="true" />{theme.name}
+                </button>
+              ))
+            }
+          </div>
+          <div class="jr-drop-sep" aria-hidden="true"></div>
+          <button type="button" class="jr-drop-row" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme">
+            <span class="jr-mode" aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS.moon} /></svg></span>Dark<span class="jr-switch" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

@@ -1,0 +1,37 @@
+---
+import { Picture } from 'astro:assets';
+import hero from './hero.png';
+---
+
+{/*
+  The photo is a real image, AVIF or WebP at the width the screen needs: the
+  original is a 14 MB PNG. Portrait and narrow windows crop it to their height,
+  so they ask for its width at 4:3 of the screen's height. The width caps the
+  fallback src, for browsers without srcset, at the largest size listed
+  rather than the 4606px original.
+*/}
+<section class="jr-hero" aria-labelledby="jr-hero-h">
+  <div class="jr-hero-photo" aria-hidden="true">
+    <div class="jr-hero-zoom">
+      <Picture
+        src={hero}
+        alt=""
+        formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+        widths={[800, 1280, 1920, 2560]}
+        width={2560}
+        sizes="(max-aspect-ratio: 4/3) 134vh, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        class="jr-hero-img"
+      />
+      <div class="jr-hero-scrim"></div>
+      <div class="jr-hero-dim"></div>
+    </div>
+  </div>
+  <div class="jr-hero-text">
+    <p class="jr-occupation">Software Engineer</p>
+    <h1 class="jr-headline" id="jr-hero-h">Hi, I'm Lee&nbsp;Cheng&nbsp;Zhan from Malaysia</h1>
+  </div>
+</section>

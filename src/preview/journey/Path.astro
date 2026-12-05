@@ -1,0 +1,55 @@
+---
+import { LEGS, PLACES } from './data';
+import { LAND } from './land';
+---
+
+{/*
+  How I got here. The map is drawn for sighted readers only; the places and
+  stops beside it carry the same journey as text.
+*/}
+<section class="jr-sheet jr-sec jr-path" aria-labelledby="jr-path-h">
+  <div class="jr-sea" aria-hidden="true"></div>
+  <div class="jr-wrap">
+    <h2 class="jr-title" id="jr-path-h">How I got here</h2>
+    <div class="jr-journey">
+      <div class="jr-route" aria-hidden="true">
+        <div class="jr-route-in">
+          <svg class="jr-map" viewBox="0 0 879.9999999999983 620" fill="none">
+            <path class="jr-land" d={LAND}></path>
+            <path class="jr-leg jr-leg--ahead" d={`${LEGS[0]}${LEGS[1]}`}></path>
+            <path class="jr-leg jr-leg--1" pathLength="1" d={LEGS[0]}></path>
+            <path class="jr-leg jr-leg--2" pathLength="1" d={LEGS[1]}></path>
+            <path class="jr-trav jr-trav--1" pathLength="1" d={LEGS[0]}></path>
+            <path class="jr-trav jr-trav--2" pathLength="1" d={LEGS[1]}></path>
+          </svg>
+          {
+            PLACES.map((place) => (
+              <span class={`jr-pin jr-pin--${place.id}`} style={`--x:${place.x};--y:${place.y}`}>
+                <span class="jr-pin-dot"></span>
+                <span class="jr-pin-ring"></span>
+                <span class="jr-pin-name">{place.name}</span>
+              </span>
+            ))
+          }
+        </div>
+      </div>
+      <div class="jr-cities">
+        {
+          PLACES.map((place) => (
+            <div class={`jr-city jr-city--${place.id}`}>
+              <h3 class="jr-city-name">{place.name}</h3>
+              <ol class="jr-stops">
+                {place.stops.map((stop) => (
+                  <li class="jr-stop">
+                    <span class="jr-when">{stop.when}</span>{' '}<span class="jr-what">{stop.what}</span>{stop.org && ' '}{stop.org && <span class="jr-org">{stop.org}</span>}{stop.detail && ' '}{stop.detail && <span class="jr-detail">{stop.detail}</span>}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <div class="jr-veil" aria-hidden="true"></div>
+</section>
