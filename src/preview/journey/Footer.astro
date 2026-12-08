@@ -14,27 +14,18 @@ const dims = (icon: string) => SIZE[icon] ?? [512, 512];
 ---
 
 {/*
-  The Contact link's target is this empty element in the page's flow, not the
-  footer. Docked under the last sheet, the footer is pinned to the foot of
-  the screen, and the browser counts a pinned box as already on screen: a
-  link to the footer itself scrolled a few hundred pixels and stopped. This
-  target lies past the end of the page's scroll, so the browser stops at the
-  end, where the footer is uncovered.
+  The Contact link's target, where the footer starts.
 
-  Inside the footer, the order here is the order things are read and tabbed
-  through; the grid places them. The glass of the dock comes first so the
-  keys paint over it.
+  The footer is one card, like the menu at the top, in two tiers: the
+  address, the numbers and Download CV, then the copyright and the keys. The
+  order here is the order things are read and tabbed through: the address
+  and numbers, Download CV, the keys. journey.css places them for each width.
 */}
 <div id="jr-contact"></div>
 <footer class="jr-foot">
-  <div class="jr-foot-glow" aria-hidden="true"></div>
   <div class="jr-foot-in">
-    <div class="jr-dock" aria-hidden="true"></div>
-
-    <div class="jr-contact">
-      <p class="jr-row jr-row--email"><span>{EMAIL}</span> <CopyKey value={EMAIL} label="email address" /></p>
-      <p class="jr-row"><span>SG: {PHONE_SG}</span> <CopyKey value={PHONE_SG} label="Singapore number" /> <span class="jr-sep" aria-hidden="true">|</span> <span>MY: {PHONE_MY}</span> <CopyKey value={PHONE_MY} label="Malaysia number" /></p>
-    </div>
+    <p class="jr-row jr-row--email"><span>{EMAIL}</span> <CopyKey value={EMAIL} label="email address" /></p>
+    <p class="jr-row jr-row--phone"><span class="jr-num"><span>SG: {PHONE_SG}</span> <CopyKey value={PHONE_SG} label="Singapore number" /></span> <span class="jr-num"><span>MY: {PHONE_MY}</span> <CopyKey value={PHONE_MY} label="Malaysia number" /></span></p>
 
     <div class="jr-cv">
       <a class="jr-download" href={CV_HREF} download><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.download} /></svg>Download CV</a>

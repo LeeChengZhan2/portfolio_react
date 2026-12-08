@@ -1,5 +1,5 @@
 ---
-import { CLIPBOARD } from './icons';
+import { CLIPBOARD, TICK } from './icons';
 
 interface Props {
   /** The value written to the clipboard. */
@@ -14,6 +14,8 @@ const { value, label } = Astro.props;
 {/*
   The site's copy script (src/scripts/copy.ts) is delegated: it acts on any
   [data-copy] key and writes the result into the [data-copy-status] beside it.
-  This is the same pair as CopyButton.astro, drawn as H's round key.
+  This is the same pair as CopyButton.astro, drawn as H's round key. A copy
+  that worked shows as a tick on the key, and its word is for screen readers
+  (journey.css says why).
 */}
-<span class="jr-copywrap"><button type="button" class="jr-copy" data-copy={value} aria-label={`Copy ${label}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d={CLIPBOARD} stroke-linecap="round" stroke-linejoin="round"></path></svg></button><span class="jr-copystatus" data-copy-status role="status" aria-live="polite"></span></span>
+<span class="jr-copywrap"><button type="button" class="jr-copy" data-copy={value} aria-label={`Copy ${label}`}><svg class="jr-copy-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d={CLIPBOARD} stroke-linecap="round" stroke-linejoin="round"></path></svg><svg class="jr-copy-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={TICK} stroke-linecap="round" stroke-linejoin="round"></path></svg></button><span class="jr-copystatus" data-copy-status role="status" aria-live="polite"></span></span>

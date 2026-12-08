@@ -16,9 +16,6 @@ export interface Stop {
 export interface Place {
   id: 'johor' | 'kl' | 'sg';
   name: string;
-  /** The pin's place on the map, as a share of the map's frame. */
-  x: string;
-  y: string;
   stops: Stop[];
 }
 
@@ -27,8 +24,6 @@ export const PLACES: Place[] = [
   {
     id: 'johor',
     name: 'Johor',
-    x: '67.05%',
-    y: '63.87%',
     stops: [
       { when: '2000–2018', what: 'Where I grew up' },
       {
@@ -42,8 +37,6 @@ export const PLACES: Place[] = [
   {
     id: 'kl',
     name: 'Kuala Lumpur',
-    x: '29.32%',
-    y: '27.74%',
     stops: [
       {
         when: '2022',
@@ -62,8 +55,6 @@ export const PLACES: Place[] = [
   {
     id: 'sg',
     name: 'Singapore',
-    x: '77.73%',
-    y: '85.48%',
     stops: [
       {
         when: 'Since June 2023',
@@ -78,12 +69,6 @@ export const PLACES: Place[] = [
     ],
   },
 ];
-
-/** The route's two legs, in the map's 880 x 620 frame: Johor to KL, KL to Singapore. */
-export const LEGS = [
-  'M590,396C520,300 390,196 258,172',
-  'M258,172C300,330 500,470 684,530',
-] as const;
 
 export const EMAIL = 'leechengzhan7@gmail.com';
 export const PHONE_SG = '+65 81273530';

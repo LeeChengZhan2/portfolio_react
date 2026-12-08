@@ -21,8 +21,8 @@ const look = (id: string, icon: string) =>
             <li>
               <a class="jr-tile" href={`/about/${section.id}`}>
                 <span class={`jr-cookie jr-tint--${tint}`} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[symbol]} /></svg></span>
-                <h3 class="jr-tile-title">{section.data.title}</h3>
-                <p class="jr-tile-summary">{section.data.summary}</p>
+                <h3 class="jr-tile-title"><span class="jr-ink">{section.data.title}</span></h3>
+                <p class="jr-tile-summary"><span class="jr-ink">{section.data.summary}</span></p>
                 <svg class="jr-tile-chev" viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>
               </a>
             </li>

@@ -10,16 +10,15 @@
    @font-face rules, which cannot be scoped.
 
    Values are the mock's own. Where this page differs from the mock, the rule
-   says why. Three states:
+   says why. Two states:
 
    - Static: no JS, reduced motion, or the script failed. Everything is
-     visible, the route is drawn whole, About is glass over a softened copy of
-     the photo. This is the mock's own static state.
+     visible, the journey's line is drawn to today, About is glass over a
+     softened copy of the photo. This is the mock's own static state.
    - Live: motion.ts adds .jr-live (and .jr-touch on touch screens) and drives
      the moves by scroll, mostly through the --jr-* numbers registered below.
      Each is a progress from 0 to 1; the rules turn it into a property, the
      way the mock's keyframes did.
-   - Docked: .jr-docked, added by motion.ts when the footer fits the screen.
    ======================================================================== */
 
 @font-face {
@@ -45,8 +44,12 @@
 @property --jr-wait { syntax: '<number>'; inherits: false; initial-value: 1; }
 @property --jr-hold { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --jr-under { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --jr-back { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --jr-trip { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --jr-pass { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --jr-streak { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --jr-dim { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --jr-zoom { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --jr-flat { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --jr-lit { syntax: '<number>'; inherits: false; initial-value: 1; }
 @property --jr-haze { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --jr-on { syntax: '<number>'; inherits: false; initial-value: 0; }
@@ -65,11 +68,11 @@ body > footer#contact {
 
 /* ---------------------------------------------------------------------------
    Tokens. Classic is H exactly. Soft gray and dark are derived from the
-   site's own tokens, since H drew neither: the cobalt sheet and the night
-   footer stay as they are in every theme, and the rest follows the theme.
+   site's own tokens, since H drew neither: the cobalt sheet stays as it is in
+   every theme, and the rest follows the theme.
 --------------------------------------------------------------------------- */
 .jr {
-  /* Literal white: words on cobalt and on night, and the footer's keys. */
+  /* Literal white: words and marks on cobalt, and the footer's keys. */
   --jr-white: #ffffff;
   /* H's white, split by job: the page, and a card on the ice. */
   --jr-page: #ffffff;
@@ -91,9 +94,6 @@ body > footer#contact {
   --jr-on-mint: #00201d;
   --jr-yellow: #ffe36d;
   --jr-on-yellow: #221b00;
-  --jr-on-night: #d3d9f5;
-  --jr-on-night-2: #a9b0cf;
-  --jr-rule-light: rgb(255 255 255 / 0.3);
   --jr-focus: #2b45d8;
 
   /* Glass. The menu is the clearest; its lists and About are frosted further. */
@@ -110,12 +110,9 @@ body > footer#contact {
   --jr-frost: blur(20px) saturate(180%) brightness(1.05);
   --jr-frost-sheet: blur(26px) saturate(190%) brightness(1.06);
 
-  /* The map */
-  --jr-land: rgb(255 255 255 / 0.11);
+  /* The journey's line: the dots ahead, the light, Singapore's halo */
   --jr-ahead: rgb(255 255 255 / 0.34);
-  --jr-map-fade: linear-gradient(to right, transparent, #000 12%, #000 90%, transparent),
-    linear-gradient(to bottom, transparent, #000 16%, #000 86%, transparent);
-  --jr-glow: drop-shadow(0 0 8px rgb(255 255 255 / 0.95)) drop-shadow(0 0 24px rgb(255 255 255 / 0.75));
+  --jr-glow: 0 0 8px rgb(255 255 255 / 0.95), 0 0 24px rgb(255 255 255 / 0.75);
   --jr-halo: 0 0 0 8px rgb(255 255 255 / 0.22);
 
   /* The photo */
@@ -127,7 +124,6 @@ body > footer#contact {
   /* Shadows. About's card shadow turns into its sheet shadow as it grows, so
      its three parts are named to be mixed (see .jr-about). */
   --jr-sh-sheet: 0 -14px 44px -26px rgb(8 12 40 / 0.32);
-  --jr-sh-lift: 0 34px 60px -26px rgb(8 12 40 / 0.6);
   --jr-sh-bar: inset 0 0 0 1px rgb(255 255 255 / 0.55), inset 0 1px 1px rgb(255 255 255 / 0.9),
     0 1px 2px rgb(8 12 40 / 0.1), 0 14px 34px -14px rgb(8 12 40 / 0.5);
   --jr-sh-key: 0 1px 2px rgb(8 12 40 / 0.16), 0 0 0 0.5px rgb(8 12 40 / 0.08);
@@ -142,20 +138,11 @@ body > footer#contact {
   --jr-ink-2-ghost: rgb(40 49 82 / 0.12);
   --jr-cobalt-ghost: rgb(43 69 216 / 0.16);
 
-  /* The footer: a night sky with the city's light coming up from the horizon */
-  --jr-foot-sky: radial-gradient(120% 70% at 50% 122%, rgb(84 112 255 / 0.85), rgb(43 69 216 / 0.55) 34%, rgb(43 69 216 / 0) 68%),
-    linear-gradient(180deg, #060920, #0b1030 50%, #0d1550);
-  --jr-foot-glow: radial-gradient(56% 42% at 50% 112%, rgb(178 194 255 / 0.55), rgb(178 194 255 / 0) 72%);
-  --jr-glass-night: rgb(255 255 255 / 0.12);
-  --jr-ring-night: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.1);
-  --jr-glass-dock: linear-gradient(180deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.07));
-  --jr-ring-dock: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1px 1px rgb(255 255 255 / 0.3),
-    0 24px 50px -24px rgb(2 4 16 / 0.85);
-  --jr-sh-key-up: 0 1px 2px rgb(2 4 16 / 0.4), 0 10px 22px -10px rgb(2 4 16 / 0.8);
-  --jr-tip: rgb(255 255 255 / 0.84);
-  --jr-tip-ink: #0c1330;
-  --jr-tip-bar: inset 0 0 0 1px rgb(255 255 255 / 0.55), inset 0 1px 1px rgb(255 255 255 / 0.9),
-    0 1px 2px rgb(8 12 40 / 0.1), 0 14px 34px -14px rgb(8 12 40 / 0.5);
+  /* The pill that names a footer key or says a copy failed: the ink, solid,
+     in every theme, since it comes up over the lines around it. */
+  --jr-tip: var(--jr-ink);
+  --jr-tip-ink: var(--jr-page);
+  --jr-tip-bar: 0 8px 20px -8px rgb(8 12 40 / 0.5);
 
   /* B's six-lobed shape, for the section icons */
   --jr-cookie: polygon(50.00% 6.54%,52.86% 6.39%,55.80% 5.96%,58.87% 5.40%,62.09% 4.86%,65.42% 4.57%,68.77% 4.69%,72.00% 5.38%,75.00% 6.70%,77.64% 8.63%,79.85% 11.09%,81.64% 13.93%,83.04% 16.96%,84.19% 20.01%,85.24% 22.96%,86.34% 25.72%,87.64% 28.27%,89.20% 30.67%,91.04% 33.00%,93.06% 35.38%,95.14% 37.91%,97.06% 40.64%,98.62% 43.60%,99.64% 46.75%,100.00% 50.00%,99.64% 53.25%,98.62% 56.40%,97.06% 59.36%,95.14% 62.09%,93.06% 64.62%,91.04% 67.00%,89.20% 69.33%,87.64% 71.73%,86.34% 74.28%,85.24% 77.04%,84.19% 79.99%,83.04% 83.04%,81.64% 86.07%,79.85% 88.91%,77.64% 91.37%,75.00% 93.30%,72.00% 94.62%,68.77% 95.31%,65.42% 95.43%,62.09% 95.14%,58.87% 94.60%,55.80% 94.04%,52.86% 93.61%,50.00% 93.46%,47.14% 93.61%,44.20% 94.04%,41.13% 94.60%,37.91% 95.14%,34.58% 95.43%,31.23% 95.31%,28.00% 94.62%,25.00% 93.30%,22.36% 91.37%,20.15% 88.91%,18.36% 86.07%,16.96% 83.04%,15.81% 79.99%,14.76% 77.04%,13.66% 74.28%,12.36% 71.73%,10.80% 69.33%,8.96% 67.00%,6.94% 64.62%,4.86% 62.09%,2.94% 59.36%,1.38% 56.40%,0.36% 53.25%,0.00% 50.00%,0.36% 46.75%,1.38% 43.60%,2.94% 40.64%,4.86% 37.91%,6.94% 35.38%,8.96% 33.00%,10.80% 30.67%,12.36% 28.27%,13.66% 25.72%,14.76% 22.96%,15.81% 20.01%,16.96% 16.96%,18.36% 13.93%,20.15% 11.09%,22.36% 8.63%,25.00% 6.70%,28.00% 5.38%,31.23% 4.69%,34.58% 4.57%,37.91% 4.86%,41.13% 5.40%,44.20% 5.96%,47.14% 6.39%);
@@ -172,7 +159,7 @@ body > footer#contact {
   --jr-t-text: 16px;
   --jr-t-small: 15px;
   --jr-t-tag: 13px;
-  --jr-t-foot: 56px;
+  --jr-t-foot: 20px;
 
   /* Shape */
   --jr-r-sheet: 40px;
@@ -190,7 +177,6 @@ body > footer#contact {
   --jr-under-len: calc(var(--jr-screen) * 0.8);
   --jr-overlap: 40px;
   --jr-edge: max(48px, (100% - 1184px) / 2);
-  --jr-map-h: 400px;
   --jr-x-gap: 20px;
 
   display: flow-root;
@@ -220,7 +206,6 @@ html.theme-soft-gray .jr {
   --jr-glass-page: color-mix(in srgb, var(--color-bg) 60%, transparent);
   --jr-tint-hover: rgb(31 36 43 / 0.06);
   --jr-on-key: var(--color-fg);
-  --jr-tip-ink: var(--color-fg);
   --jr-ink-ghost: rgb(31 36 43 / 0.12);
   --jr-ink-2-ghost: rgb(65 74 85 / 0.12);
 }
@@ -258,7 +243,6 @@ html.dark .jr {
   --jr-glass-edge: rgb(255 255 255 / 0.12);
 
   --jr-sh-sheet: 0 -14px 44px -26px rgb(0 0 0 / 0.6);
-  --jr-sh-lift: 0 34px 60px -26px rgb(0 0 0 / 0.7);
   --jr-sh-bar: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 1px rgb(255 255 255 / 0.14),
     0 1px 2px rgb(0 0 0 / 0.3), 0 14px 34px -14px rgb(0 0 0 / 0.7);
   --jr-sh-key: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 0.5px rgb(255 255 255 / 0.06);
@@ -272,9 +256,7 @@ html.dark .jr {
   --jr-ink-2-ghost: rgb(195 195 201 / 0.14);
   --jr-cobalt-ghost: rgb(163 177 255 / 0.18);
 
-  --jr-tip: rgb(33 33 40 / 0.9);
-  --jr-tip-ink: var(--color-fg);
-  --jr-tip-bar: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 14px 34px -14px rgb(0 0 0 / 0.7);
+  --jr-tip-bar: 0 8px 20px -8px rgb(0 0 0 / 0.7);
 }
 
 /* ---------------------------------------------------------------------------
@@ -293,7 +275,7 @@ html.dark .jr {
   outline-offset: 3px;
 }
 
-.jr :is(.jr-hero, .jr-path, .jr-foot) :focus-visible {
+.jr :is(.jr-hero, .jr-path) :focus-visible {
   outline-color: var(--jr-white);
 }
 
@@ -943,10 +925,14 @@ html.js .jr-navitem--theme {
 }
 
 /* ---------------------------------------------------------------------------
-   How I got here: the cobalt sheet. The three places read down the left; the
-   map of the southern peninsula stands on the right, the route from Johor up
-   to Kuala Lumpur and down the west coast to Singapore. Secondary words are
-   the text colour at 78%, so they follow the words as they turn.
+   How I got here: the cobalt sheet, the journey as one line through time.
+   Each place's name stands on the left and its stops read on the right, in
+   the columns Beyond the day job also uses; the line runs down the gutter
+   between them, a station at each place and a tick at each stop. The route
+   ahead is dotted, as on H's map, and the route travelled is solid. Static,
+   the line is drawn to its end, where a light marks today, and the dots go
+   on past it. Secondary words are the text colour at 78%, so they follow the
+   words as they turn.
 --------------------------------------------------------------------------- */
 .jr-path {
   z-index: 2;
@@ -963,39 +949,182 @@ html.js .jr-navitem--theme {
   display: none;
 }
 
+/* Where the line runs: down the middle of the gutter, from the middle of the
+   first name's line. A tick sits on the middle of its stop's first line. A
+   station or tick is filled with the sheet's own colour, the flood's too, so
+   the dots of the line do not show through it. */
 .jr-journey {
+  --jr-gutter: 72px;
+  --jr-line-x: calc((100% - var(--jr-gutter)) * 4 / 11 + var(--jr-gutter) / 2);
+  --jr-mark-y: calc(var(--jr-t-city) * 0.53);
+  --jr-tick-x: calc(var(--jr-gutter) / -2);
+  --jr-tick-y: 19px;
+  --jr-hollow: color-mix(in srgb, var(--jr-cobalt) calc(var(--jr-flood) * 100%), var(--jr-page));
+  position: relative;
+  margin-top: 96px;
+}
+
+.jr-rail {
+  position: absolute;
+  top: var(--jr-mark-y);
+  bottom: 0;
+  left: var(--jr-line-x);
+  width: 3px;
+  translate: -50% 0;
+  background: radial-gradient(circle, var(--jr-ahead) 1.5px, transparent 2px) 50% 0 / 3px 12px repeat-y;
+}
+
+/* The dots go on past today and fade out. */
+.jr-rail::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 96px;
+  background: inherit;
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+}
+
+.jr-rail-lit {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--jr-r-pill);
+  background: currentColor;
+  transform-origin: 50% 0;
+  scale: 1 var(--jr-trip);
+}
+
+/* The light. Its layer is as tall as the line and the light sits on the
+   layer's top edge, so moving the layer by a share of its own height moves
+   the light that share of the way down the line. */
+.jr-rail-head {
+  position: absolute;
+  inset: 0;
+  translate: 0 calc(var(--jr-trip) * 100%);
+}
+
+.jr-rail-head::before {
+  content: '';
+  position: absolute;
+  top: -6.5px;
+  left: calc(50% - 6.5px);
+  width: 13px;
+  height: 13px;
+  border-radius: var(--jr-r-pill);
+  background: currentColor;
+  box-shadow: var(--jr-glow);
+}
+
+/* The streak the light leaves as it moves: motion only */
+.jr-rail-streak {
+  display: none;
+}
+
+.jr-city {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  grid-template-areas: 'list map';
-  column-gap: 72px;
-  margin-top: 44px;
-}
-
-.jr-cities {
-  grid-area: list;
-}
-
-.jr-city + .jr-city {
-  margin-top: 40px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  column-gap: var(--jr-gutter);
 }
 
 .jr-city-name {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
   font-size: var(--jr-t-city);
   line-height: 1.06;
   letter-spacing: -0.026em;
   font-weight: 600;
 }
 
+/* A station: a ring on the line ahead, a dot once reached. Singapore's dot
+   is haloed: it is where the journey is now. */
+.jr-mark {
+  position: absolute;
+  top: var(--jr-mark-y);
+  left: var(--jr-line-x);
+}
+
+.jr-mark::before,
+.jr-mark-dot,
+.jr-mark-ring {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--jr-r-pill);
+}
+
+.jr-mark::before {
+  background: var(--jr-hollow);
+  box-shadow: inset 0 0 0 2px var(--jr-ahead);
+}
+
+.jr-mark-dot {
+  background: currentColor;
+}
+
+.jr-city--sg .jr-mark-dot {
+  box-shadow: var(--jr-halo);
+}
+
+/* The ring a station sends out as the light reaches it: motion only */
+.jr-mark-ring {
+  border: 2px solid currentColor;
+  opacity: 0;
+}
+
 .jr-stops {
-  margin-top: 14px;
+  grid-column: 2;
+  grid-row: 1;
+  padding-bottom: 128px;
+}
+
+.jr-city:last-child .jr-stops {
+  padding-bottom: 0;
 }
 
 .jr-stop {
+  position: relative;
   display: grid;
   grid-template-columns: 136px minmax(0, 1fr);
   column-gap: 20px;
-  padding-block: 13px 15px;
-  border-top: 1px solid var(--jr-rule-light);
+  padding-top: 7px;
+}
+
+.jr-stop + .jr-stop {
+  margin-top: 52px;
+}
+
+/* A stop's tick: hollow ahead, filled once passed. On a wide screen a
+   place's first stop is level with its station, so that tick is not drawn. */
+.jr-tick {
+  position: absolute;
+  top: var(--jr-tick-y);
+  left: var(--jr-tick-x);
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-hollow);
+  box-shadow: inset 0 0 0 2px var(--jr-ahead);
+}
+
+.jr-tick::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  scale: clamp(0, (var(--jr-pass) - 0.55) * 2.5, 1);
+}
+
+.jr-stop:first-child .jr-tick {
+  visibility: hidden;
 }
 
 .jr-when {
@@ -1031,111 +1160,6 @@ html.js .jr-navitem--theme {
   line-height: 1.5;
   color: color-mix(in oklab, currentColor 78%, transparent);
   text-wrap: pretty;
-}
-
-/* The map: land a breath lighter than the sea; the route ahead dotted, the
-   route travelled solid; a dot and a name at each place, Singapore ringed. */
-.jr-route {
-  grid-area: map;
-  align-self: start;
-}
-
-.jr-route-in {
-  position: relative;
-  aspect-ratio: 880 / 620;
-}
-
-.jr-map {
-  display: block;
-  width: 100%;
-  height: 100%;
-  -webkit-mask-image: var(--jr-map-fade);
-  mask-image: var(--jr-map-fade);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-
-.jr-land {
-  fill: var(--jr-land);
-}
-
-.jr-leg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 5.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.jr-leg--ahead {
-  stroke: var(--jr-ahead);
-  stroke-width: 3;
-  stroke-dasharray: 0.1 12;
-}
-
-.jr-leg--1,
-.jr-leg--2 {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-
-/* The light that rides each leg: motion only. A dash of almost no length with
-   round caps draws a dot, and moving the dash moves the dot. */
-.jr-trav {
-  display: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 24;
-  stroke-linecap: round;
-  stroke-dasharray: 0.001 2;
-}
-
-.jr-pin {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-}
-
-.jr-pin-dot,
-.jr-pin-ring {
-  position: absolute;
-  left: -9px;
-  top: -9px;
-  width: 18px;
-  height: 18px;
-  border-radius: var(--jr-r-pill);
-}
-
-.jr-pin-dot {
-  background: currentColor;
-}
-
-.jr-pin--sg .jr-pin-dot {
-  box-shadow: var(--jr-halo);
-}
-
-/* The ring a dot sends out as it lands: motion only */
-.jr-pin-ring {
-  border: 2px solid currentColor;
-  opacity: 0;
-}
-
-.jr-pin-name {
-  position: absolute;
-  left: 22px;
-  top: 0;
-  translate: 0 -50%;
-  font-size: var(--jr-t-small);
-  line-height: 1;
-  letter-spacing: -0.006em;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.jr-pin--kl .jr-pin-name {
-  left: 0;
-  top: -20px;
-  translate: -50% -100%;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1399,75 +1423,81 @@ html.js .jr-navitem--theme {
 }
 
 /* ---------------------------------------------------------------------------
-   The footer: night over the city, the journey's last stop. Everything is
-   centred, as the menu is. How to reach you comes first, as large as the
-   page's largest titles, its copy key beside it; the two numbers under it;
-   then Download CV, the footer's one solid key. Under them the menu's twin, a
-   dock of glass holding the site's own icons on white round keys, and after
-   a hairline the brokers' logos. The copyright closes it.
+   The footer: one card of the menu's glass at the foot of the page, so the
+   page ends the way it opens. It shares the last screen with Beyond the day
+   job, so it is compact. Two tiers, with a hairline between: the address,
+   the numbers and Download CV, then the copyright and the keys. The icons
+   are the site's own on white round keys, in one row with nothing between
+   them. Download CV is the card's one solid key.
 --------------------------------------------------------------------------- */
-/* Clipped, because its parts rise from below their places: the copyright
-   started out 6px past the end of the page, so the page grew and shrank by
-   6px as the footer came up. */
+/* No surface of its own: the page shows round the card. It tucks under
+   Beyond's foot by a sheet's corner, and lies under Beyond, whose panel
+   reaches down into that corner. */
 .jr-foot {
   position: relative;
-  z-index: 5;
+  z-index: -1;
   margin-top: calc(-1 * var(--jr-r-sheet));
-  overflow: clip;
-  border-radius: var(--jr-r-sheet) var(--jr-r-sheet) 0 0;
-  box-shadow: var(--jr-sh-sheet);
-  background: var(--jr-foot-sky);
-  color: var(--jr-white);
+  padding: calc(var(--jr-r-sheet) + 6px) 0 18px;
+  color: var(--jr-ink);
 }
 
-.jr-foot-glow {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--jr-foot-glow);
-  pointer-events: none;
-}
-
+/* The card. Its parts are placed by order, so each width sets them in lines
+   of its own; the hairline is the ::after. Clipped, because the parts rise
+   from below their places (motion.ts): they show only inside the card. It
+   reaches well past the page's column, up to 1440px, and 24px from the
+   window's sides where the window is narrower than that. */
 .jr-foot-in {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
-  justify-items: center;
-  width: min(1184px, 100% - 96px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  width: min(1440px, 100% - 48px);
   margin-inline: auto;
-  padding-block: 104px 40px;
-  text-align: center;
+  padding: 20px 24px 18px;
+  overflow: clip;
+  border-radius: 28px;
+  background: var(--jr-glass-menu);
+  box-shadow: var(--jr-sh-bar);
 }
 
-.jr-contact {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  display: grid;
-  justify-items: center;
-  gap: 14px;
+.jr-foot-in::after {
+  content: '';
+  order: 4;
+  flex: 0 0 100%;
+  height: 1px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
 .jr-row {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
-  gap: 8px 12px;
-  font-size: var(--jr-t-lede);
-  line-height: 1.22;
-  letter-spacing: -0.006em;
+  gap: 8px 24px;
+  font-size: var(--jr-t-small);
+  line-height: 1.45;
   font-weight: 500;
-  color: var(--jr-on-night);
+  color: var(--jr-slate);
 }
 
 .jr-row--email {
-  gap: 20px;
+  order: 1;
+  gap: 10px;
   font-size: var(--jr-t-foot);
-  line-height: 1.02;
-  letter-spacing: -0.032em;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   font-weight: 600;
-  color: var(--jr-white);
+  color: var(--jr-ink);
+}
+
+.jr-row--phone {
+  order: 2;
+}
+
+/* A number and its copy key stay together when the row wraps. */
+.jr-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .jr-copywrap {
@@ -1480,42 +1510,48 @@ html.js .jr-navitem--theme {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--jr-r-pill);
-  background: var(--jr-glass-night);
-  box-shadow: var(--jr-ring-night);
-  color: var(--jr-white);
+  background: var(--jr-key);
+  box-shadow: var(--jr-sh-key);
+  color: var(--jr-on-key);
   cursor: pointer;
   transition: background-color 0.2s ease-out, color 0.2s ease-out;
 }
 
 .jr-copy svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
 .jr-row--email .jr-copy {
-  width: 54px;
-  height: 54px;
+  width: 36px;
+  height: 36px;
 }
 
 .jr-row--email .jr-copy svg {
-  width: 21px;
-  height: 21px;
+  width: 18px;
+  height: 18px;
 }
 
 .jr-copy:hover {
-  background: var(--jr-white);
-  color: var(--jr-night);
+  background: var(--jr-cobalt);
+  color: var(--jr-white);
 }
 
-/* copy.ts writes the result here: a pill above the key, as the dock names
-   are. Empty is the resting state; a live region removed and re-added in one
-   frame is not reliably announced, so it fades rather than going away. */
+/* copy.ts writes the result here, marked data-tone="ok" or "warn" for 1.8s.
+   A copy that worked turns the key cobalt with a tick, and "Copied" is left
+   for screen readers alone: the lines sit too close for a pill that would
+   not cover the next one. A failure asks something of the reader ("Press
+   Ctrl+C"), so it comes up as a pill, down over the line beneath: above,
+   the first line's pill would be cut off by the card's edge. Empty is the
+   resting state; a live region removed and re-added in one frame is not
+   reliably announced, so it fades rather than going away. */
 .jr-copystatus {
   position: absolute;
-  bottom: calc(100% + 10px);
+  z-index: 1;
+  top: calc(100% + 10px);
   left: 50%;
   translate: -50% 0;
   padding: 7px 12px;
@@ -1535,97 +1571,102 @@ html.js .jr-navitem--theme {
   opacity: 0;
 }
 
-/* The bar between the numbers becomes a small dot */
-.jr-sep {
-  flex: none;
-  width: 4px;
-  height: 4px;
-  margin-inline: 12px;
-  overflow: hidden;
-  border-radius: var(--jr-r-pill);
-  background: var(--jr-on-night-2);
-  color: transparent;
+.jr-copystatus[data-tone='ok'] {
+  clip-path: inset(50%);
+}
+
+.jr-copy-tick,
+.jr-copywrap:has([data-tone='ok']) .jr-copy-clip {
+  display: none;
+}
+
+.jr-copywrap:has([data-tone='ok']) .jr-copy {
+  background: var(--jr-cobalt);
+  color: var(--jr-white);
+}
+
+.jr-copywrap:has([data-tone='ok']) .jr-copy-tick {
+  display: block;
+  animation-name: jr-tick;
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes jr-tick {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
 }
 
 .jr-cv {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  margin-top: 30px;
+  order: 3;
+  margin-left: auto;
 }
 
 .jr-download {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 0 26px 0 20px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 22px 0 18px;
   border-radius: var(--jr-r-pill);
-  background: var(--jr-white);
-  color: var(--jr-night);
-  font-size: var(--jr-t-text);
+  background: var(--jr-cobalt);
+  color: var(--jr-white);
+  font-size: var(--jr-t-small);
   line-height: 1;
   font-weight: 600;
-  box-shadow: var(--jr-sh-key-up);
+  box-shadow: var(--jr-sh-key);
   transition: background-color 0.2s ease-out, translate 0.2s ease-out;
 }
 
 .jr-download svg {
-  width: 22px;
-  height: 22px;
-  fill: var(--jr-cobalt);
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
 }
 
 .jr-download:hover {
-  background: #eef1fe;
+  background: var(--jr-cobalt-2);
   translate: 0 -2px;
 }
 
-/* The dock: one capsule of glass behind both lists, a grid cell of its own,
-   so the icons and the brokers sit in it as one row with a hairline between
-   them. */
-.jr-dock {
-  grid-column: 2 / 4;
-  grid-row: 3;
-  justify-self: stretch;
-  margin-top: 64px;
-  border-radius: var(--jr-r-pill);
-  background: var(--jr-glass-dock);
-  -webkit-backdrop-filter: var(--jr-frost);
-  backdrop-filter: var(--jr-frost);
-  box-shadow: var(--jr-ring-dock);
+.jr-copyright {
+  order: 5;
+  font-size: var(--jr-t-tag);
+  line-height: 1.45;
+  color: var(--jr-slate);
+}
+
+/* The keys, at the end of the second tier: the brokers follow on 8px after
+   the rest, the gap inside each list. */
+.jr-socials,
+.jr-brokers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .jr-socials {
-  position: relative;
-  grid-column: 2;
-  grid-row: 3;
-  display: flex;
-  gap: 8px;
-  margin-top: 64px;
-  padding: 8px;
+  order: 6;
+  margin-left: auto;
 }
 
 .jr-brokers {
-  position: relative;
-  grid-column: 3;
-  grid-row: 3;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 64px;
-  padding: 8px 8px 8px 17px;
-  background: linear-gradient(rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.34)) 0 50% / 1px 52% no-repeat;
+  order: 7;
+  margin-left: -20px;
 }
 
-/* A key: a white round face holding the icon; its name rises above it on the
-   pointer or keyboard focus, as a dock's names do. The name is also the
-   link's accessible name. */
+/* A key: a white round face holding the icon, white in every theme, as the
+   marks are drawn for white. Its name comes up over it on the pointer or
+   keyboard focus: under it, the second tier's names would be cut off by the
+   card's edge. The name is also the link's accessible name. */
 .jr-soc {
   position: relative;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--jr-r-pill);
   transition: translate 0.2s ease-out, scale 0.2s ease-out;
 }
@@ -1633,16 +1674,17 @@ html.js .jr-navitem--theme {
 .jr-soc-face {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--jr-r-pill);
   background: var(--jr-white);
-  box-shadow: var(--jr-sh-key-up);
+  box-shadow: var(--jr-sh-key);
 }
 
+/* --s is the mark's width on a 52px key (data.ts), drawn here at 36px. */
 .jr-soc-face img {
   display: block;
-  width: var(--s, 24px);
+  width: calc(var(--s, 24px) * 0.7);
   height: auto;
   max-width: none;
 }
@@ -1650,7 +1692,7 @@ html.js .jr-navitem--theme {
 .jr-soc::after {
   content: attr(data-label);
   position: absolute;
-  bottom: calc(100% + 12px);
+  bottom: calc(100% + 10px);
   left: 50%;
   translate: -50% 6px;
   padding: 7px 12px;
@@ -1669,8 +1711,8 @@ html.js .jr-navitem--theme {
 }
 
 .jr-soc:is(:hover, :focus-visible) {
-  translate: 0 -6px;
-  scale: 1.08;
+  translate: 0 -3px;
+  scale: 1.06;
 }
 
 .jr-soc:is(:hover, :focus-visible)::after {
@@ -1678,13 +1720,41 @@ html.js .jr-navitem--theme {
   translate: -50% 0;
 }
 
-.jr-copyright {
-  grid-column: 1 / -1;
-  grid-row: 4;
-  margin-top: 48px;
-  font-size: var(--jr-t-small);
-  line-height: 1.45;
-  color: var(--jr-on-night-2);
+/* Each line and key rises into place (motion.ts), so each is drawn as a
+   layer of its own, in page order, and a later one covers a pill from an
+   earlier one. These come forward: the key that is named, and a line whose
+   pill is up. */
+:is(.jr-socials, .jr-brokers) > li:has(> .jr-soc:is(:hover, :focus-visible)),
+.jr-row:has([data-tone='warn']) {
+  z-index: 1;
+}
+
+/* Middling widths: Download CV is too long for the first tier, so it opens
+   the second, ahead of the keys, and the copyright has a line of its own.
+   The address and the numbers share the first line from about 800px. From
+   1024px the first tier holds all four, a scrollbar's width to spare. */
+@media (min-width: 721px) and (max-width: 1023px) {
+  .jr-foot-in::after {
+    order: 3;
+  }
+
+  .jr-cv {
+    order: 4;
+    margin-left: 0;
+  }
+
+  .jr-socials {
+    order: 5;
+  }
+
+  .jr-brokers {
+    order: 6;
+  }
+
+  .jr-copyright {
+    order: 7;
+    flex-basis: 100%;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1701,7 +1771,6 @@ html.js .jr-navitem--theme {
     --jr-t-lede: 18px;
     --jr-t-body: 17px;
     --jr-t-text: 15px;
-    --jr-t-foot: 34px;
     --jr-r-sheet: 28px;
     --jr-r-card: 20px;
     --jr-r-box: 24px;
@@ -1710,8 +1779,7 @@ html.js .jr-navitem--theme {
     --jr-edge: 20px;
   }
 
-  .jr-wrap,
-  .jr-foot-in {
+  .jr-wrap {
     width: calc(100% - 40px);
   }
 
@@ -1804,21 +1872,36 @@ html.js .jr-navitem--theme {
     margin-top: 24px;
   }
 
-  /* How I got here: the map above the places */
+  /* How I got here: one column, the line down its left edge, each place's
+     name over its stops and every stop ticked. */
   .jr-journey {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'map' 'list';
-    row-gap: 36px;
-    margin-top: 28px;
+    --jr-line-x: 7px;
+    --jr-tick-x: -29px;
+    --jr-tick-y: 12px;
+    margin-top: 56px;
   }
 
-  .jr-city + .jr-city {
-    margin-top: 36px;
+  .jr-city {
+    display: block;
+    padding-left: 36px;
+  }
+
+  .jr-stops {
+    margin-top: 14px;
+    padding-bottom: 72px;
   }
 
   .jr-stop {
     grid-template-columns: minmax(0, 1fr);
-    padding-block: 12px 14px;
+    padding-top: 0;
+  }
+
+  .jr-stop + .jr-stop {
+    margin-top: 36px;
+  }
+
+  .jr-stop:first-child .jr-tick {
+    visibility: visible;
   }
 
   .jr-when {
@@ -1838,12 +1921,6 @@ html.js .jr-navitem--theme {
 
   .jr-detail {
     margin-top: 6px;
-  }
-
-  .jr-pin--sg .jr-pin-name {
-    left: 0;
-    top: 20px;
-    translate: -50% 0;
   }
 
   .jr-shelf {
@@ -1886,67 +1963,66 @@ html.js .jr-navitem--theme {
     height: 48px;
   }
 
-  /* The footer: the email over the numbers, then the dock as one panel of
-     glass, the icons in a row and the brokers under a hairline. */
-  .jr-foot-in {
-    grid-template-columns: minmax(0, 1fr);
-    padding-block: 76px 30px;
+  /* The footer: the address and the numbers a line each, Download CV, the
+     hairline, the keys (seven, then the two brokers on a line of their
+     own), and the copyright. The card stands 10px from the screen's
+     edges, wider than the page's column, for the keys' room, and they grow
+     to a fingertip's 40px. */
+  .jr-foot {
+    padding-bottom: 16px;
   }
 
-  .jr-contact {
-    gap: 12px;
+  .jr-foot-in {
+    column-gap: 16px;
+    width: calc(100% - 20px);
+    padding: 20px 20px 22px;
+    border-radius: 24px;
+  }
+
+  .jr-row--email,
+  .jr-row--phone,
+  .jr-copyright {
+    flex-basis: 100%;
   }
 
   .jr-row {
-    font-size: var(--jr-t-text);
+    gap: 8px 20px;
   }
 
-  /* The address is longer than the mock's placeholder: 34px would not fit a
-     phone's width beside its key, so it is set to fit. */
   .jr-row--email {
-    gap: 14px;
-    font-size: min(var(--jr-t-foot), 6.4vw);
+    gap: 10px;
   }
 
   .jr-row--email .jr-copy {
-    width: 46px;
-    height: 46px;
-  }
-
-  .jr-sep {
-    flex-basis: 100%;
-    width: auto;
-    height: 0;
-    margin: 0;
-    background: none;
+    width: 40px;
+    height: 40px;
   }
 
   .jr-cv {
-    margin-top: 24px;
+    margin-left: 0;
   }
 
-  .jr-dock {
-    grid-column: 1;
-    grid-row: 3 / span 2;
-    margin-top: 44px;
-    border-radius: var(--jr-r-box);
+  .jr-download {
+    min-height: 44px;
   }
 
   .jr-socials {
-    grid-column: 1;
-    grid-row: 3;
-    gap: 6px;
-    margin-top: 44px;
-    padding: 10px 8px 8px;
+    order: 5;
+    margin-left: 0;
   }
 
   .jr-brokers {
-    grid-column: 1;
-    grid-row: 4;
-    margin-top: 0;
-    padding: 12px 8px;
-    background-position: 50% 0;
-    background-size: 56% 1px;
+    order: 6;
+    margin-left: 0;
+  }
+
+  .jr-copyright {
+    order: 7;
+  }
+
+  .jr-socials,
+  .jr-brokers {
+    gap: 6px;
   }
 
   .jr-soc,
@@ -1956,12 +2032,7 @@ html.js .jr-navitem--theme {
   }
 
   .jr-soc-face img {
-    width: calc(var(--s, 24px) * 0.8);
-  }
-
-  .jr-copyright {
-    grid-row: 5;
-    margin-top: 36px;
+    width: calc(var(--s, 24px) * 0.77);
   }
 }
 
@@ -1991,11 +2062,64 @@ html.js .jr-navitem--theme {
   }
 }
 
+/* The footer under 380px: seven 40px keys need 316px, a pixel more than a
+   375px screen's card holds and too close a fit for a few pixels above, so
+   they come back to 36px; and the address comes down to 18px, which a 360px
+   screen needs to keep its copy key on its line. */
+@media (max-width: 379px) {
+  .jr-row--email {
+    font-size: 18px;
+  }
+
+  .jr-soc,
+  .jr-soc-face {
+    width: 36px;
+    height: 36px;
+  }
+
+  .jr-soc-face img {
+    width: calc(var(--s, 24px) * 0.7);
+  }
+}
+
+/* And under 360px: at 320 the copy key left the address again and Strava
+   went down a line on its own, so the address and the keys draw in once
+   more. */
+@media (max-width: 359px) {
+  .jr-socials,
+  .jr-brokers {
+    gap: 5px;
+  }
+
+  .jr-row--email {
+    font-size: 16px;
+  }
+
+  .jr-row--email .jr-copy {
+    width: 36px;
+    height: 36px;
+  }
+
+  .jr-soc,
+  .jr-soc-face {
+    width: 32px;
+    height: 32px;
+  }
+
+  .jr-soc-face img {
+    width: calc(var(--s, 24px) * 0.62);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .jr :is(.jr-button, .jr-navlink, .jr-navitem, .jr-chev, .jr-drop, .jr-drop-list, .jr-drop-row, .jr-switch,
       .jr-tile, .jr-tile-chev, .jr-copy, .jr-download, .jr-soc),
   .jr :is(.jr-soc, .jr-switch)::after {
     transition: none;
+  }
+
+  .jr .jr-copywrap .jr-copy-tick {
+    animation-name: none;
   }
 }
 
@@ -2116,6 +2240,16 @@ html.js .jr-navitem--theme {
   --jr-ink-off: var(--jr-ink-2-ghost);
 }
 
+/* Beyond's rows light the same way, a short soft edge for the short titles */
+.jr-live .jr-tile-title .jr-ink {
+  --jr-ink-edge: 48px;
+}
+
+.jr-live .jr-tile-summary .jr-ink {
+  --jr-ink-on: var(--jr-slate);
+  --jr-ink-off: color-mix(in srgb, var(--jr-slate) 14%, transparent);
+}
+
 /* The eyebrows light in cobalt, with a shorter soft edge for one short word */
 .jr-live .jr-eyebrow .jr-ink {
   --jr-ink-on: var(--jr-cobalt-ink);
@@ -2123,15 +2257,38 @@ html.js .jr-navitem--theme {
   --jr-ink-edge: 36px;
 }
 
-/* 3. The route. The section lies a beat below About and floods from the page
-   to cobalt as it enters (a cobalt layer fading in, so a theme change halfway
-   down still lands right); its words turn to white at 76%, where the two
-   have the same contrast on the half-flooded blue. Its foot is deep enough
-   that the map has stopped holding before the beat. */
+/* 3. How I got here. The section lies a beat below About and floods from the
+   page to cobalt in the first stretch of its rise (a cobalt layer fading in,
+   so a theme change halfway down still lands right); its words turn to white
+   at 76%, where the two have the same contrast on the half-flooded blue,
+   over a moment rather than in one frame.
+
+   Then a light rides the line, held on the reading line, --jr-read of the
+   way down the screen (motion.ts reads it from here): the middle, where
+   the eye is. A station rings and its place's name lights as the light
+   comes to it, and each stop lights as the light comes to its tick. The
+   trip ends as today reaches the reading line. Under today the section runs
+   on only --jr-tail of a screen, where the dots of the future fade out, so
+   Selected work is already coming up as the trip ends; with the rest of the
+   screen under it, and a beat held there, the trip ended on empty cobalt.
+
+   It has no beat of its own for the same reason, and drifts under Selected
+   work only once the trip is over: drifting with the light still riding,
+   the light ran down the screen. The drift is from today on the reading
+   line to Selected work's top at the top of the screen, --jr-read and
+   --jr-tail of a screen, and the sheet drifts 0.8 of it, as every sheet
+   does. */
+.jr-live {
+  --jr-read: 0.5;
+  --jr-tail: 0.25;
+}
+
 .jr-live .jr-path {
+  --jr-under-len: calc(var(--jr-screen) * (var(--jr-read) + var(--jr-tail)) * 0.8);
   margin-top: var(--jr-beat);
   background: var(--jr-page);
-  translate: 0 calc(var(--jr-hold) * var(--jr-beat) + var(--jr-under) * var(--jr-under-len));
+  translate: 0 calc(var(--jr-under) * var(--jr-under-len));
+  transition: color 0.3s ease-out;
 }
 
 .jr-live .jr-sea {
@@ -2148,109 +2305,163 @@ html.js .jr-navitem--theme {
   color: var(--jr-ink);
 }
 
+/* Selected work overlaps the foot by a sheet's corner, so its edge is
+   --jr-tail of a screen under today. */
 .jr-live .jr-sec.jr-path {
-  padding-bottom: max(112px, (var(--jr-screen) - var(--jr-map-h)) / 2 - 16px);
+  padding-bottom: calc(var(--jr-screen) * var(--jr-tail) + var(--jr-r-sheet));
 }
 
-.jr-live .jr-route {
-  position: sticky;
-  top: calc((var(--jr-screen) - var(--jr-map-h)) / 2 + 24px);
+.jr-live .jr-rail::after {
+  height: calc(var(--jr-screen) * var(--jr-tail) * 0.8);
 }
 
-.jr-live .jr-route-in {
-  transform-origin: 50% 70%;
+/* The light is out until the trip starts. Moving, it leaves a streak, the
+   longer the faster it goes: above it on the way down, below it on the way
+   back up. */
+.jr-live .jr-rail-head {
+  opacity: clamp(0, var(--jr-trip) * 40, 1);
 }
 
-.jr-live .jr-trav {
-  display: inline;
-  filter: var(--jr-glow);
+.jr-live .jr-rail-streak {
+  display: block;
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 128px;
+  border-radius: var(--jr-r-pill);
+  background: linear-gradient(to top, color-mix(in srgb, currentColor 80%, transparent), transparent);
+  transform-origin: 50% 100%;
+  scale: 1 var(--jr-streak);
+}
+
+/* A stop is dim ahead of the light. */
+.jr-live .jr-stop > :not(.jr-tick) {
+  opacity: calc(0.4 + 0.6 * var(--jr-pass));
 }
 
 /* 4. The handoff, after each beat: the section drifts up by only what the
    under-move leaves, so the next sheet slides over it, and a night veil
-   comes over it. */
+   comes over it.
+
+   Selected work is a screen tall at least, with its words in the middle, so
+   it covers How I got here whole by the end of its rise. Shorter, it left
+   the cobalt showing as a strip at the top, its words half under the veil
+   and under the menu, through the whole beat. */
+.jr-live :is(.jr-work, .jr-else) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+
+/* Beyond the day job is shorter than a screen, so Selected work drifts by
+   0.8 of Beyond's height rather than of the screen (motion.ts measures it
+   into --jr-lift-h). By the screen, it sank while Beyond rose over it, and
+   its foot came out below Beyond's. */
 .jr-live .jr-work {
-  margin-top: var(--jr-beat);
+  --jr-under-len: calc(var(--jr-lift-h, var(--jr-screen)) * 0.8);
+  min-height: var(--jr-screen);
   translate: 0 calc(var(--jr-hold) * var(--jr-beat) + var(--jr-under) * var(--jr-under-len));
 }
 
+.jr-live .jr-sec.jr-work {
+  padding-block: 96px;
+}
+
 .jr-live .jr-veil {
+  --jr-veil-max: 0.42;
   display: block;
   position: absolute;
   z-index: 8;
   inset: 0;
   border-radius: inherit;
   background: var(--jr-night);
-  opacity: 0;
+  opacity: calc(var(--jr-dim) * var(--jr-veil-max));
   pointer-events: none;
 }
 
-/* 6. Beyond the day job: a beat below Selected work, it zooms in from a card
-   while it enters, waits its beat, then lifts off the footer, rounded at the
-   bottom too. */
+/* On the light sheets the night is only a breath: as deep as it goes on the
+   glass and the cobalt, it turned the ice and its white cards a muddy grey. */
+.jr-live .jr-work > .jr-veil {
+  --jr-veil-max: 0.1;
+}
+
+/* As the next sheet comes over a section, its words fly past, as the name
+   does (motion.ts), blurring on the way. The blur is on only while they
+   go, so at rest the words are drawn as they always were; touch screens get
+   none, as for the name. */
+.jr-live:not(.jr-touch) .jr-going {
+  filter: blur(calc(var(--jr-haze) * 1px));
+}
+
+/* 6 and 7. Beyond the day job and the footer share the last screen. Beyond
+   comes up a beat below Selected work, zooming in from a card as it enters,
+   and goes on up to the end of the page with the footer's card under it;
+   rounded at the bottom too, as the card it grows from. Its words sit just
+   under the menu. As its top edge comes to the top of the screen its top
+   corners square off (--jr-flat): left round, they showed Selected work's
+   cards behind them at the end. Its one shadow is its top edge's: the page
+   round the footer's card is Beyond's own colour, and a shadow under its
+   foot fell on the card.
+
+   It is at least the screen less the footer (motion.ts measures it into
+   --jr-foot-h), so at the end of the page the two fill the screen together,
+   with no sheet behind showing above Beyond; a pixel over, so no hairline of
+   it shows either. Under a footer taller than the screen this comes to less
+   than nothing, and Beyond keeps its own height. */
 .jr-live .jr-else {
+  --jr-r-top: calc((1 - var(--jr-flat)) * var(--jr-r-sheet));
+  min-height: calc(var(--jr-screen) - var(--jr-foot-h, 0px) + var(--jr-r-sheet) + 1px);
   margin-top: var(--jr-beat);
   transform-origin: 50% 0;
   scale: calc(0.9 + 0.1 * var(--jr-zoom));
-  translate: 0 calc(var(--jr-hold) * var(--jr-beat));
-  border-radius: var(--jr-r-sheet);
-  box-shadow: var(--jr-sh-sheet), var(--jr-sh-lift);
+  border-radius: var(--jr-r-top) var(--jr-r-top) var(--jr-r-sheet) var(--jr-r-sheet);
+  box-shadow: var(--jr-sh-sheet);
 }
 
-/* 7. The footer lies a beat lower, for the last sheet's beat. */
-.jr-live .jr-foot {
-  margin-top: calc(var(--jr-beat) - var(--jr-r-sheet));
+/* The top padding is the bottom's plus the menu's 72px, so wherever the
+   sheet has room to spare its words sit midway between the menu and its
+   foot. A 730px screen has just room: the panel's top is 24px under the
+   menu. */
+.jr-live .jr-sec.jr-else {
+  padding-block: 96px 24px;
 }
 
-/* Docked: it waits behind every sheet, held at the foot of the screen, and
-   the last sheet lifts off it. Only when it fits the screen: taller, its top
-   (the address) could never be seen, so then it scrolls in as a sheet. */
-.jr-live.jr-docked .jr-foot {
-  position: sticky;
-  bottom: 0;
-  z-index: -1;
-  border-radius: 0;
-  box-shadow: none;
+/* A screen under 728px, the two's height (a 1366 x 768 laptop shows about
+   650px): the rows, the sheet and the footer draw in a little, so the two
+   still share the last screen down to 650px. Left as they were, the first
+   row ended under the menu. */
+@media (min-width: 1200px) and (max-height: 727px) {
+  .jr-live .jr-sec.jr-else {
+    padding-block: 84px 16px;
+  }
+
+  .jr-live .jr-else .jr-tile {
+    padding-block: 10px;
+  }
+
+  .jr-live .jr-foot {
+    padding-block: calc(var(--jr-r-sheet) + 2px) 12px;
+  }
+
+  .jr-live .jr-foot-in {
+    row-gap: 10px;
+    padding-block: 12px 10px;
+  }
 }
 
-/* Undocked, the footer's moves are not used: everything stays in place. */
-.jr-live:not(.jr-docked) .jr-foot :is(.jr-foot-glow, .jr-row, .jr-cv, .jr-copyright, .jr-dock, .jr-socials > li, .jr-brokers > li) {
-  opacity: 1 !important;
-  transform: none !important;
-}
-
-/* Phone: the map holds at the top of the screen, under the menu, and the
-   places pass beneath it. Its backing takes the section's own colour through
-   the flood, so it never shows as a block of blue on white. The section only
-   waits its beat, the map waiting with it, and Selected work follows it up
-   without sliding over. */
+/* Phone: Selected work follows How I got here up without sliding over it
+   (motion.ts does not drift it), so there is no veil. */
 @media (max-width: 720px) {
-  .jr-live .jr-journey {
-    margin-top: 0;
-    row-gap: 28px;
-  }
-
-  .jr-live .jr-route {
-    z-index: 1;
-    top: 0;
-    padding: 74px 0 12px;
-    background: color-mix(in srgb, var(--jr-cobalt) calc(var(--jr-flood) * 100%), var(--jr-page));
-    translate: 0 calc(var(--jr-back) * -1 * var(--jr-beat));
-  }
-
-  .jr-live .jr-path {
-    translate: 0 calc(var(--jr-hold) * var(--jr-beat));
-  }
-
-  .jr-live .jr-sec.jr-path {
-    padding-bottom: 88px;
-  }
-
   .jr-live .jr-path > .jr-veil {
     display: none;
   }
 
-  .jr-live .jr-work {
-    margin-top: calc(var(--jr-beat) - var(--jr-r-sheet));
+  .jr-live .jr-sec.jr-work {
+    padding-block: 80px;
+  }
+
+  .jr-live .jr-sec.jr-else {
+    padding-block: 72px 64px;
   }
 }
