@@ -85,7 +85,7 @@ try {
     <!-- Retargeted by the inline script below and by src/scripts/theme.ts to
          match the resolved theme. The value here is only the light default —
          it is what a no-JS visitor gets. -->
-    <meta id="theme-color" name="theme-color" content="#ffffff" />
+    <meta id="theme-color" name="theme-color" content="#f4f5f7" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <!-- Runs before first paint, and does three jobs.
@@ -95,14 +95,14 @@ try {
          2. Applies the dark theme if the visitor has chosen it, so the page
             paints dark once rather than flashing light first.
          3. Applies the chosen light theme, for the same reason — a stored
-            `.theme-soft-gray` added after paint is a visible repaint of the
+            `.theme-classic` added after paint is a visible repaint of the
             whole page.
 
          The two are separate keys because they are separate axes: a light
          choice is remembered underneath dark and comes back when dark is
          switched off. See src/scripts/theme.ts.
 
-         Light is the default, Classic is the default light theme, and the OS is
+         Light is the default, Soft gray is the default light theme, and the OS is
          deliberately not consulted on either — there is no matchMedia call and
          no `.light` class. The stored id is checked against the real list
          rather than pasted into a class name, so a hand-edited localStorage

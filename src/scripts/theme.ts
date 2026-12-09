@@ -11,7 +11,7 @@
  * have to forget one to remember the other.
  *
  * The OS is deliberately not consulted on either axis. Light is the default,
- * Classic is the default light theme, and both change only when a control is
+ * Soft gray is the default light theme, and both change only when a control is
  * pressed.
  *
  * The initial paint is NOT decided here. BaseLayout's inline head script

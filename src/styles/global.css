@@ -68,7 +68,8 @@
 
      Markup uses THESE, never a literal shade. `text-gray-700` in a component
      is a bug: it will not respond to the theme. The values below are the light
-     theme; the dark set is in the two override blocks further down.
+     theme's default palette, Soft gray; Classic's are in its `.theme-classic`
+     block, and the dark set is in the two override blocks further down.
 
      This works because Tailwind v4 emits colour utilities as var() references
      rather than literal values — `.bg-surface { background-color:
@@ -87,38 +88,38 @@
      cannot be: on a light page you recede by going darker, on a dark page by
      going lighter, so a single token put cards ABOVE the band in light and
      BELOW it in dark. Cards must read as raised in both. */
-  --color-bg: #ffffff;
-  --color-band: #f3f4f6;
-  --color-surface: #ffffff;
-  --color-surface-2: #f3f4f6;
+  --color-bg: #f4f5f7;
+  --color-band: #e9ebef;
+  --color-surface: #fdfdfe;
+  --color-surface-2: #e4e7ec;
 
   /* Text, strongest to faintest. Names describe the role, not the shade. */
-  --color-fg: #111827;
-  --color-fg-body: #374151;
-  --color-fg-muted: #4b5563;
-  --color-fg-meta: #6b7280;
-  --color-fg-faint: #9ca3af;
+  --color-fg: #1f242b;
+  --color-fg-body: #414a55;
+  --color-fg-muted: #525c68;
+  --color-fg-meta: #5e6673;
+  --color-fg-faint: #7d8590;
 
   /* Hairlines. `line-strong` is for borders that carry weight on their own,
      like a ghost button's outline. */
-  --color-line: #e5e7eb;
-  --color-line-strong: #d1d5db;
+  --color-line: #dee2e8;
+  --color-line-strong: #c8ced6;
 
-  /* Links, hovers, focus ring. Kleinblue is 10.8:1 on white but only 1.8:1 on
-     the dark background — hence a separate token rather than using the palette
-     entry directly. */
+  /* Links, hovers, focus ring. Kleinblue is 9.8:1 on this page but only 1.8:1
+     on the dark background — hence a separate token rather than using the
+     palette entry directly. */
   --color-accent: var(--color-kleinblue);
 
   /* Solid buttons. Flips to a light-on-dark button in the dark theme, where a
      near-black button would vanish into a near-black page. */
-  --color-invert: #111827;
+  --color-invert: #1f242b;
   --color-on-invert: #ffffff;
 
   /* The footer is a dark island in the light theme. In the dark theme it has
      to RECEDE rather than stay gray-800, or it ends up lighter than the page
      and reads as a mistake. Its own pair is what lets it do both. */
-  --color-footer: #1f2937;
-  --color-footer-fg: #e5e7eb;
+  --color-footer: #232a33;
+  --color-footer-fg: #dee2e8;
 
 }
 
@@ -150,14 +151,16 @@
 /* ---------------------------------------------------------------------------
    Light theme variants
 
-   One alternative light palette, Soft gray, a COMPLETE replacement for the
-   semantic set above rather than a diff — a partial set would inherit whatever
-   the default happens to be and drift the moment the default changes. The
-   default (no class) is Classic, the original white theme, so it needs no block
-   of its own and nothing here restates its values. Six tinted palettes (Paper,
-   Sage, Sepia, Mist, Lavender, Clay) were removed on 3 Dec 2026.
+   One alternative light palette, Classic, the original white theme, a COMPLETE
+   replacement for the semantic set above rather than a diff — a partial set
+   would inherit whatever the default happens to be and drift the moment the
+   default changes. The default (no class) is Soft gray, whose values are the
+   `@theme static` block itself; it was this alternative until the author made
+   it the default on 9 Dec 2026, and its values moved there unchanged. Six
+   tinted palettes (Paper, Sage, Sepia, Mist, Lavender, Clay) were removed on
+   3 Dec 2026.
 
-   Written as a bare class, `.theme-soft-gray`, not `:root.theme-soft-gray`.
+   Written as a bare class, `.theme-classic`, not `:root.theme-classic`.
    That is deliberate and load-bearing in two places:
 
    1. On <html> it themes the page, beating the `@theme static` block because
@@ -172,24 +175,25 @@
    light choice survives underneath the dark theme and comes back when dark is
    switched off.
 
-   Every value below was measured, not eyeballed. Body prose is 8.24:1 on the
-   page (WCAG AA asks 4.5:1), eyebrow text is 5.31:1 on the page and 4.85:1 on
-   the band, `fg-faint` is 3.01:1 on `surface-2` (the UI floor is 3:1), and the
-   band → surface step is ΔL* 5.5, so a card reads as raised. Classic misses two
-   of those — its `fg-faint` is 2.31:1 on a chip and its eyebrows 4.39:1 on the
-   band — and it is left exactly as shipped.
+   Soft gray's values were measured, not eyeballed. Body prose is 8.24:1 on
+   the page (WCAG AA asks 4.5:1), eyebrow text is 5.31:1 on the page and
+   4.85:1 on the band, `fg-faint` is 3.01:1 on `surface-2` (the UI floor is
+   3:1), and the band → surface step is ΔL* 5.5, so a card reads as raised.
+   Classic misses two of those — its `fg-faint` is 2.31:1 on a chip and its
+   eyebrows 4.39:1 on the band — and it is left exactly as shipped.
 --------------------------------------------------------------------------- */
 
-/* Classic, for a SUBTREE only. On <html> Classic is the absence of a class, and
-   nothing adds this one there: theme.ts and BaseLayout's head script both skip
-   the default. It exists so the picker's Classic swatch and the Classic panel on
-   /theme-preview show Classic inside a page that is on Soft gray or dark.
-   Without it they carried no class, inherited the page's palette, and showed
-   that instead — two identical swatches whenever Soft gray was on.
+/* Soft gray, the default, for a SUBTREE only. On <html> the default is the
+   absence of a class, and nothing adds this one there: theme.ts and
+   BaseLayout's head script both skip the default. It exists so the picker's
+   Soft gray swatch and the Soft gray panel on /theme-preview show Soft gray
+   inside a page that is on Classic or dark. Without it they carried no class,
+   inherited the page's palette, and showed that instead — two identical
+   swatches whenever the other palette was on.
 
    `theme()` copies each value out of the `@theme static` block at build time,
-   so Classic's colours are still written down exactly once. */
-.theme-classic {
+   so Soft gray's colours are still written down exactly once. */
+.theme-soft-gray {
   --color-bg: theme(--color-bg);
   --color-band: theme(--color-band);
   --color-surface: theme(--color-surface);
@@ -208,23 +212,24 @@
   --color-footer-fg: theme(--color-footer-fg);
 }
 
-.theme-soft-gray {
-  --color-bg: #f4f5f7;
-  --color-band: #e9ebef;
-  --color-surface: #fdfdfe;
-  --color-surface-2: #e4e7ec;
-  --color-fg: #1f242b;
-  --color-fg-body: #414a55;
-  --color-fg-muted: #525c68;
-  --color-fg-meta: #5e6673;
-  --color-fg-faint: #7d8590;
-  --color-line: #dee2e8;
-  --color-line-strong: #c8ced6;
+/* Classic: the original white theme, the default until 9 Dec 2026. */
+.theme-classic {
+  --color-bg: #ffffff;
+  --color-band: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-surface-2: #f3f4f6;
+  --color-fg: #111827;
+  --color-fg-body: #374151;
+  --color-fg-muted: #4b5563;
+  --color-fg-meta: #6b7280;
+  --color-fg-faint: #9ca3af;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
   --color-accent: #002fa7;
-  --color-invert: #1f242b;
+  --color-invert: #111827;
   --color-on-invert: #ffffff;
-  --color-footer: #232a33;
-  --color-footer-fg: #dee2e8;
+  --color-footer: #1f2937;
+  --color-footer-fg: #e5e7eb;
 }
 
 /* Dark, applied only when the toggle has stored that choice. */

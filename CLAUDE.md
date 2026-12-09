@@ -161,28 +161,29 @@ Removed in the rebuild; do not bring back: `react-scripts`, `react-router-dom`,
 
 **Markup uses semantic tokens, never a literal shade or raw hex.** `text-gray-700` in a
 component is a bug, because it ignores the theme. The tokens are the `@theme static` block in
-`src/styles/global.css`:
+`src/styles/global.css`. Light is Soft gray, the default; Classic's values are its
+`.theme-classic` block:
 
-| Role | Token | Light | Dark |
+| Role | Token | Light (Soft gray) | Dark |
 |---|---|---|---|
-| Page | `bg` | `#ffffff` | `#0d0d0f` |
-| Full-width band stepping off the page | `band` | `#f3f4f6` | `#17171c` |
-| Panel raised above page or band | `surface` | `#ffffff` | `#212128` |
-| Recessed detail: chips, hovers | `surface-2` | `#f3f4f6` | `#2e2e37` |
-| Headings, strong text | `fg` | `#111827` | `#f2f2f3` |
-| Body prose | `fg-body` | `#374151` | `#c3c3c9` |
-| Summaries | `fg-muted` | `#4b5563` | `#a6a6ae` |
-| Eyebrows, years, labels | `fg-meta` | `#6b7280` | `#94949e` |
-| Icons | `fg-faint` | `#9ca3af` | `#7d7d88` |
-| Hairlines | `line` / `line-strong` | `#e5e7eb` / `#d1d5db` | `#3a3a46` / `#52525f` |
+| Page | `bg` | `#f4f5f7` | `#0d0d0f` |
+| Full-width band stepping off the page | `band` | `#e9ebef` | `#17171c` |
+| Panel raised above page or band | `surface` | `#fdfdfe` | `#212128` |
+| Recessed detail: chips, hovers | `surface-2` | `#e4e7ec` | `#2e2e37` |
+| Headings, strong text | `fg` | `#1f242b` | `#f2f2f3` |
+| Body prose | `fg-body` | `#414a55` | `#c3c3c9` |
+| Summaries | `fg-muted` | `#525c68` | `#a6a6ae` |
+| Eyebrows, years, labels | `fg-meta` | `#5e6673` | `#94949e` |
+| Icons | `fg-faint` | `#7d8590` | `#7d7d88` |
+| Hairlines | `line` / `line-strong` | `#dee2e8` / `#c8ced6` | `#3a3a46` / `#52525f` |
 | Links, hovers, focus ring | `accent` | `#002fa7` | `#7aa2ff` |
-| Solid buttons | `invert` / `on-invert` | `#111827` / `#ffffff` | `#f2f2f3` / `#0d0d0f` |
-| Footer | `footer` / `footer-fg` | `#1f2937` / `#e5e7eb` | = `band` / `#c3c3c9` |
+| Solid buttons | `invert` / `on-invert` | `#1f242b` / `#ffffff` | `#f2f2f3` / `#0d0d0f` |
+| Footer | `footer` / `footer-fg` | `#232a33` / `#dee2e8` | = `band` / `#c3c3c9` |
 
 Deliberate, so do not "fix":
 
-- `band` and `surface-2` match in light and differ in dark: receding means darker on a light
-  page and lighter on a dark one, and cards must read as raised in both.
+- `band` and `surface-2` are separate tokens (one grey in Classic, apart in dark): receding
+  means darker on a light page and lighter on a dark one, and cards must read as raised in both.
 - `invert`/`on-invert` co-vary with `accent`, so `hover:bg-accent` needs no hover text colour.
 - `kleinblue` stays in the palette but markup never uses it: it is 1.8:1 on the dark page.
   `accent` aliases it in light.
@@ -199,9 +200,12 @@ Rules:
 - **Keep `@theme static`; never `@theme inline`.** `inline` bakes literal values into
   utilities and defeats the overrides; `static` stops Tailwind pruning tokens reached only
   through `@apply`.
-- **Light palettes:** Classic is the base `@theme static` values, with no class on `<html>`.
-  Each other palette is one `.theme-<id>` block in `global.css`, written as a bare class so it
-  themes any subtree (that is how the picker's swatches and `/theme-preview` draw).
+- **Light palettes:** Soft gray, the default since 9 Dec 2026 (the author's call), is the base
+  `@theme static` values, with no class on `<html>`; `DEFAULT_THEME_ID` in
+  `src/lib/themes.ts` names it, and its `.theme-soft-gray` block copies the base with
+  `theme()` for subtrees only. Each other palette (Classic, the original white theme) is one
+  complete `.theme-<id>` block in `global.css`, written as a bare class so it themes any
+  subtree (that is how the picker's swatches and `/theme-preview` draw).
   `src/lib/themes.ts` holds ids, names and hints, never hex values. Adding a palette is two
   edits, the block and a `LIGHT_THEMES` entry, inserted at its page tint's OKLCH hue rather
   than at the end.
@@ -213,7 +217,7 @@ Rules:
 - The picker ships `aria-checked="false"` on every item and `theme.ts` corrects it on load; the
   selected state is styled off `[aria-checked='true']`. The browser `theme-color` is read off
   the resolved page with `getComputedStyle`, not from a table.
-- Every failure lands on Classic light: no JS (no class, and both controls hide behind
+- Every failure lands on Soft gray light: no JS (no class, and both controls hide behind
   `html.js`), `localStorage` throwing in private mode (caught), a hand-edited stored id
   (checked against `THEME_IDS`).
 - Classic's `fg-faint` is 2.31:1 on a chip, and its cards are raised only by their hairline.

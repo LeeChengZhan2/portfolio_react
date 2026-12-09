@@ -1,0 +1,29 @@
+---
+/**
+ * A section of the /preview pages after Home: a sheet of the ground with
+ * Home's rounded top, its name on the left and its content on the right, in
+ * the columns How I got here and Beyond the day job use on Home. Each sheet
+ * lies over the one before it, so each is given its layer, one more than the
+ * sheet before. Its name's words sit in one inline span, so the ink can light
+ * them (inner.ts).
+ */
+interface Props {
+  /** The name's id, which labels the section. */
+  id: string;
+  title: string;
+  layer: number;
+  /** Cobalt is the journey's colour, and only the journey's. */
+  tone?: 'ice' | 'cobalt';
+  element?: 'section' | 'nav';
+}
+
+const { id, title, layer, tone = 'ice', element: Element = 'section' } = Astro.props;
+---
+
+<Element class:list={['jr-sheet jr-sec pg-sec', { 'pg-journey': tone === 'cobalt' }]} style={`z-index: ${layer}`} aria-labelledby={id}>
+  <div class="jr-wrap pg-grid">
+    <h2 class="pg-h2" id={id}><span class="jr-ink">{title}</span></h2>
+    <div class="pg-body"><slot /></div>
+  </div>
+  <div class="jr-veil" aria-hidden="true"></div>
+</Element>

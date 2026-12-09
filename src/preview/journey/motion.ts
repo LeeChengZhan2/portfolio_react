@@ -18,71 +18,14 @@
  * down the page.
  *
  * Under reduced motion none of this runs, and the page is the static one.
- * Touch screens get no beats (the author's call) and no blur on the name or
- * on the words of a section as they fly past.
+ * Touch screens get no beats (the author's call) and no blur on the name.
  */
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { LAND, SWAY, pageTop, type Box, type Ease, type Range } from './scroll';
 
 gsap.registerPlugin(ScrollTrigger);
-
-type Ease = (progress: number) => number;
-type Range = () => [number, number];
-
-interface Box {
-  top: number;
-  height: number;
-}
-
-/** A CSS cubic-bezier() as an easing function. */
-function bezier(x1: number, y1: number, x2: number, y2: number): Ease {
-  const cx = 3 * x1;
-  const bx = 3 * (x2 - x1) - cx;
-  const ax = 1 - cx - bx;
-  const cy = 3 * y1;
-  const by = 3 * (y2 - y1) - cy;
-  const ay = 1 - cy - by;
-  const x = (t: number) => ((ax * t + bx) * t + cx) * t;
-  const y = (t: number) => ((ay * t + by) * t + cy) * t;
-  const slope = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
-
-  return (progress) => {
-    if (progress <= 0) return 0;
-    if (progress >= 1) return 1;
-    let t = progress;
-    for (let i = 0; i < 8; i++) {
-      const error = x(t) - progress;
-      if (Math.abs(error) < 1e-6) return y(t);
-      const d = slope(t);
-      if (Math.abs(d) < 1e-6) break;
-      t -= error / d;
-    }
-    let lo = 0;
-    let hi = 1;
-    t = progress;
-    for (let i = 0; i < 40 && Math.abs(x(t) - progress) > 1e-6; i++) {
-      if (x(t) < progress) lo = t;
-      else hi = t;
-      t = (lo + hi) / 2;
-    }
-    return y(t);
-  };
-}
-
-/** H's landing ease, for everything that arrives. */
-const LAND = bezier(0.45, 0, 0.25, 1);
-/** CSS ease-in-out, the menu's squeeze. */
-const SWAY = bezier(0.42, 0, 0.58, 1);
-
-/** An element's top on the page, from layout alone. */
-function pageTop(el: HTMLElement): number {
-  let top = 0;
-  for (let node: HTMLElement | null = el; node; node = node.offsetParent as HTMLElement | null) {
-    top += node.offsetTop;
-  }
-  return top;
-}
 
 const root = document.querySelector<HTMLElement>('.jr');
 if (root) start(root);
@@ -113,6 +56,7 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
   const found = {
     screen: one('.jr-probe-screen'),
     beat: one('.jr-probe-beat'),
+    today: one('.jr-probe-today'),
     top: one('.jr-top'),
     nav: one('.jr-nav'),
     hero: one('.jr-hero'),
@@ -136,11 +80,13 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
 
   let screen = 0; // one screen, as journey.css works it out
   let beat = 0; // one beat: 0 on touch screens
+  let today = 0; // How I got here's hold on today: 0 on touch screens
   let read = 0.5; // How I got here's reading line, as a share of the screen
 
   function measure(): void {
     screen = el.screen.offsetHeight;
     beat = el.beat.offsetHeight;
+    today = el.today.offsetHeight;
     read = parseFloat(getComputedStyle(page).getPropertyValue('--jr-read')) || 0.5;
     // Beyond the day job is sized from the footer, to fill the rest of the
     // last screen, and then Selected work drifts by Beyond's height, so
@@ -230,32 +176,20 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
     if (layer) drive(layer, { '--jr-dim': 0 }, { '--jr-dim': 1 }, range);
   };
 
-  // A section's words fly past the reader as the next sheet comes over
-  // them, as the name does: they swell, blur and fade, so the eye goes to
-  // the new section alone, not back to words already read. They swell from
-  // at(), the point the eye was on as they started to go (an origin in px
-  // from their own top left), and come back the same way when scrolled back.
-  // journey.css blurs them only while they go (.jr-going); touch screens get
-  // no blur, as for the name.
-  const flyPast = (words: HTMLElement, range: Range, at: () => string) => {
-    const aim = () => {
-      gsap.set(words, { transformOrigin: at() });
-    };
-    aim();
-    const going = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: trigger(range, { onRefresh: aim, toggleClass: { targets: words, className: 'jr-going' } }),
+  // A section's words go as the next sheet covers them, so the eye moves on
+  // to the new section. The sheet does the leaving: it slides over them and
+  // the veil dims them. What still shows fades out only from when the next
+  // sheet's top edge is halfway up the screen to when it is near the top, so
+  // every word stays readable until it is covered or nearly so. Nothing grows
+  // or blurs: on a flat sheet a blur read as out of focus, as if the page
+  // were broken, and on a phone growing words ran off both edges. The name
+  // alone flies past, over the photo. The next sheet has not moved off its
+  // layout by then, so its layout top is where its edge is.
+  const fadeUnder = (words: HTMLElement, next: HTMLElement) =>
+    drive(words, { opacity: 1 }, { opacity: 0 }, () => {
+      const top = pageTop(next);
+      return [top - 0.5 * screen, top - 0.15 * screen];
     });
-    going
-      .fromTo(words, { scale: 1 }, { scale: 1.3, duration: 1 }, 0)
-      .fromTo(words, { opacity: 1 }, { opacity: 0, duration: 0.75 }, 0);
-    if (!touch) going.fromTo(words, { '--jr-haze': 0 }, { '--jr-haze': 12, duration: 1 }, 0);
-  };
-
-  // The middle of the screen at scroll `from`, as a point on the words: a
-  // sheet that has held its beat sits a beat lower than its layout says.
-  const eye = (words: HTMLElement, from: number) =>
-    `50% ${gsap.utils.clamp(0, words.offsetHeight, from + screen / 2 - beat - pageTop(words))}px`;
 
   const aboutIn = entering(el.about);
   const pathIn = entering(el.path);
@@ -348,17 +282,9 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
     drive(block.querySelectorAll('.jr-ink'), { '--jr-lit': 0 }, { '--jr-lit': 1 }, lit[i]);
   });
 
-  // About flies past as How I got here comes over it, for half a screen from
-  // the moment the cobalt edge comes on; on a phone, where the last words
-  // light as the edge comes, from once they are lit.
+  // About's words go as How I got here covers them.
   const aboutWords = one('.jr-about > .jr-wrap');
-  if (aboutWords) {
-    const gone: Range = () => {
-      const from = Math.max(pathIn()[0], ...lit.map((range) => range()[1]));
-      return [from, from + screen / 2];
-    };
-    flyPast(aboutWords, gone, () => eye(aboutWords, gone()[0]));
-  }
+  if (aboutWords) fadeUnder(aboutWords, el.path);
 
   /* ---- 3. How I got here ---------------------------------------------- */
 
@@ -390,13 +316,20 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
     return [along(top), along(top + el.rail.offsetHeight)];
   };
 
-  // No beat once the trip is over: Selected work is already coming up by
-  // then (journey.css leaves only --jr-tail of a screen under today), and
-  // the sheet drifts under it and dims from there until Selected work's top
-  // reaches the top of the screen. Drifting while the light still rode, the
-  // light ran down the screen. On a phone Selected work follows it up instead.
+  // Once the trip is over the sheet holds on today (journey.css's
+  // --jr-today, two beats; none on touch screens), so where the journey is
+  // now gets the longest look on the page. Selected work lies that much
+  // further down, so it reaches the place it used to have at the trip's end
+  // only as the hold ends. Then the sheet drifts under it and dims until
+  // Selected work's top reaches the top of the screen. Drifting while the
+  // light still rode, the light ran down the screen. On a phone Selected work
+  // follows it up instead.
+  drive(el.path, { '--jr-hold': 0 }, { '--jr-hold': 1 }, () => {
+    const from = trip()[1];
+    return [from, from + today];
+  });
   if (!narrow) {
-    const under: Range = () => [trip()[1], pageTop(el.work)];
+    const under: Range = () => [trip()[1] + today, pageTop(el.work)];
     drive(el.path, { '--jr-under': 0 }, { '--jr-under': 1 }, under);
     veil(el.path, under);
   }
@@ -455,17 +388,10 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
     });
   }
 
-  // Once the trip is over, the line flies past from today, where the light
-  // stopped, as Selected work comes up: over the first 60% of the way to
-  // Selected work's top reaching the top of the screen.
+  // The line goes as Selected work covers it. On a phone nothing covers it:
+  // it scrolls away, so it stays as it is.
   const journey = one('.jr-journey');
-  if (journey) {
-    const gone: Range = () => {
-      const from = trip()[1];
-      return [from, from + 0.6 * (pageTop(el.work) - from)];
-    };
-    flyPast(journey, gone, () => `${el.rail.offsetLeft}px ${pageTop(el.rail) + el.rail.offsetHeight - pageTop(journey)}px`);
-  }
+  if (journey && !narrow) fadeUnder(journey, el.work);
 
   /* ---- 4 and 5. Selected work ----------------------------------------- */
 
@@ -484,16 +410,9 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
     return [from, from + 0.42 * (screen + el.shelf.offsetHeight)];
   }, LAND);
 
-  // Selected work flies past as Beyond comes over it, over the first half of
-  // Beyond's rise.
+  // Selected work's words go as Beyond covers them.
   const workWords = one('.jr-work-in');
-  if (workWords) {
-    const gone: Range = () => {
-      const [from, to] = liftIn();
-      return [from, from + (to - from) / 2];
-    };
-    flyPast(workWords, gone, () => eye(workWords, gone()[0]));
-  }
+  if (workWords) fadeUnder(workWords, el.lift);
 
   /* ---- 6. Beyond the day job ------------------------------------------ */
 

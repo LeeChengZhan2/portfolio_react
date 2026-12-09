@@ -4,6 +4,14 @@ import { LIGHT_THEMES, themeClass } from '../../lib/themes';
 import { SECTION_LOOK, SYMBOL_FOR_ICON } from './data';
 import { CHEVRON, SYMBOLS, SYMBOL_VIEWBOX } from './icons';
 
+interface Props {
+  /** The preview page this menu is on: its key is the solid one. */
+  current: 'home' | 'about' | 'work';
+}
+
+const { current } = Astro.props;
+const here = (page: Props['current']) => (page === current ? { 'aria-current': 'page' as const } : {});
+
 const sections = await getSections();
 const work = await getWork();
 
@@ -12,7 +20,9 @@ const look = (id: string, icon: string) =>
 ---
 
 {/*
-  H's menu: a capsule of four keys, Home the solid one. The two lists open on
+  H's menu: a capsule of four keys, the page you are on the solid one. The
+  keys go to the preview's own pages; the lists still go to the site's
+  About and work pages, which have no preview yet. The two lists open on
   the pointer as in the mock; each also has a chevron key (menu.ts) so a tap or
   a keyboard can open it, since a list that opens on hover alone cannot be
   reached by touch. The Theme key holds the site's theme controls, which live
@@ -20,10 +30,10 @@ const look = (id: string, icon: string) =>
 */}
 <header class="jr-top">
   <nav class="jr-nav" aria-label="Main">
-    <a class="jr-navlink" href="/preview" aria-current="page">Home</a>
+    <a class="jr-navlink" href="/preview" {...here('home')}>Home</a>
 
     <div class="jr-navitem jr-navitem--list" data-jr-menu>
-      <a class="jr-navlink jr-navlink--menu" href="/about"><span class="jr-long">About Me</span><span class="jr-short">About</span><svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+      <a class="jr-navlink jr-navlink--menu" href="/preview/about" {...here('about')}><span class="jr-long">About Me</span><span class="jr-short">About</span><svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
       <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-about" aria-label="About Me pages"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
       <div class="jr-drop jr-drop--about" id="jr-drop-about">
         <ul class="jr-drop-list">
@@ -44,7 +54,7 @@ const look = (id: string, icon: string) =>
     </div>
 
     <div class="jr-navitem jr-navitem--list" data-jr-menu>
-      <a class="jr-navlink jr-navlink--menu" href="/work">Work<svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+      <a class="jr-navlink jr-navlink--menu" href="/preview/work" {...here('work')}>Work<svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
       <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-work" aria-label="Work projects"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
       <div class="jr-drop jr-drop--work" id="jr-drop-work">
         <ul class="jr-drop-list">

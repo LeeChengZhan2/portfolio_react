@@ -17,9 +17,10 @@
  */
 
 export interface LightTheme {
-  /** Matches the `.theme-<id>` class in global.css. `classic` is the default:
-   *  on <html> it is the absence of a class, because the base `@theme static`
-   *  values ARE classic. Its `.theme-classic` block is only for a subtree. */
+  /** Matches the `.theme-<id>` class in global.css. `soft-gray` is the
+   *  default (the author's choice, 9 Dec 2026): on <html> it is the absence of
+   *  a class, because the base `@theme static` values ARE Soft gray. Its
+   *  `.theme-soft-gray` block is only for a subtree. */
   id: string;
   /** Shown under the swatch. Keep it to one word where possible: the menu is a
    *  horizontal row, and a two-line label sets the height of every item. */
@@ -28,7 +29,7 @@ export interface LightTheme {
   hint: string;
 }
 
-export const DEFAULT_THEME_ID = 'classic';
+export const DEFAULT_THEME_ID = 'soft-gray';
 
 /**
  * Two neutrals: white, then gray. Six tinted themes (Clay, Paper, Sepia, Sage,
@@ -50,13 +51,13 @@ export const LIGHT_THEMES: LightTheme[] = [
 export const THEME_IDS = LIGHT_THEMES.map((theme) => theme.id);
 
 /**
- * The class that puts one theme's palette on an ELEMENT, `theme-soft-gray`:
- * the picker's swatches and the /theme-preview panels. Classic gets one too.
- * It used to get none, so its swatch and panel inherited whatever the page was
- * on and showed Soft gray or dark under the name Classic.
+ * The class that puts one theme's palette on an ELEMENT, `theme-classic`:
+ * the picker's swatches and the /theme-preview panels. The default gets one
+ * too. It used to get none, so its swatch and panel inherited whatever the page
+ * was on and showed another palette, or dark, under the default's name.
  *
- * Not for <html>. There Classic is the absence of a class, and theme.ts and the
- * head script in BaseLayout.astro build that class themselves.
+ * Not for <html>. There the default is the absence of a class, and theme.ts and
+ * the head script in BaseLayout.astro build that class themselves.
  */
 export function themeClass(id: string): string {
   return `theme-${id}`;

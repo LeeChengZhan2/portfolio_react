@@ -24,9 +24,9 @@ import Footer from '../preview/journey/Footer.astro';
   <link slot="head" rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
 
   <div class="jr">
-    {/* One screen and one beat as journey.css works them out, for motion.ts to read. */}
-    <div class="jr-probe" aria-hidden="true"><div class="jr-probe-screen"></div><div class="jr-probe-beat"></div></div>
-    <Menu />
+    {/* One screen, one beat and the hold on today as journey.css works them out, for motion.ts to read. */}
+    <div class="jr-probe" aria-hidden="true"><div class="jr-probe-screen"></div><div class="jr-probe-beat"></div><div class="jr-probe-today"></div></div>
+    <Menu current="home" />
     <Hero />
     <About />
     <Path />

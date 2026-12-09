@@ -1,0 +1,109 @@
+---
+// Design H's Work page, in the /preview set: Home's menu, sheets and footer,
+// with one ground. Its words and order are the live /work page's, from the
+// same collection. What is being built now is white cards on the opening
+// screen; everything before it is the rows of one white panel on the sheet
+// after. The groups say which is current, so no card carries a badge, as on
+// the live page, and an empty group drops out, as there.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../preview/journey/journey.css';
+import '../../preview/journey/pages.css';
+import interUrl from '../../preview/journey/inter-latin.woff2?url';
+import Menu from '../../preview/journey/Menu.astro';
+import Sheet from '../../preview/journey/Sheet.astro';
+import Footer from '../../preview/journey/Footer.astro';
+import { SYMBOLS, SYMBOL_VIEWBOX } from '../../preview/journey/icons';
+import { formatYears, getWork } from '../../lib/content';
+
+const work = await getWork();
+const current = work.filter((entry) => entry.data.current);
+const past = work.filter((entry) => !entry.data.current);
+
+// Who the work was for, falling back to the job title for self-directed work.
+const who = (entry: (typeof work)[number]) => entry.data.company ?? entry.data.role;
+---
+
+<BaseLayout
+  title="Work preview"
+  description="A preview of the Work page redesign: AI agents for building operations, the data platform behind them, Java banking applications, and a game-theory final year project."
+  noindex
+>
+  {/* Inter is these pages' face, served from this site; preloaded so the title is set in it on first paint. */}
+  <link slot="head" rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+
+  <div class="jr">
+    {/* One screen as journey.css works it out, for inner.ts to read. */}
+    <div class="jr-probe" aria-hidden="true"><div class="jr-probe-screen"></div></div>
+    <Menu current="work" />
+
+    <section class="pg-head" aria-labelledby="pg-title">
+      <div class="jr-wrap">
+        <p class="jr-eyebrow">Work</p>
+        <h1 class="pg-title" id="pg-title">Projects and engineering</h1>
+      </div>
+      {
+        current.length > 0 && (
+          <div class="jr-wrap pg-grid pg-first">
+            <h2 class="pg-h2" id="pg-current">Currently building</h2>
+            <ul class="pg-cards" aria-labelledby="pg-current">
+              {current.map((entry) => (
+                <li>
+                  <a class="pg-card" href={`/work/${entry.id}`}>
+                    <p class="pg-years">{formatYears(entry.data)}</p>
+                    <h3 class="pg-card-title">{entry.data.title}</h3>
+                    <p class="pg-org">{who(entry)}</p>
+                    <p class="pg-sum">{entry.data.summary}</p>
+                    {entry.data.stack.length > 0 && (
+                      <ul class="pg-stack">
+                        {entry.data.stack.map((tech) => (
+                          <li>{tech}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </section>
+
+    {
+      past.length > 0 && (
+        <Sheet id="pg-past" title="Previously" layer={2}>
+          <ul class="pg-rows" aria-labelledby="pg-past">
+            {past.map((entry) => (
+              <li>
+                <a class="pg-row" href={`/work/${entry.id}`}>
+                  <p class="pg-when">{formatYears(entry.data)}</p>
+                  <h3 class="pg-what">{entry.data.title}</h3>
+                  <p class="pg-org">{who(entry)}</p>
+                  <p class="pg-sum">{entry.data.summary}</p>
+                  {entry.data.stack.length > 0 && (
+                    <ul class="pg-stack">
+                      {entry.data.stack.map((tech) => (
+                        <li>{tech}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <svg class="pg-chev" viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
+      )
+    }
+
+    <Footer />
+  </div>
+</BaseLayout>
+
+<script>
+  // The menu's lists by tap and keyboard, and the scroll moves. The theme
+  // controls and copy keys are driven by the site's own scripts, which
+  // BaseLayout already loads.
+  import '../../preview/journey/menu';
+  import '../../preview/journey/inner';
+</script>

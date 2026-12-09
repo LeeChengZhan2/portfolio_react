@@ -14,7 +14,7 @@ const featured: CarouselItem[] = (await getFeaturedWork()).map((entry) => ({
 }));
 ---
 
-{/* The words in one wrapper, so they fly past together as Beyond comes over them (motion.ts). */}
+{/* The words in one wrapper, so they fade together as Beyond covers them (motion.ts). */}
 <section class="jr-sheet jr-sec jr-work" aria-labelledby="jr-work-h">
   <div class="jr-work-in">
     <div class="jr-wrap">
@@ -24,7 +24,7 @@ const featured: CarouselItem[] = (await getFeaturedWork()).map((entry) => ({
     <div class="jr-shelf">
       <Carousel client:visible items={featured} label="Featured work" />
     </div>
-    <div class="jr-wrap jr-after"><a class="jr-button" href="/work">See all work</a></div>
+    <div class="jr-wrap jr-after"><a class="jr-button" href="/preview/work">See all work</a></div>
   </div>
   <div class="jr-veil" aria-hidden="true"></div>
 </section>

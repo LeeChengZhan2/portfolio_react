@@ -1,0 +1,516 @@
+/* ===========================================================================
+   The /preview pages after Home: Work (src/pages/preview/work.astro) and
+   About (src/pages/preview/about.astro), drawn in Home's system with one
+   ground. Loaded after journey.css, whose tokens, type scale, sheets, menu,
+   footer and Beyond's panel of rows they use. Nothing here adds a colour, a
+   size or a radius of its own.
+
+   Each page opens on the ground with its title at the size of Home's name,
+   then lays its sections over one another as sheets with Home's rounded top:
+   the section's name on the left, its content on the right, in the 4:7
+   columns of How I got here and Beyond the day job. Anything placed on the
+   ground is white. Cobalt is About's Career journey only, as it is Home's
+   journey only.
+
+   A plain stylesheet, as journey.css is: Tailwind does not scan .css files.
+   ======================================================================== */
+
+/* ---------------------------------------------------------------------------
+   The opening: the eyebrow and the page's title on the ground
+--------------------------------------------------------------------------- */
+.pg-head {
+  position: relative;
+  z-index: 1;
+  padding-block: 184px 136px;
+}
+
+.pg-title {
+  font-size: var(--jr-t-hero);
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.jr-eyebrow + .pg-title {
+  margin-top: 14px;
+}
+
+/* ---------------------------------------------------------------------------
+   The sections: sheets of the ground, laid over one another
+--------------------------------------------------------------------------- */
+.pg-sec {
+  background: var(--jr-ice);
+}
+
+.pg-grid,
+.pg-about {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  column-gap: 72px;
+  align-items: start;
+}
+
+/* A section's name, at the size of Home's place names */
+.pg-h2 {
+  font-size: var(--jr-t-city);
+  line-height: 1.06;
+  letter-spacing: -0.026em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+/* Words in the stack and skills: plain, spaced apart, as on Home's cards */
+.pg-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: var(--jr-t-small);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--jr-ink-2);
+}
+
+/* ---------------------------------------------------------------------------
+   Work. What is being built now: white cards on the opening screen, Home's
+   shelf card with the company added, in the order a stop of How I got here
+   reads (when, what, who, then the detail). Everything before: the rows of
+   one white panel, Beyond's panel, on the next sheet.
+--------------------------------------------------------------------------- */
+.pg-first {
+  margin-top: 104px;
+}
+
+.pg-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--jr-x-gap);
+}
+
+.pg-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 340px;
+  padding: 28px 28px 26px;
+  border-radius: var(--jr-r-card);
+  background: var(--jr-raised);
+}
+
+.pg-years,
+.pg-when {
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--jr-cobalt-ink);
+}
+
+.pg-card-title {
+  margin-top: 16px;
+  font-size: var(--jr-t-h3);
+  line-height: 1.22;
+  letter-spacing: -0.017em;
+  font-weight: 600;
+  text-wrap: balance;
+  transition: color 0.2s ease-out;
+}
+
+.pg-card:hover .pg-card-title,
+.pg-row:hover .pg-what {
+  color: var(--jr-cobalt-ink);
+}
+
+.pg-org {
+  margin-top: 4px;
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--jr-slate);
+}
+
+.pg-sum {
+  margin-top: 12px;
+  font-size: var(--jr-t-text);
+  line-height: 1.5;
+  color: var(--jr-slate);
+  text-wrap: pretty;
+}
+
+.pg-card .pg-stack {
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.pg-rows {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--jr-r-box);
+  background: var(--jr-raised);
+}
+
+/* A row: the years on the left, as a stop's are; it sinks to the ice under
+   the pointer, as Beyond's rows do. */
+.pg-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 24px;
+  column-gap: 20px;
+  padding: 22px 18px 22px 20px;
+  border-radius: var(--jr-r-row);
+  transition: background-color 0.2s ease-out;
+}
+
+.pg-row:hover {
+  background: var(--jr-ice);
+}
+
+.pg-row > .pg-when {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  padding-top: 2px;
+}
+
+.pg-row > :is(.pg-what, .pg-org, .pg-sum, .pg-stack) {
+  grid-column: 2;
+}
+
+.pg-what {
+  font-size: var(--jr-t-row);
+  line-height: 1.22;
+  letter-spacing: -0.006em;
+  font-weight: 600;
+  transition: color 0.2s ease-out;
+}
+
+.pg-row > .pg-sum {
+  margin-top: 8px;
+}
+
+.pg-row > .pg-stack {
+  margin-top: 12px;
+}
+
+.pg-chev {
+  grid-column: 3;
+  grid-row: 1 / span 4;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  color: var(--jr-slate);
+  transition: translate 0.2s ease-out, color 0.2s ease-out;
+}
+
+.pg-row:hover .pg-chev {
+  translate: 3px 0;
+  color: var(--jr-cobalt-ink);
+}
+
+/* ---------------------------------------------------------------------------
+   About. The opening: the eyebrow, the title and the role on the left, the
+   two paragraphs on the right, starting where every section's content does.
+--------------------------------------------------------------------------- */
+.pg-lead {
+  margin-top: 22px;
+  font-size: var(--jr-t-lede);
+  line-height: 1.22;
+  font-weight: 600;
+  color: var(--jr-slate);
+}
+
+.pg-prose {
+  color: var(--jr-ink-2);
+}
+
+.pg-head .pg-prose {
+  padding-top: 4px;
+}
+
+.pg-prose p {
+  text-wrap: pretty;
+}
+
+.pg-prose p + p {
+  margin-top: 18px;
+}
+
+/* Links in the words: cobalt on a soft line that firms up on hover, as
+   Home's text links are */
+.pg-prose a,
+.pg-note a {
+  color: var(--jr-cobalt-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s ease-out;
+}
+
+.pg-prose a:hover,
+.pg-note a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* What I work with: one white panel, a hairline between its groups, the
+   skills as plain words */
+.pg-skills {
+  padding: 6px 28px;
+  border-radius: var(--jr-r-box);
+  background: var(--jr-raised);
+}
+
+.pg-skills > div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  column-gap: 20px;
+  padding-block: 20px;
+}
+
+.pg-skills > div + div {
+  border-top: 1px solid color-mix(in oklab, var(--jr-ink) 9%, transparent);
+}
+
+.pg-skills dt {
+  padding-top: 1px;
+  font-size: var(--jr-t-small);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--jr-slate);
+}
+
+.pg-skills .pg-stack {
+  gap: 6px 18px;
+  font-size: var(--jr-t-text);
+  color: var(--jr-ink);
+}
+
+.pg-note {
+  max-width: 62ch;
+  margin-top: 24px;
+  font-size: var(--jr-t-text);
+  line-height: 1.6;
+  color: var(--jr-slate);
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------------------
+   Career journey: the cobalt sheet, with Home's line beside its three
+   stages: Kuala Lumpur, Singapore, and now. The line runs down the middle of
+   the gutter, a station on each stage's first line, solid from the first to
+   today, whose station is haloed as Singapore's is on Home; the dots go on
+   past it and fade. Static, it is drawn to today. With motion, a light rides
+   it down to today (inner.ts), with journey.css's own rail and stations.
+
+   The line's end is today's station. The stages before today are wrapped
+   (.pg-run), so the line can hang from the wrapper and reach past its foot
+   by the gap to today's paragraph and the station's height in it.
+--------------------------------------------------------------------------- */
+.pg-journey {
+  background: var(--jr-cobalt);
+  color: var(--jr-white);
+}
+
+.jr .pg-journey :focus-visible {
+  outline-color: var(--jr-white);
+}
+
+.pg-line {
+  --pg-gap: 40px;
+  --jr-line-x: -36px;
+  --jr-mark-y: 14px;
+  --jr-hollow: var(--jr-cobalt);
+  position: relative;
+}
+
+.pg-run {
+  position: relative;
+}
+
+.pg-run .jr-rail {
+  bottom: calc(-1 * (var(--pg-gap) + var(--jr-mark-y)));
+}
+
+.pg-stage {
+  position: relative;
+  color: color-mix(in oklab, var(--jr-white) 88%, transparent);
+  text-wrap: pretty;
+}
+
+.pg-stage + .pg-stage,
+.pg-run + .pg-stage {
+  margin-top: var(--pg-gap);
+}
+
+.pg-stage .jr-mark {
+  color: var(--jr-white);
+}
+
+.pg-stage--now .jr-mark-dot {
+  box-shadow: var(--jr-halo);
+}
+
+.pg-stage a {
+  color: var(--jr-white);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 50%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s ease-out;
+}
+
+.pg-stage a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------------------------------------------------------------------------
+   Middling widths: below 1140px the cards would be under 300px wide in the
+   right-hand column, and the rows' words squeezed beside their years, so each
+   section's name goes over its content, which takes the whole column. The
+   journey's line moves to the content's left edge, as on a phone. The panels
+   take the whole column; the paragraphs keep the measure they have beside
+   the names (the right-hand column is 708px at its widest) rather than
+   running 110 characters across a 1024px screen.
+--------------------------------------------------------------------------- */
+@media (max-width: 1139px) {
+  .pg-grid,
+  .pg-about {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+
+  .pg-first {
+    margin-top: 80px;
+  }
+
+  .pg-line {
+    --jr-line-x: -29px;
+    padding-left: 36px;
+  }
+
+  .pg-prose,
+  .pg-stage {
+    max-width: 708px;
+  }
+
+  .pg-row > .pg-sum {
+    max-width: 62ch;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Phone. journey.css's tokens shrink the type and radii at 720px.
+--------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .pg-head {
+    padding-block: 120px 80px;
+  }
+
+  .pg-grid,
+  .pg-about {
+    row-gap: 24px;
+  }
+
+  .pg-first {
+    margin-top: 64px;
+  }
+
+  .pg-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pg-card {
+    min-height: 0;
+    padding: 22px;
+  }
+
+  .pg-rows {
+    padding: 6px;
+  }
+
+  /* The years go over the title, as a stop's do on a phone */
+  .pg-row {
+    grid-template-columns: minmax(0, 1fr) 20px;
+    column-gap: 12px;
+    padding: 18px 12px 18px 14px;
+  }
+
+  .pg-row > .pg-when {
+    grid-row: auto;
+    padding-top: 0;
+  }
+
+  .pg-row > :is(.pg-when, .pg-what, .pg-org, .pg-sum, .pg-stack) {
+    grid-column: 1;
+  }
+
+  .pg-row > .pg-what {
+    margin-top: 4px;
+  }
+
+  .pg-chev {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    width: 20px;
+    height: 20px;
+  }
+
+  .pg-lead {
+    margin-top: 14px;
+  }
+
+  .pg-skills {
+    padding: 4px 20px;
+  }
+
+  .pg-skills > div {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    padding-block: 16px;
+  }
+
+  .pg-line {
+    --pg-gap: 32px;
+  }
+
+  /* journey.css spaces Beyond's panel from the title above it on a phone;
+     here the grid's own gap does that. */
+  .pg-body > .jr-tiles {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jr :is(.pg-card-title, .pg-row, .pg-what, .pg-chev, .pg-prose a, .pg-note a, .pg-stage a) {
+    transition: none;
+  }
+}
+
+/* ===========================================================================
+   Live: inner.ts drives these. Without .jr-live none of it applies.
+   ======================================================================== */
+
+/* Each sheet dims under the next as it rises over it, only a breath, as
+   Home's Selected work does. These sheets are read up to the moment they are
+   covered, the cobalt too, so none takes Home's deeper night. */
+.jr-live .pg-sec > .jr-veil {
+  --jr-veil-max: 0.1;
+}
+
+/* A section's name lights in reading order, with the short soft edge of
+   Beyond's row titles; on the cobalt, in white. */
+.jr-live .pg-h2 .jr-ink {
+  --jr-ink-edge: 48px;
+}
+
+.jr-live .pg-journey .pg-h2 .jr-ink {
+  --jr-ink-on: var(--jr-white);
+  --jr-ink-off: rgb(255 255 255 / 0.22);
+}
+
+/* The dots past today fade over the same 96px as when static: the line
+   ends at today here, not under the sheet's foot as on Home. */
+.jr-live .pg-line .jr-rail::after {
+  height: 96px;
+}

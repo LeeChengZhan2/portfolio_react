@@ -1,6 +1,7 @@
 /* ===========================================================================
    /preview: design H, "Journey", from the redesign mock (round 11), as a home
-   page. Loaded by src/pages/preview.astro only.
+   page, and the pages after it (src/pages/preview/, whose own parts are in
+   pages.css). Loaded by the /preview pages only.
 
    A plain stylesheet on purpose. Tailwind does not scan .css files, so nothing
    written here can add a utility to the stylesheet every page shares, and
@@ -59,34 +60,44 @@
 @property --jr-sq3 { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --jr-sq4 { syntax: '<number>'; inherits: false; initial-value: 0; }
 
-/* BaseLayout's header and footer: this page draws H's own menu and footer
-   inside <main>. This stylesheet loads on /preview alone. */
+/* BaseLayout's header and footer: these pages draw H's own menu and footer
+   inside <main>. This stylesheet loads on the /preview pages alone. */
 body > header.navbar,
 body > footer#contact {
   display: none !important;
 }
 
 /* ---------------------------------------------------------------------------
-   Tokens. Classic is H exactly. Soft gray and dark are derived from the
-   site's own tokens, since H drew neither: the cobalt sheet stays as it is in
-   every theme, and the rest follows the theme.
+   Tokens. Soft gray, the site's default palette since 9 Dec, and dark are
+   derived from the site's own tokens, since H drew neither; Classic is H
+   exactly, in its own block after this one. The cobalt sheet keeps H's #2b45d8
+   in both light palettes and goes a step quieter in dark (below); the rest
+   follows the theme.
+
+   One ground (the design-system review's option A, chosen 8 Dec): the ice is
+   the ground of the page and of every section; everything placed on it is
+   white (--jr-raised); cobalt is the journey; glass is only over the photo,
+   and About's glass is tinted with the ice so it lands on the ground's
+   colour. Before, the ice swapped jobs: Selected work was white on ice,
+   Beyond ice on white.
 --------------------------------------------------------------------------- */
 .jr {
   /* Literal white: words and marks on cobalt, and the footer's keys. */
   --jr-white: #ffffff;
-  /* H's white, split by job: the page, and a card on the ice. */
-  --jr-page: #ffffff;
-  --jr-raised: #ffffff;
-  --jr-ice: #eef1fe;
+  /* The page's colour, split by job: the words of a pill, and a card on the
+     ice. Soft gray's own, as is the ice; Classic's are H's (below). */
+  --jr-page: var(--color-bg);
+  --jr-raised: var(--color-surface);
+  --jr-ice: var(--color-band);
   --jr-ice-2: #dfe5fd;
   --jr-on-ice-2: #2b45d8;
   --jr-cobalt: #2b45d8;
   --jr-cobalt-2: #2238bd;
   /* Cobalt as words on the page and the ice; lighter in dark (below). */
   --jr-cobalt-ink: #2b45d8;
-  --jr-ink: #0c1330;
-  --jr-ink-2: #283152;
-  --jr-slate: #4b5576;
+  --jr-ink: var(--color-fg);
+  --jr-ink-2: var(--color-fg-body);
+  --jr-slate: var(--color-fg-muted);
   --jr-night: #0b1030;
   --jr-lavender: #dde1ff;
   --jr-on-lavender: #00115a;
@@ -101,14 +112,20 @@ body > footer#contact {
   --jr-glass-2: rgb(255 255 255 / 0.4);
   --jr-glass-hover: rgb(255 255 255 / 0.58);
   --jr-glass-menu: rgb(255 255 255 / 0.84);
-  --jr-tint-hover: rgb(12 19 48 / 0.06);
+  --jr-tint-hover: rgb(31 36 43 / 0.06);
   --jr-key: #ffffff;
-  --jr-on-key: #0c1330;
-  --jr-glass-card: rgb(250 251 255 / 0.3);
-  --jr-glass-page: rgb(248 250 255 / 0.6);
+  --jr-on-key: var(--color-fg);
+  /* About's glass, tinted with the ice in every theme, so it lands on the
+     ground's colour as it fills the screen. Over the overcast photo, white
+     glass came out grey (#cdd1da), the one grey surface on a blue page. Grown
+     to a page it is milky, so the photo behind it is a soft field and no face
+     shows through the words. Its frost barely lifts colour: at 190% the skin
+     behind the paragraph glowed peach. */
+  --jr-glass-card: color-mix(in srgb, var(--jr-ice) 30%, transparent);
+  --jr-glass-page: color-mix(in srgb, var(--jr-ice) 88%, transparent);
   --jr-glass-edge: rgb(255 255 255 / 0.9);
   --jr-frost: blur(20px) saturate(180%) brightness(1.05);
-  --jr-frost-sheet: blur(26px) saturate(190%) brightness(1.06);
+  --jr-frost-sheet: blur(30px) saturate(120%) brightness(1.04);
 
   /* The journey's line: the dots ahead, the light, Singapore's halo */
   --jr-ahead: rgb(255 255 255 / 0.34);
@@ -134,8 +151,8 @@ body > footer#contact {
   --jr-card-ring: rgb(255 255 255 / 0.35);
 
   /* About's and Beyond's words before they are read */
-  --jr-ink-ghost: rgb(12 19 48 / 0.12);
-  --jr-ink-2-ghost: rgb(40 49 82 / 0.12);
+  --jr-ink-ghost: rgb(31 36 43 / 0.12);
+  --jr-ink-2-ghost: rgb(65 74 85 / 0.12);
   --jr-cobalt-ghost: rgb(43 69 216 / 0.16);
 
   /* The pill that names a footer key or says a copy failed: the ink, solid,
@@ -185,7 +202,7 @@ body > footer#contact {
   /* The name grows to 1.7 times and the rows slide in from the side: clipped,
      or a phone scrolls sideways. clip, not hidden, so sticky still works. */
   overflow-x: clip;
-  background: var(--jr-page);
+  background: var(--jr-ice);
   color: var(--jr-ink);
   font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
   font-size: var(--jr-t-body);
@@ -194,23 +211,22 @@ body > footer#contact {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Soft gray: its neutral page, band and ink; H's tints stay. */
-html.theme-soft-gray .jr {
-  --jr-page: var(--color-bg);
-  --jr-raised: var(--color-surface);
-  --jr-ice: var(--color-band);
-  --jr-ink: var(--color-fg);
-  --jr-ink-2: var(--color-fg-body);
-  --jr-slate: var(--color-fg-muted);
-  --jr-glass-card: color-mix(in srgb, var(--color-bg) 30%, transparent);
-  --jr-glass-page: color-mix(in srgb, var(--color-bg) 60%, transparent);
-  --jr-tint-hover: rgb(31 36 43 / 0.06);
-  --jr-on-key: var(--color-fg);
-  --jr-ink-ghost: rgb(31 36 43 / 0.12);
-  --jr-ink-2-ghost: rgb(65 74 85 / 0.12);
+/* Classic: H exactly, its white page and ice ground, its navy ink. Soft gray
+   (above, the default) keeps H's tints and cobalt with its own neutrals. */
+html.theme-classic .jr {
+  --jr-page: #ffffff;
+  --jr-raised: #ffffff;
+  --jr-ice: #eef1fe;
+  --jr-ink: #0c1330;
+  --jr-ink-2: #283152;
+  --jr-slate: #4b5576;
+  --jr-tint-hover: rgb(12 19 48 / 0.06);
+  --jr-on-key: #0c1330;
+  --jr-ink-ghost: rgb(12 19 48 / 0.12);
+  --jr-ink-2-ghost: rgb(40 49 82 / 0.12);
 }
 
-/* Dark. Written after Soft gray so it wins, as :root.dark does in global.css.
+/* Dark. Written after Classic so it wins, as :root.dark does in global.css.
    Cobalt as words becomes #a3b1ff: #2b45d8 on the dark page is 2.7:1. The
    tints are their tone-30 containers with the light tint as the glyph. */
 html.dark .jr {
@@ -219,6 +235,11 @@ html.dark .jr {
   --jr-ice: var(--color-band);
   --jr-ice-2: #262d56;
   --jr-on-ice-2: #a3b1ff;
+  /* Deep cobalt, the author's pick (9 Dec): H's cobalt one step down in
+     lightness and strength, the same hue. #2b45d8 glowed on the dark page;
+     white words on this are 9.7:1 (were 7.1). The hover goes lighter here. */
+  --jr-cobalt: #2137a6;
+  --jr-cobalt-2: #2c44b8;
   --jr-cobalt-ink: #a3b1ff;
   --jr-ink: var(--color-fg);
   --jr-ink-2: var(--color-fg-body);
@@ -238,8 +259,10 @@ html.dark .jr {
   --jr-tint-hover: rgb(255 255 255 / 0.07);
   --jr-key: var(--color-surface-2);
   --jr-on-key: var(--color-fg);
-  --jr-glass-card: rgb(13 13 15 / 0.3);
-  --jr-glass-page: rgb(13 13 15 / 0.62);
+  /* Near solid: the photo is far brighter than this glass, so at 0.8 a face
+     still showed through the words as a warm patch. The card keeps its
+     clearer glass while it rises. */
+  --jr-glass-page: color-mix(in srgb, var(--jr-ice) 95%, transparent);
   --jr-glass-edge: rgb(255 255 255 / 0.12);
 
   --jr-sh-sheet: 0 -14px 44px -26px rgb(0 0 0 / 0.6);
@@ -314,8 +337,9 @@ html.dark .jr {
   text-decoration-color: currentColor;
 }
 
-/* The two probes motion.ts measures: one screen and one beat, as this sheet
-   works them out, so the script never keeps a second copy of the sums. */
+/* The probes motion.ts measures: one screen, one beat and the hold on today,
+   as this sheet works them out, so the script never keeps a second copy of
+   the sums. */
 .jr-probe {
   position: absolute;
   top: 0;
@@ -331,6 +355,10 @@ html.dark .jr {
 
 .jr-probe-beat {
   height: var(--jr-beat);
+}
+
+.jr-probe-today {
+  height: var(--jr-today, 0px);
 }
 
 /* ---------------------------------------------------------------------------
@@ -416,6 +444,25 @@ html.dark .jr {
 
 .jr-navlink[aria-current]:hover {
   background: var(--jr-key);
+}
+
+/* On About or Work the key is a link and a chevron key side by side (with
+   JS), so the item draws the solid key round both, and the link inside it
+   stays clear. */
+.jr-navitem:has(> .jr-navlink[aria-current]),
+.jr-navitem:has(> .jr-navlink[aria-current]):hover {
+  background: var(--jr-key);
+  box-shadow: var(--jr-sh-key);
+}
+
+.jr-navitem > .jr-navlink[aria-current],
+.jr-navitem > .jr-navlink[aria-current]:hover {
+  background: none;
+  box-shadow: none;
+}
+
+.jr-navitem:has(> .jr-navlink[aria-current]) .jr-chevkey {
+  color: var(--jr-on-key);
 }
 
 .jr-chev {
@@ -959,7 +1006,7 @@ html.js .jr-navitem--theme {
   --jr-mark-y: calc(var(--jr-t-city) * 0.53);
   --jr-tick-x: calc(var(--jr-gutter) / -2);
   --jr-tick-y: 19px;
-  --jr-hollow: color-mix(in srgb, var(--jr-cobalt) calc(var(--jr-flood) * 100%), var(--jr-page));
+  --jr-hollow: color-mix(in srgb, var(--jr-cobalt) calc(var(--jr-flood) * 100%), var(--jr-ice));
   position: relative;
   margin-top: 96px;
 }
@@ -1295,14 +1342,15 @@ html.js .jr-navitem--theme {
 }
 
 /* ---------------------------------------------------------------------------
-   Beyond the day job: the heading on the left; on the right one ice panel of
-   rows, each with its icon in the six-lobed shape, tinted, and an arrow at
-   the end. A row lifts to white under the pointer. The icons are the mock's
-   Material Symbols glyphs drawn as inline SVG, not the icon font.
+   Beyond the day job: the heading on the left; on the right one white panel
+   of rows on the ice, each with its icon in the six-lobed shape, tinted, and
+   an arrow at the end. A row sinks to the ice under the pointer. The icons
+   are the mock's Material Symbols glyphs drawn as inline SVG, not the icon
+   font. About's Read more (pages.css) is this panel too.
 --------------------------------------------------------------------------- */
 .jr-else {
   z-index: 4;
-  background: var(--jr-page);
+  background: var(--jr-ice);
 }
 
 .jr-else .jr-wrap {
@@ -1328,7 +1376,7 @@ html.js .jr-navitem--theme {
   gap: 4px;
   padding: 8px;
   border-radius: var(--jr-r-box);
-  background: var(--jr-ice);
+  background: var(--jr-raised);
 }
 
 .jr-tile {
@@ -1342,7 +1390,7 @@ html.js .jr-navitem--theme {
 }
 
 .jr-tile:hover {
-  background: var(--jr-raised);
+  background: var(--jr-ice);
 }
 
 .jr-cookie {
@@ -2258,7 +2306,7 @@ html.js .jr-navitem--theme {
 }
 
 /* 3. How I got here. The section lies a beat below About and floods from the
-   page to cobalt in the first stretch of its rise (a cobalt layer fading in,
+   ice to cobalt in the first stretch of its rise (a cobalt layer fading in,
    so a theme change halfway down still lands right); its words turn to white
    at 76%, where the two have the same contrast on the half-flooded blue,
    over a moment rather than in one frame.
@@ -2272,22 +2320,25 @@ html.js .jr-navitem--theme {
    Selected work is already coming up as the trip ends; with the rest of the
    screen under it, and a beat held there, the trip ended on empty cobalt.
 
-   It has no beat of its own for the same reason, and drifts under Selected
-   work only once the trip is over: drifting with the light still riding,
-   the light ran down the screen. The drift is from today on the reading
-   line to Selected work's top at the top of the screen, --jr-read and
-   --jr-tail of a screen, and the sheet drifts 0.8 of it, as every sheet
-   does. */
+   Once the trip is over the sheet holds on today for --jr-today, two beats,
+   so where the journey is now gets the longest look on the page, with the
+   light on Singapore and the stops before it above. Selected work lies that
+   much further down. Then the sheet drifts under Selected work: drifting
+   with the light still riding, the light ran down the screen. The drift is
+   from today on the reading line to Selected work's top at the top of the
+   screen, --jr-read and --jr-tail of a screen, and the sheet drifts 0.8 of
+   it, as every sheet does. Touch screens have no beats, so no hold. */
 .jr-live {
   --jr-read: 0.5;
   --jr-tail: 0.25;
+  --jr-today: calc(var(--jr-beat) * 2);
 }
 
 .jr-live .jr-path {
   --jr-under-len: calc(var(--jr-screen) * (var(--jr-read) + var(--jr-tail)) * 0.8);
   margin-top: var(--jr-beat);
-  background: var(--jr-page);
-  translate: 0 calc(var(--jr-under) * var(--jr-under-len));
+  background: var(--jr-ice);
+  translate: 0 calc(var(--jr-hold) * var(--jr-today) + var(--jr-under) * var(--jr-under-len));
   transition: color 0.3s ease-out;
 }
 
@@ -2306,9 +2357,12 @@ html.js .jr-navitem--theme {
 }
 
 /* Selected work overlaps the foot by a sheet's corner, so its edge is
-   --jr-tail of a screen under today. */
+   --jr-tail of a screen under today once the hold on today is over. The
+   room for the hold is the sheet's own cobalt, under the dots that fade
+   out, so whatever shows below today while it holds is the sheet; Selected
+   work covers it as it comes. */
 .jr-live .jr-sec.jr-path {
-  padding-bottom: calc(var(--jr-screen) * var(--jr-tail) + var(--jr-r-sheet));
+  padding-bottom: calc(var(--jr-screen) * var(--jr-tail) + var(--jr-today) + var(--jr-r-sheet));
 }
 
 .jr-live .jr-rail::after {
@@ -2384,14 +2438,6 @@ html.js .jr-navitem--theme {
    glass and the cobalt, it turned the ice and its white cards a muddy grey. */
 .jr-live .jr-work > .jr-veil {
   --jr-veil-max: 0.1;
-}
-
-/* As the next sheet comes over a section, its words fly past, as the name
-   does (motion.ts), blurring on the way. The blur is on only while they
-   go, so at rest the words are drawn as they always were; touch screens get
-   none, as for the name. */
-.jr-live:not(.jr-touch) .jr-going {
-  filter: blur(calc(var(--jr-haze) * 1px));
 }
 
 /* 6 and 7. Beyond the day job and the footer share the last screen. Beyond
