@@ -14,7 +14,11 @@ const featured: CarouselItem[] = (await getFeaturedWork()).map((entry) => ({
 }));
 ---
 
-{/* The words in one wrapper, so they fade together as Beyond covers them (motion.ts). */}
+{/*
+  The words in one wrapper, so they fade together as Beyond covers them
+  (motion.ts). The shelf runs slower than Home's (90 px/s, not 120) and stops
+  under the mouse instead of slowing: the author's call, 9 Dec.
+*/}
 <section class="jr-sheet jr-sec jr-work" aria-labelledby="jr-work-h">
   <div class="jr-work-in">
     <div class="jr-wrap">
@@ -22,7 +26,7 @@ const featured: CarouselItem[] = (await getFeaturedWork()).map((entry) => ({
       <h2 class="jr-title" id="jr-work-h">What I've been building</h2>
     </div>
     <div class="jr-shelf">
-      <Carousel client:visible items={featured} label="Featured work" />
+      <Carousel client:visible items={featured} label="Featured work" speed={0.9} hoverTimeScale={0} />
     </div>
     <div class="jr-wrap jr-after"><a class="jr-button" href="/preview/work">See all work</a></div>
   </div>

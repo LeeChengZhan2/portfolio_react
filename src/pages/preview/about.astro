@@ -13,6 +13,7 @@ import '../../preview/journey/journey.css';
 import '../../preview/journey/pages.css';
 import interUrl from '../../preview/journey/inter-latin.woff2?url';
 import Menu from '../../preview/journey/Menu.astro';
+import SlideOptIn from '../../preview/journey/SlideOptIn.astro';
 import Sheet from '../../preview/journey/Sheet.astro';
 import Tiles from '../../preview/journey/Tiles.astro';
 import Footer from '../../preview/journey/Footer.astro';
@@ -45,6 +46,7 @@ const SKILLS: { label: string; items: string[] }[] = [
 >
   {/* Inter is these pages' face, served from this site; preloaded so the title is set in it on first paint. */}
   <link slot="head" rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+  <SlideOptIn slot="head" />
 
   <div class="jr">
     {/* One screen as journey.css works it out, for inner.ts to read. */}
@@ -115,9 +117,10 @@ const SKILLS: { label: string; items: string[] }[] = [
 </BaseLayout>
 
 <script>
-  // The menu's lists by tap and keyboard, and the scroll moves. The theme
-  // controls and copy keys are driven by the site's own scripts, which
-  // BaseLayout already loads.
+  // The menu's lists by tap and keyboard, its Contact key, and the scroll
+  // moves. The theme controls and copy keys are driven by the site's own
+  // scripts, which BaseLayout already loads.
   import '../../preview/journey/menu';
+  import '../../preview/journey/contact';
   import '../../preview/journey/inner';
 </script>

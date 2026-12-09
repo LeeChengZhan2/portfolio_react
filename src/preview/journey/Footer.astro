@@ -1,35 +1,42 @@
 ---
 import CopyKey from './CopyKey.astro';
-import { BROKERS, CV_HREF, EMAIL, PHONE_MY, PHONE_SG, SOCIALS } from './data';
+import { CV_HREF, EMAIL, PHONE_MY, PHONE_SG, REACH, SOCIALS } from './data';
 import { SYMBOLS, SYMBOL_VIEWBOX } from './icons';
 
 const year = new Date().getFullYear();
-
-// The files' own sizes, so each image reserves its box before it loads.
-const SIZE: Record<string, [number, number]> = {
-  'moomoo-horizon.png': [1280, 256],
-  'etoro-horizon.png': [800, 251],
-};
-const dims = (icon: string) => SIZE[icon] ?? [512, 512];
 ---
 
 {/*
-  The Contact link's target, where the footer starts.
+  The Contact link's target, where the footer starts. It takes focus when
+  Contact's glide down to it ends (contact.ts), as the link's own jump
+  would leave it, so Tab goes on into the card.
 
-  The footer is one card, like the menu at the top, in two tiers: the
-  address, the numbers and Download CV, then the copyright and the keys. The
-  order here is the order things are read and tabbed through: the address
-  and numbers, Download CV, the keys. journey.css places them for each width.
+  The footer is one card, like the menu at the top, there for one job: to
+  let a recruiter reach me in one click (the author's brief). Two tiers: the
+  actions (WhatsApp me and Email me, the large keys, then Download CV), and
+  under a hairline the details (the address and the numbers, one size, with
+  copy keys in case a click cannot open a mail app), the copyright and the
+  small keys. The order here is the order things are read and tabbed
+  through. journey.css places them for each width.
 */}
-<div id="jr-contact"></div>
+<div id="jr-contact" tabindex="-1"></div>
 <footer class="jr-foot">
   <div class="jr-foot-in">
-    <p class="jr-row jr-row--email"><span>{EMAIL}</span> <CopyKey value={EMAIL} label="email address" /></p>
-    <p class="jr-row jr-row--phone"><span class="jr-num"><span>SG: {PHONE_SG}</span> <CopyKey value={PHONE_SG} label="Singapore number" /></span> <span class="jr-num"><span>MY: {PHONE_MY}</span> <CopyKey value={PHONE_MY} label="Malaysia number" /></span></p>
+    <ul class="jr-reach">
+      {
+        REACH.map((way) => (
+          <li>
+            <a class="jr-reach-key" href={way.href} style={`--s: ${way.size}`} {...(way.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><img src={`/assets/icon/${way.icon}`} alt="" width="512" height="512" loading="lazy" decoding="async" />{way.label}</a>
+          </li>
+        ))
+      }
+    </ul>
 
     <div class="jr-cv">
       <a class="jr-download" href={CV_HREF} download><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.download} /></svg>Download CV</a>
     </div>
+
+    <p class="jr-row jr-details"><span class="jr-num"><span>{EMAIL}</span> <CopyKey value={EMAIL} label="email address" /></span> <span class="jr-phones"><span class="jr-num"><span>SG: {PHONE_SG}</span> <CopyKey value={PHONE_SG} label="Singapore number" /></span> <span class="jr-num"><span>MY: {PHONE_MY}</span> <CopyKey value={PHONE_MY} label="Malaysia number" /></span></span></p>
 
     <ul class="jr-socials">
       {
@@ -40,22 +47,13 @@ const dims = (icon: string) => SIZE[icon] ?? [512, 512];
               href={social.href}
               aria-label={social.label}
               data-label={social.label}
-              style={`--s: ${social.size}px`}
+              style={`--s: ${social.size}`}
               {...(social.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
-              <span class="jr-soc-face"><img src={`/assets/icon/${social.icon}`} alt="" width={dims(social.icon)[0]} height={dims(social.icon)[1]} loading="lazy" decoding="async" /></span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-
-    <ul class="jr-brokers">
-      {
-        BROKERS.map((broker) => (
-          <li>
-            <a class="jr-soc" href={broker.href} aria-label={broker.label} data-label={broker.label} style={`--s: ${broker.size}px`} target="_blank" rel="noopener noreferrer">
-              <span class="jr-soc-face"><img src={`/assets/icon/${broker.icon}`} alt="" width={dims(broker.icon)[0]} height={dims(broker.icon)[1]} loading="lazy" decoding="async" /></span>
+              <span class="jr-soc-face">
+                <img class={social.iconDark && 'jr-for-light'} src={`/assets/icon/${social.icon}`} alt="" width="512" height="512" loading="lazy" decoding="async" />
+                {social.iconDark && <img class="jr-for-dark" src={`/assets/icon/${social.iconDark}`} alt="" width="512" height="512" loading="lazy" decoding="async" />}
+              </span>
             </a>
           </li>
         ))

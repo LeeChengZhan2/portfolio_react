@@ -23,7 +23,7 @@
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { LAND, SWAY, pageTop, type Box, type Ease, type Range } from './scroll';
+import { LAND, pageTop, type Box, type Ease, type Range } from './scroll';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -58,7 +58,6 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
     beat: one('.jr-probe-beat'),
     today: one('.jr-probe-today'),
     top: one('.jr-top'),
-    nav: one('.jr-nav'),
     hero: one('.jr-hero'),
     zoom: one('.jr-hero-zoom'),
     dim: one('.jr-hero-dim'),
@@ -206,19 +205,6 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
   drive(el.top, { '--jr-off': 0 }, { '--jr-off': 1 }, () => {
     const b = box(el.work);
     return [cover(b, 0, screen - 84), cover(b, 0, screen - 12)];
-  });
-
-  // A squeeze as each new sheet's edge passes under it. The last sheet's
-  // edge only just reaches the menu as the page ends, so its squeeze ends
-  // with the page.
-  [el.about, el.path, el.work, el.lift].forEach((sheet, i) => {
-    const dial = `--jr-sq${i + 1}`;
-    scrubbed(() => {
-      const to = Math.min(cover(box(sheet), 0, screen + 20), last());
-      return [to - 190, to];
-    })
-      .fromTo(el.nav, { [dial]: 0 }, { [dial]: 1, duration: 0.45, ease: SWAY })
-      .fromTo(el.nav, { [dial]: 1 }, { [dial]: 0, duration: 0.55, ease: SWAY, immediateRender: false });
   });
 
   /* ---- 1. Fly in ------------------------------------------------------ */
@@ -468,12 +454,12 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
     return [Math.min(from, to - 70), to];
   };
 
-  for (const part of all('.jr-foot .jr-row, .jr-foot .jr-cv, .jr-foot .jr-copyright')) {
+  for (const part of all('.jr-foot .jr-reach, .jr-foot .jr-row, .jr-foot .jr-cv, .jr-foot .jr-copyright')) {
     drive(part, { y: 24 }, { y: 0 }, rising(part), LAND);
   }
 
-  // The keys pop from left to right, past full size and back; on a phone the
-  // brokers have a line of their own and start again from the left.
+  // The keys pop from left to right, past full size and back, in the one line
+  // they keep at every width.
   const pop = (keys: HTMLElement[], range: Range) => {
     const tl = scrubbed(range);
     keys.forEach((key, k) => {
@@ -485,15 +471,7 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
   };
 
   const socials = one('.jr-socials');
-  const brokers = one('.jr-brokers');
-  if (socials && brokers) {
-    if (narrow) {
-      pop(all('.jr-socials > li'), rising(socials));
-      pop(all('.jr-brokers > li'), rising(brokers));
-    } else {
-      pop(all('.jr-socials > li, .jr-brokers > li'), rising(socials));
-    }
-  }
+  if (socials) pop(all('.jr-socials > li'), rising(socials));
 
   return () => {
     ScrollTrigger.removeEventListener('refreshInit', measure);

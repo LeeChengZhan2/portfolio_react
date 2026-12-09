@@ -48,8 +48,6 @@ export function bezier(x1: number, y1: number, x2: number, y2: number): Ease {
 
 /** H's landing ease, for everything that arrives. */
 export const LAND = bezier(0.45, 0, 0.25, 1);
-/** CSS ease-in-out, the menu's squeeze. */
-export const SWAY = bezier(0.42, 0, 0.58, 1);
 
 /** An element's top on the page, from layout alone. */
 export function pageTop(el: HTMLElement): number {

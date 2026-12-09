@@ -7,6 +7,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import '../preview/journey/journey.css';
 import interUrl from '../preview/journey/inter-latin.woff2?url';
 import Menu from '../preview/journey/Menu.astro';
+import SlideOptIn from '../preview/journey/SlideOptIn.astro';
 import Hero from '../preview/journey/Hero.astro';
 import About from '../preview/journey/About.astro';
 import Path from '../preview/journey/Path.astro';
@@ -22,6 +23,7 @@ import Footer from '../preview/journey/Footer.astro';
 >
   {/* Inter is this page's face, served from this site; preloaded so the name is set in it on first paint. */}
   <link slot="head" rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+  <SlideOptIn slot="head" />
 
   <div class="jr">
     {/* One screen, one beat and the hold on today as journey.css works them out, for motion.ts to read. */}
@@ -37,9 +39,10 @@ import Footer from '../preview/journey/Footer.astro';
 </BaseLayout>
 
 <script>
-  // The menu's lists by tap and keyboard, and every scroll move. The theme
-  // controls and copy keys are driven by the site's own scripts, which
-  // BaseLayout already loads.
+  // The menu's lists by tap and keyboard, its Contact key, and every scroll
+  // move. The theme controls and copy keys are driven by the site's own
+  // scripts, which BaseLayout already loads.
   import '../preview/journey/menu';
+  import '../preview/journey/contact';
   import '../preview/journey/motion';
 </script>

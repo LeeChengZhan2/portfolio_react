@@ -39,8 +39,8 @@ npm run preview  # serve dist/ — a daemon on :4321; `astro preview stop` to mo
 
 ## Status and next up
 
-Phases 1–4 are done: 25 pages build clean, with light, dark and light-palette themes, the
-travel map, and showcase layouts on two work pages.
+Phases 1–4 are done: 24 pages build clean, with a light and a dark theme, the travel map, and
+showcase layouts on two work pages.
 
 **Responsive work comes before phase 5 content**, on purpose: layout changes reflow prose, so
 writing the case studies first would mean rewriting them. In order:
@@ -52,11 +52,11 @@ writing the case studies first would mean rewriting them. In order:
    - **Not a React island.** The header is on every page, and one island there puts the React
      runtime on all of them. Write a delegated script in `src/scripts/`, as `copy.ts` and
      `theme.ts` are.
-   - **Copy `ThemePicker.astro`'s pattern:** click-driven, delegated from `theme.ts`,
-     `aria-expanded`/`aria-controls`, Escape returns focus, outside click and focus-out
-     dismiss, hidden behind `html.js`.
-   - `ThemeToggle` and `ThemePicker` sit in `.nav-container`. Keep them reachable when the nav
-     collapses rather than inside the drawer.
+   - **Copy the pattern of the `/preview` menu's lists (`src/preview/journey/menu.ts`):**
+     click-driven, delegated, `aria-expanded`/`aria-controls`, Escape returns focus, outside
+     click and focus-out dismiss, hidden behind `html.js`.
+   - `ThemeToggle` sits in `.nav-container`. Keep it reachable when the nav collapses rather
+     than inside the drawer.
    - The dropdowns are anchored `right-0` below `sm` and centred from `sm` up: a centred panel
      overhung a 390px viewport and caused sideways scroll while invisible. Keep that split.
 2. **Watch the hero parallax on a real phone.** It has never been watched scrolling. Decide the
@@ -79,9 +79,10 @@ direction, REBUILD §12).
 ## Routes
 
 `/`, `/about`, `/about/{personal,travel,photography,investing}`, `/about/travel/<trip>` (nine),
-`/work`, `/work/<slug>` (seven), `/404`, `/theme-preview`.
+`/work`, `/work/<slug>` (seven), `/404`, and `/preview`, `/preview/{about,work}`.
 
-- `/theme-preview` is throwaway: `noindex`, out of the sitemap, reached from the theme picker.
+- `/preview` is the redesign in progress, built from `src/preview/journey/` alone: `noindex`,
+  out of the sitemap, and it hides BaseLayout's header and footer to draw its own.
 - `src/pages/about/[slug].astro` filters `travel` out of `getStaticPaths`, because
   `about/travel/index.astro` emits the same file and Astro would pick a winner silently.
   `travel` stays in the list the prev/next pager reads.
@@ -161,8 +162,7 @@ Removed in the rebuild; do not bring back: `react-scripts`, `react-router-dom`,
 
 **Markup uses semantic tokens, never a literal shade or raw hex.** `text-gray-700` in a
 component is a bug, because it ignores the theme. The tokens are the `@theme static` block in
-`src/styles/global.css`. Light is Soft gray, the default; Classic's values are its
-`.theme-classic` block:
+`src/styles/global.css`. Light is Soft gray, the one light palette:
 
 | Role | Token | Light (Soft gray) | Dark |
 |---|---|---|---|
@@ -182,7 +182,7 @@ component is a bug, because it ignores the theme. The tokens are the `@theme sta
 
 Deliberate, so do not "fix":
 
-- `band` and `surface-2` are separate tokens (one grey in Classic, apart in dark): receding
+- `band` and `surface-2` are separate tokens (close in light, apart in dark): receding
   means darker on a light page and lighter on a dark one, and cards must read as raised in both.
 - `invert`/`on-invert` co-vary with `accent`, so `hover:bg-accent` needs no hover text colour.
 - `kleinblue` stays in the palette but markup never uses it: it is 1.8:1 on the dark page.
@@ -200,30 +200,22 @@ Rules:
 - **Keep `@theme static`; never `@theme inline`.** `inline` bakes literal values into
   utilities and defeats the overrides; `static` stops Tailwind pruning tokens reached only
   through `@apply`.
-- **Light palettes:** Soft gray, the default since 9 Dec 2026 (the author's call), is the base
-  `@theme static` values, with no class on `<html>`; `DEFAULT_THEME_ID` in
-  `src/lib/themes.ts` names it, and its `.theme-soft-gray` block copies the base with
-  `theme()` for subtrees only. Each other palette (Classic, the original white theme) is one
-  complete `.theme-<id>` block in `global.css`, written as a bare class so it themes any
-  subtree (that is how the picker's swatches and `/theme-preview` draw).
-  `src/lib/themes.ts` holds ids, names and hints, never hex values. Adding a palette is two
-  edits, the block and a `LIGHT_THEMES` entry, inserted at its page tint's OKLCH hue rather
-  than at the end.
-- **Two storage keys:** `theme` (`dark`/`light`) and `light-theme` (which palette light means),
-  so a palette survives a trip through dark. Picking a palette while dark switches to light.
-- The `is:inline` head script in `BaseLayout.astro` applies `.dark` and `.theme-<id>` before
-  first paint; `src/scripts/theme.ts` handles the clicks. `ThemeToggle.astro` and
-  `ThemePicker.astro` are delegated listeners, not islands.
-- The picker ships `aria-checked="false"` on every item and `theme.ts` corrects it on load; the
-  selected state is styled off `[aria-checked='true']`. The browser `theme-color` is read off
-  the resolved page with `getComputedStyle`, not from a table.
-- Every failure lands on Soft gray light: no JS (no class, and both controls hide behind
-  `html.js`), `localStorage` throwing in private mode (caught), a hand-edited stored id
-  (checked against `THEME_IDS`).
-- Classic's `fg-faint` is 2.31:1 on a chip, and its cards are raised only by their hairline.
-  Known faults, left alone so Classic stays what shipped.
-- Removed palettes were the author's call; do not bring one back unasked. Dim slate in
-  particular must not return under another name.
+- **One light palette, Soft gray** (the author's call, 9 Dec 2026): the base `@theme static`
+  values, with no class on `<html>`. Classic, the original white theme, was removed the same
+  day, and six tinted palettes on 3 Dec, with the picker that chose between them. Removed
+  palettes were the author's call; do not bring one back unasked. Dim slate in particular must
+  not return under another name.
+- **One storage key:** `theme` (`dark`/`light`). A `light-theme` key left by the old picker is
+  ignored.
+- The `is:inline` head script in `BaseLayout.astro` applies `.dark` before first paint;
+  `src/scripts/theme.ts` handles clicks on any `[data-theme-toggle]`, the header's
+  `ThemeToggle.astro` and the `/preview` menu's key: a delegated listener, not an island.
+- A toggle ships light's `aria-pressed` and label, and `theme.ts` corrects them on load. The
+  browser `theme-color` is read off the resolved page with `getComputedStyle`, not from a
+  table.
+- Every failure lands on light: no JS (no class, and the toggles hide behind `html.js`),
+  `localStorage` throwing in private mode (caught), a hand-edited stored value (only `dark`
+  does anything).
 
 ## Styling
 
@@ -269,12 +261,19 @@ Rules:
 - Parallax needs two layers at different rates (hero image `+12%`, hero text `-30%`).
 - Honour `prefers-reduced-motion` in `reveal.ts`, the carousel and anything new.
 - GSAP is fully free, ScrollTrigger, SplitText, Draggable and MorphSVG included.
+- **A cross-document view transition's opt-in goes in an inline `<style>` in the head**
+  (BaseLayout's `head` slot), as `src/preview/journey/SlideOptIn.astro` does for the
+  `/preview` menu. Chrome reads it once, as the parser reaches `<body>`. An `@view-transition`
+  in a linked stylesheet loses that race whenever the page comes from cache, and the
+  transition is skipped with only an unhandled `InvalidStateError` in the console.
 
 ## Carousel (`src/components/react/Carousel.tsx`)
 
-The only island, `client:visible` on `/`. `horizontalLoop()` is ported into
-`src/scripts/horizontal-loop.ts`; hover tweens the timeline's `timeScale()`. Speeds match
-legacy: 120 px/s, 36 px/s hovered, eased with `power2.out` over 0.6 s.
+The only island, `client:visible` on `/` and `/preview`. `horizontalLoop()` is ported into
+`src/scripts/horizontal-loop.ts`; hover tweens the timeline's `timeScale()`. On `/` speeds
+match legacy: 120 px/s, 36 px/s hovered, eased with `power2.out` over 0.6 s. `/preview`
+passes its own through the `speed` and `hoverTimeScale` props: 90 px/s, easing to a stop
+under the mouse (the author's call).
 
 These look like bugs and are deliberate:
 
@@ -375,7 +374,7 @@ article; zod checks every field. Open by default is only the author's own work: 
   must parse. Its graph has the shape of the author's real graph with made-up names: add to it
   only by taking something away, and re-check it for overlaps at 1280, 1024, 768, 390 and
   360px.
-- Labels on the band are `fg-muted`: `fg-meta` is 4.39:1 on `band` in Classic.
+- Labels on the band are `fg-muted`: `fg-meta` is only 4.85:1 on `band`.
 - The first view fits "What I did" on a 1280×800 and a 390×844 screen; re-measure after
   changing anything above it.
 - Notes about an entry go in YAML comments in its frontmatter.
@@ -578,8 +577,7 @@ The engine's comments have the detail. These bite hardest:
   of one.
 - Labels (the author's ladder): trip cards `fg`, bold, boxed; peaks `fg-body`; countries and
   cities `fg-meta` behind a six-deep `--color-bg` text-shadow halo. The halo is load-bearing,
-  since `fg-meta` is under 3:1 on bare land, and `fg-faint` never appears on a label. Classic is
-  the hardest theme for contrast, so check it first.
+  since `fg-meta` is under 3:1 on bare land, and `fg-faint` never appears on a label.
 
 ### Data
 

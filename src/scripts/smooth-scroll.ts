@@ -28,22 +28,29 @@ const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 ).matches;
 
-if (!prefersReducedMotion) {
-  const lenis = new Lenis({
-    lerp: 0.16,
-    smoothWheel: true,
-    wheelMultiplier: 0.9,
+/**
+ * The page's Lenis, for a script that moves the page itself, as the /preview
+ * menu's Contact key does. Null under reduced motion, where the page scrolls
+ * natively.
+ */
+export const lenis = prefersReducedMotion
+  ? null
+  : new Lenis({
+      lerp: 0.16,
+      smoothWheel: true,
+      wheelMultiplier: 0.9,
 
-    // Touch is intentionally left native.
-    //
-    // The legacy code passed `smoothTouch: true`, which is not a real Lenis
-    // option and was silently ignored — so the live site has always used native
-    // touch scrolling. The modern equivalent is `syncTouch`, but it is flagged
-    // experimental and is known to feel worse than native momentum on iOS.
-    // Not enabling it preserves today's behaviour. Revisit only with a real
-    // device to test on.
-  });
+      // Touch is intentionally left native.
+      //
+      // The legacy code passed `smoothTouch: true`, which is not a real Lenis
+      // option and was silently ignored — so the live site has always used native
+      // touch scrolling. The modern equivalent is `syncTouch`, but it is flagged
+      // experimental and is known to feel worse than native momentum on iOS.
+      // Not enabling it preserves today's behaviour. Revisit only with a real
+      // device to test on.
+    });
 
+if (lenis) {
   lenis.on("scroll", ScrollTrigger.update);
 
   gsap.ticker.add((time) => {

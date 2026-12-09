@@ -1,7 +1,5 @@
 ---
-import { getSections, getWork } from '../../lib/content';
-import { LIGHT_THEMES, themeClass } from '../../lib/themes';
-import { SECTION_LOOK, SYMBOL_FOR_ICON } from './data';
+import { formatYears, getSections, getWork } from '../../lib/content';
 import { CHEVRON, SYMBOLS, SYMBOL_VIEWBOX } from './icons';
 
 interface Props {
@@ -15,8 +13,11 @@ const here = (page: Props['current']) => (page === current ? { 'aria-current': '
 const sections = await getSections();
 const work = await getWork();
 
-const look = (id: string, icon: string) =>
-  SECTION_LOOK[id] ?? { symbol: SYMBOL_FOR_ICON[icon] ?? 'person', tint: 'lavender' };
+// As /work groups them; an empty group drops out.
+const groups = [
+  { id: 'now', label: 'Currently building', entries: work.filter((entry) => entry.data.current) },
+  { id: 'before', label: 'Previously', entries: work.filter((entry) => !entry.data.current) },
+].filter((group) => group.entries.length > 0);
 ---
 
 {/*
@@ -25,29 +26,44 @@ const look = (id: string, icon: string) =>
   About and work pages, which have no preview yet. The two lists open on
   the pointer as in the mock; each also has a chevron key (menu.ts) so a tap or
   a keyboard can open it, since a list that opens on hover alone cannot be
-  reached by touch. The Theme key holds the site's theme controls, which live
-  in the header this page hides; theme.ts drives it through its data hooks.
+  reached by touch. The last key switches between light and dark, as the
+  site's own toggle does in the header this page hides; theme.ts drives it.
+
+  Each list is one panel under the whole capsule (the author's pick, 9 Dec):
+  About's pages with their summaries, no icons; Work grouped as /work groups
+  it, current work with what it is. The {' '} between spans keeps the words
+  of a link apart for a screen reader, since the spans sit on their own lines.
+
+  With menu.ts running, the two lists share one panel, the .jr-drop-bg, and
+  the .jr-highlight behind the open list's key slides along the capsule when
+  the other list opens (journey.css, "Moving between the lists").
+
+  The .jr-here is the solid face of the key of the page you are on, laid over
+  that key, so that it can slide to the new key when you change page
+  (journey.css, "Changing page"). It comes after the .jr-highlight, so it
+  covers that. Contact glides the page down to the contact card, and the
+  face moves to Contact while that card is on screen (contact.ts).
 */}
 <header class="jr-top">
   <nav class="jr-nav" aria-label="Main">
+    <span class="jr-highlight" aria-hidden="true"></span>
+    <span class="jr-here" aria-hidden="true"></span>
+    <span class="jr-drop-bg" aria-hidden="true"></span>
     <a class="jr-navlink" href="/preview" {...here('home')}>Home</a>
 
     <div class="jr-navitem jr-navitem--list" data-jr-menu>
       <a class="jr-navlink jr-navlink--menu" href="/preview/about" {...here('about')}><span class="jr-long">About Me</span><span class="jr-short">About</span><svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
       <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-about" aria-label="About Me pages"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
       <div class="jr-drop jr-drop--about" id="jr-drop-about">
-        <ul class="jr-drop-list">
+        <ul class="jr-drop-list" data-lenis-prevent>
           {
-            sections.map((section) => {
-              const { symbol, tint } = look(section.id, section.data.icon);
-              return (
-                <li>
-                  <a class="jr-drop-row" href={`/about/${section.id}`}>
-                    <span class={`jr-cookie jr-tint--${tint}`} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[symbol]} /></svg></span>{section.data.navLabel}
-                  </a>
-                </li>
-              );
-            })
+            sections.map((section) => (
+              <li>
+                <a class="jr-drop-row" href={`/about/${section.id}`}>
+                  <span class="jr-drop-name">{section.data.navLabel}</span>{' '}<span class="jr-drop-sum">{section.data.summary}</span>
+                </a>
+              </li>
+            ))
           }
         </ul>
       </div>
@@ -57,39 +73,32 @@ const look = (id: string, icon: string) =>
       <a class="jr-navlink jr-navlink--menu" href="/preview/work" {...here('work')}>Work<svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
       <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-work" aria-label="Work projects"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
       <div class="jr-drop jr-drop--work" id="jr-drop-work">
-        <ul class="jr-drop-list">
+        <div class="jr-drop-list" data-lenis-prevent>
           {
-            work.map((entry) => (
-              <li>
-                <a class="jr-drop-row" href={`/work/${entry.id}`}>{entry.data.title}</a>
-              </li>
+            groups.map((group) => (
+              <div class="jr-drop-group">
+                <p class="jr-drop-head" id={`jr-drop-${group.id}`}>{group.label}</p>
+                <ul aria-labelledby={`jr-drop-${group.id}`}>
+                  {group.entries.map((entry) => (
+                    <li>
+                      <a class="jr-drop-row" href={`/work/${entry.id}`}>
+                        <span class="jr-drop-name">{entry.data.title}</span>{' '}<span class="jr-drop-year">{formatYears(entry.data)}</span>{entry.data.current && ' '}{entry.data.current && <span class="jr-drop-sum">{entry.data.summary}</span>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))
           }
-        </ul>
+        </div>
       </div>
     </div>
 
     <a class="jr-navlink" href="#jr-contact">Contact</a>
 
-    <div class="jr-navitem jr-navitem--theme" data-theme-picker>
-      <button type="button" class="jr-themekey" data-theme-menu-button aria-expanded="false" aria-controls="jr-theme-menu" aria-label="Theme"><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.palette} /></svg></button>
-      <div class="jr-drop jr-drop--theme" id="jr-theme-menu">
-        <div class="jr-drop-list">
-          <div class="jr-drop-group" role="radiogroup" aria-label="Light theme">
-            {
-              LIGHT_THEMES.map((theme) => (
-                <button type="button" class="jr-drop-row" role="radio" aria-checked="false" title={theme.hint} data-theme-option data-theme={theme.id}>
-                  <span class:list={['jr-swatch', themeClass(theme.id)]} aria-hidden="true" />{theme.name}
-                </button>
-              ))
-            }
-          </div>
-          <div class="jr-drop-sep" aria-hidden="true"></div>
-          <button type="button" class="jr-drop-row" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme">
-            <span class="jr-mode" aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS.moon} /></svg></span>Dark<span class="jr-switch" aria-hidden="true"></span>
-          </button>
-        </div>
-      </div>
+    {/* aria-pressed and the label are light's; theme.ts corrects them on load. */}
+    <div class="jr-navitem jr-navitem--theme">
+      <button type="button" class="jr-themekey" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme"><svg class="jr-moon" viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.moon} /></svg><svg class="jr-sun" viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.sun} /></svg></button>
     </div>
   </nav>
 </header>

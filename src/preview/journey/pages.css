@@ -268,7 +268,7 @@
 }
 
 .pg-skills > div + div {
-  border-top: 1px solid color-mix(in oklab, var(--jr-ink) 9%, transparent);
+  border-top: 1px solid var(--jr-hairline);
 }
 
 .pg-skills dt {

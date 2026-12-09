@@ -1,7 +1,6 @@
 ---
 import { getSections, getWork } from '../../lib/content';
 import ThemeToggle from './ThemeToggle.astro';
-import ThemePicker from './ThemePicker.astro';
 
 const sections = await getSections();
 const work = await getWork();
@@ -29,11 +28,6 @@ const chevron = 'm19.5 8.25-7.5 7.5-7.5-7.5';
 
 <header class="navbar">
   <nav class="nav-container" aria-label="Main">
-    {/* Left of Home, and a pill rather than a `.nav-link`: it is a control, not
-        a section of the site, and the shape says so before the label is read.
-        It re-themes the page you are on — there is no preview route any more. */}
-    <ThemePicker />
-
     <a href="/" class:list={['nav-link', { 'is-active': isActive('/') }]}>Home</a>
 
     <div class="group relative inline-block">

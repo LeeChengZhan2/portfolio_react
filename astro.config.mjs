@@ -11,13 +11,13 @@ export default defineConfig({
   trailingSlash: 'never',
   integrations: [
     react(),
-    // The theme preview is noindex, and a noindex page in the sitemap is
-    // a contradiction a crawler reports back at you. It is throwaway: drop the
-    // entry when its page goes. (/about/travel-preview went on 2 Dec 2026.)
+    // The /preview pages are noindex, and a noindex page in the sitemap is
+    // a contradiction a crawler reports back at you. Drop the entry when they
+    // are promoted or deleted. (/theme-preview went on 9 Dec 2026.)
     sitemap({
       filter: (page) => {
         const path = new URL(page).pathname;
-        return !path.startsWith('/theme-preview');
+        return path !== '/preview' && !path.startsWith('/preview/');
       },
     }),
   ],

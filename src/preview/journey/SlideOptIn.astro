@@ -1,0 +1,22 @@
+---
+// No props. Each /preview page puts it in BaseLayout's head: <SlideOptIn slot="head" />.
+---
+
+{/*
+  The opt-in for the menu's solid key sliding from page to page (journey.css,
+  "Changing page"). It has to be written into the page, not kept in
+  journey.css: Chrome reads a page's opt-in once, as the parser reaches
+  <body>, and a linked sheet still loading then counts as no opt-in. A page
+  served quickly from cache gets there first, so most clicks lost the slide.
+  The same two conditions as journey.css: anchor positioning, and no reduced
+  motion.
+*/}
+<style is:inline>
+  @supports (anchor-name: --jr-here) {
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition {
+        navigation: auto;
+      }
+    }
+  }
+</style>

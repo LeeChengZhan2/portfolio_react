@@ -82,24 +82,34 @@ export interface Social {
   href: string;
   /** A file in public/assets/icon/. */
   icon: string;
-  /** The mark's drawn width on its key, in px: each file has its own margin. */
+  /** The same mark for the dark key, where the file's own colour is too dark
+      to read on it (under 3:1). */
+  iconDark?: string;
+  /** The mark's drawn width on a 52px key, in px: each file has its own margin. */
   size: number;
   external: boolean;
 }
 
-export const SOCIALS: Social[] = [
-  { id: 'email', label: 'Email', href: `mailto:${EMAIL}`, icon: 'gmail-colourful.png', size: 29, external: false },
-  { id: 'phone', label: 'Phone', href: 'tel:+6581273530', icon: 'phone-blue.png', size: 23, external: false },
-  { id: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/6581273530', icon: 'whatsapp-circle-black.png', size: 26, external: true },
-  { id: 'github', label: 'GitHub', href: 'https://github.com/LeeChengZhan2', icon: 'github-black.png', size: 26, external: true },
-  { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/cheng-zhan-lee-a87959220', icon: 'linkedin-blue.png', size: 22, external: true },
-  { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/aaaaaaazhan/', icon: 'instagram-square-white.png', size: 25, external: true },
-  { id: 'strava', label: 'Strava', href: 'https://www.strava.com/athletes/109951375', icon: 'strava-orange.png', size: 35, external: true },
+/** The footer's two large keys, the ways to reach me in one click: the
+    author's ask, so a recruiter need not copy an address and open their
+    mail. The label is the key's own words. */
+export const REACH: Social[] = [
+  { id: 'whatsapp', label: 'WhatsApp me', href: 'https://wa.me/6581273530', icon: 'whatsapp-circle-black.png', size: 26, external: true },
+  { id: 'email', label: 'Email me', href: `mailto:${EMAIL}`, icon: 'gmail-colourful.png', size: 29, external: false },
 ];
 
-export const BROKERS: Social[] = [
-  { id: 'moomoo', label: 'Moomoo', href: 'https://www.moomoo.com/', icon: 'moomoo-horizon.png', size: 44, external: true },
-  { id: 'etoro', label: 'eToro', href: 'https://www.etoro.com/people/chengzhanlee', icon: 'etoro-horizon.png', size: 40, external: true },
+/** The footer's small keys, in one row in colour order: black, the blues,
+    the green, the oranges, then Instagram from orange to purple. The live
+    footer (src/components/astro/Footer.astro) keeps the same order, with
+    Gmail and WhatsApp among them. */
+export const SOCIALS: Social[] = [
+  { id: 'github', label: 'GitHub', href: 'https://github.com/LeeChengZhan2', icon: 'github-black.png', iconDark: 'github-white.png', size: 26, external: true },
+  { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/cheng-zhan-lee-a87959220', icon: 'linkedin-blue.png', iconDark: 'linkedin-light-blue.png', size: 22, external: true },
+  { id: 'phone', label: 'Phone', href: 'tel:+6581273530', icon: 'phone-blue.png', size: 23, external: false },
+  { id: 'etoro', label: 'eToro', href: 'https://www.etoro.com/people/chengzhanlee', icon: 'etoro-green.png', size: 36, external: true },
+  { id: 'strava', label: 'Strava', href: 'https://www.strava.com/athletes/109951375', icon: 'strava-orange.png', size: 35, external: true },
+  { id: 'moomoo', label: 'Moomoo', href: 'https://www.moomoo.com/', icon: 'moomoo-orange.png', size: 30, external: true },
+  { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/aaaaaaazhan/', icon: 'instagram-square-white.png', size: 25, external: true },
 ];
 
 /** Each About section's glyph and tint, by section id; the icon also by its schema name. */

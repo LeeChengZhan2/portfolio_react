@@ -15,7 +15,8 @@ import { horizontalLoop } from "../../scripts/horizontal-loop";
  *
  * Behaviour is carried over from the legacy Embla implementation:
  * a seamless loop that eases down to a crawl on hover and back up on exit,
- * never a hard stop.
+ * never a hard stop. Those are the defaults, which `/` uses; `/preview`
+ * passes its own `speed` and `hoverTimeScale`.
  */
 
 export interface CarouselItem {
@@ -33,6 +34,10 @@ interface Props {
   items: CarouselItem[];
   /** Accessible name for the carousel region. */
   label: string;
+  /** Hundreds of pixels a second; defaults to legacy's `SPEED`. */
+  speed?: number;
+  /** The share of that speed kept under the mouse; 0 eases to a standstill. */
+  hoverTimeScale?: number;
 }
 
 /** Legacy ran 2.0 px per frame at 60fps — 120 px/s, which is `speed: 1.2`. */
@@ -83,7 +88,7 @@ const CARD_BASE =
 const CARD = `${CARD_BASE} border-line`;
 const CARD_CURRENT = `${CARD_BASE} border-accent/40`;
 
-export default function Carousel({ items, label }: Props) {
+export default function Carousel({ items, label, speed = SPEED, hoverTimeScale = HOVER_TIME_SCALE }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
   const loop = useRef<gsap.core.Timeline | null>(null);
@@ -121,14 +126,20 @@ export default function Carousel({ items, label }: Props) {
       const gap = parseFloat(getComputedStyle(track.current).columnGap) || 0;
 
       loop.current = horizontalLoop(cards, {
-        speed: SPEED,
+        speed,
         repeat: -1,
         paddingRight: gap,
+        // A card wraps once it has left the region, which clips the row and is
+        // the cards' offsetParent. Here the row starts at the region's edge,
+        // so 0 is the helper's own default; /preview sets the row in from the
+        // edge, and wrapping there made each card vanish while still in view.
+        edge: 0,
       });
     },
     // `looping` gates the whole effect; `items.length` changes the card count,
-    // and the loop measures those cards, so both have to rebuild it.
-    { scope: root, dependencies: [looping, items.length] },
+    // and the loop measures those cards, so both have to rebuild it, as does
+    // a new speed.
+    { scope: root, dependencies: [looping, items.length, speed] },
   );
 
   /**
@@ -140,7 +151,7 @@ export default function Carousel({ items, label }: Props) {
     const timeline = loop.current;
     if (!timeline) return;
 
-    const target = focused.current ? 0 : hovering.current ? HOVER_TIME_SCALE : 1;
+    const target = focused.current ? 0 : hovering.current ? hoverTimeScale : 1;
     gsap.to(timeline, { timeScale: target, overwrite: true, ...EASE });
   }
 

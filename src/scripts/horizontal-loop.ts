@@ -33,6 +33,15 @@ export interface HorizontalLoopConfig {
   /** Gap held after the last item before the first wraps back in. */
   paddingRight?: number;
   /**
+   * Where an item leaves: the x, in the items' offsetParent, that an item's
+   * right edge must pass before it wraps to the far right. Defaults to the
+   * container's left edge, as in the GreenSock helper. A container set in
+   * from the edge of what clips it (a margin before the first item) needs the
+   * clipping box's own edge here, or each item vanishes while still in view.
+   * An item that starts more than a lap from this edge starts a lap back.
+   */
+  edge?: number;
+  /**
    * Increment that `xPercent` values are snapped to, which keeps items off
    * sub-pixel positions where text renders blurry. `false` disables snapping.
    */
@@ -56,6 +65,7 @@ export function horizontalLoop(
     repeat = -1,
     paused = false,
     paddingRight = 0,
+    edge,
     snap: increment = 1,
   } = config;
 
@@ -118,14 +128,26 @@ export function horizontalLoop(
     function build(): void {
       tl.clear();
 
-      items.forEach((item, i) => {
-        const currentX = (xPercents[i] / 100) * widths[i];
-        const distanceToStart = item.offsetLeft + currentX - startX + spaceBefore;
-        const distanceToLoop =
-          distanceToStart + widths[i] * Number(gsap.getProperty(item, "scaleX"));
+      // The x an item's right edge passes before it wraps.
+      const exit = edge ?? startX - spaceBefore;
 
-        tl.to(
+      items.forEach((item, i) => {
+        let currentX = (xPercents[i] / 100) * widths[i];
+        let distanceToLoop =
+          item.offsetLeft + currentX - exit + widths[i] * Number(gsap.getProperty(item, "scaleX"));
+
+        // Further from the edge than a whole lap: with the edge left of the
+        // container, the last item is already on its next lap, so it starts
+        // a lap back, on the left, where the row continues.
+        if (distanceToLoop > totalWidth) {
+          currentX -= totalWidth;
+          distanceToLoop -= totalWidth;
+        }
+        const home = snap((currentX / widths[i]) * 100);
+
+        tl.fromTo(
           item,
+          { xPercent: home },
           {
             xPercent: snap(((currentX - distanceToLoop) / widths[i]) * 100),
             duration: distanceToLoop / pixelsPerSecond,
@@ -135,7 +157,7 @@ export function horizontalLoop(
           item,
           { xPercent: snap(((currentX - distanceToLoop + totalWidth) / widths[i]) * 100) },
           {
-            xPercent: xPercents[i],
+            xPercent: home,
             duration: (totalWidth - distanceToLoop) / pixelsPerSecond,
             immediateRender: false,
           },
@@ -158,6 +180,9 @@ export function horizontalLoop(
 
       const progress = tl.progress();
       tl.progress(0, true);
+      // Back to where each item was laid out: at the timeline's start an item
+      // build() moved a lap back sits there, and measure() reads positions.
+      gsap.set(items, { xPercent: (i: number) => xPercents[i] });
       measure();
       build();
       tl.progress(progress, true);

@@ -8,7 +8,7 @@
    there is no @apply, @theme or theme() for @tailwindcss/vite to compile.
    Every rule is scoped under .jr (the page's root), apart from the two lines
    that hide BaseLayout's own header and footer, and the @property and
-   @font-face rules, which cannot be scoped.
+   @font-face rules and the ::view-transition pieces, which cannot be scoped.
 
    Values are the mock's own. Where this page differs from the mock, the rule
    says why. Two states:
@@ -55,10 +55,6 @@
 @property --jr-haze { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --jr-on { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --jr-off { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --jr-sq1 { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --jr-sq2 { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --jr-sq3 { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --jr-sq4 { syntax: '<number>'; inherits: false; initial-value: 0; }
 
 /* BaseLayout's header and footer: these pages draw H's own menu and footer
    inside <main>. This stylesheet loads on the /preview pages alone. */
@@ -68,11 +64,10 @@ body > footer#contact {
 }
 
 /* ---------------------------------------------------------------------------
-   Tokens. Soft gray, the site's default palette since 9 Dec, and dark are
-   derived from the site's own tokens, since H drew neither; Classic is H
-   exactly, in its own block after this one. The cobalt sheet keeps H's #2b45d8
-   in both light palettes and goes a step quieter in dark (below); the rest
-   follows the theme.
+   Tokens. Soft gray, the site's light theme, and dark are derived from the
+   site's own tokens, since H drew neither. The cobalt sheet keeps H's #2b45d8
+   in light and goes a step quieter in dark (below); the rest follows the
+   theme.
 
    One ground (the design-system review's option A, chosen 8 Dec): the ice is
    the ground of the page and of every section; everything placed on it is
@@ -85,7 +80,7 @@ body > footer#contact {
   /* Literal white: words and marks on cobalt, and the footer's keys. */
   --jr-white: #ffffff;
   /* The page's colour, split by job: the words of a pill, and a card on the
-     ice. Soft gray's own, as is the ice; Classic's are H's (below). */
+     ice. Soft gray's own, as is the ice. */
   --jr-page: var(--color-bg);
   --jr-raised: var(--color-surface);
   --jr-ice: var(--color-band);
@@ -113,6 +108,11 @@ body > footer#contact {
   --jr-glass-hover: rgb(255 255 255 / 0.58);
   --jr-glass-menu: rgb(255 255 255 / 0.84);
   --jr-tint-hover: rgb(31 36 43 / 0.06);
+  /* A hairline on a white panel: the menu's lists, and /preview/work's skills */
+  --jr-hairline: color-mix(in oklab, var(--jr-ink) 9%, transparent);
+  /* Beyond's icon shapes: a shade of the ink, so one shape reads on the white
+     panel and on the ice a row sinks to, in both themes */
+  --jr-tint-icon: color-mix(in oklab, var(--jr-ink) 8%, transparent);
   --jr-key: #ffffff;
   --jr-on-key: var(--color-fg);
   /* About's glass, tinted with the ice in every theme, so it lands on the
@@ -176,7 +176,6 @@ body > footer#contact {
   --jr-t-text: 16px;
   --jr-t-small: 15px;
   --jr-t-tag: 13px;
-  --jr-t-foot: 20px;
 
   /* Shape */
   --jr-r-sheet: 40px;
@@ -211,22 +210,7 @@ body > footer#contact {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Classic: H exactly, its white page and ice ground, its navy ink. Soft gray
-   (above, the default) keeps H's tints and cobalt with its own neutrals. */
-html.theme-classic .jr {
-  --jr-page: #ffffff;
-  --jr-raised: #ffffff;
-  --jr-ice: #eef1fe;
-  --jr-ink: #0c1330;
-  --jr-ink-2: #283152;
-  --jr-slate: #4b5576;
-  --jr-tint-hover: rgb(12 19 48 / 0.06);
-  --jr-on-key: #0c1330;
-  --jr-ink-ghost: rgb(12 19 48 / 0.12);
-  --jr-ink-2-ghost: rgb(40 49 82 / 0.12);
-}
-
-/* Dark. Written after Classic so it wins, as :root.dark does in global.css.
+/* Dark.
    Cobalt as words becomes #a3b1ff: #2b45d8 on the dark page is 2.7:1. The
    tints are their tone-30 containers with the light tint as the glyph. */
 html.dark .jr {
@@ -362,10 +346,11 @@ html.dark .jr {
 }
 
 /* ---------------------------------------------------------------------------
-   The menu: a centred capsule of clear glass that stays with you. Its box has
-   no height, so it lays nothing out; the bar hangs from it. --jr-tone turns
-   its glass to night glass over How I got here's cobalt; the four squeezes
-   pulse as each sheet's edge passes under it. Both rest at 0.
+   The menu: a centred capsule of clear glass that stays with you, always the
+   same size. Its box has no height, so it lays nothing out; the bar hangs
+   from it. --jr-tone turns its glass to night glass over How I got here's
+   cobalt, and rests at 0. It once squeezed as each sheet's edge passed under
+   it; the author read the pulse as the menu changing size (9 Dec).
 --------------------------------------------------------------------------- */
 .jr-top {
   --jr-tone: calc(var(--jr-on) - var(--jr-off));
@@ -387,7 +372,6 @@ html.dark .jr {
   gap: 4px;
   padding: 6px;
   border-radius: var(--jr-r-pill);
-  scale: calc(1 - (var(--jr-sq1) + var(--jr-sq2) + var(--jr-sq3) + var(--jr-sq4)) * 0.07);
 }
 
 .jr-nav::before {
@@ -406,13 +390,17 @@ html.dark .jr {
   );
 }
 
+/* Every key is its word and 18px a side (a chevron key its chevron, after
+   the mock's 7px gap), and the theme key its icon and the same, so every
+   word and the icon stand 40px apart and the capsule's two ends match.
+   Keys of one 104px minimum centred their words in different spare room:
+   the gaps ran from 39px to 53px, and the ends 37px and 17px. */
 .jr-navlink {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-width: 104px;
   min-height: 42px;
   padding: 0 18px;
   border-radius: var(--jr-r-pill);
@@ -505,8 +493,8 @@ html.js .jr-navitem .jr-navlink--menu {
   display: none;
 }
 
-/* Each key with a list: the list opens under it on the pointer, by the
-   chevron key, or (without JS) on keyboard focus. */
+/* Each key with a list: the list opens on the pointer, by the chevron key,
+   or (without JS) on keyboard focus. */
 .jr-navitem {
   position: relative;
   display: flex;
@@ -514,11 +502,19 @@ html.js .jr-navitem .jr-navlink--menu {
   transition: background-color 0.2s ease-out;
 }
 
-html.js .jr-navitem--list {
-  min-width: 104px;
-  justify-content: center;
+/* A list is one panel centred under the whole capsule, not under its key
+   (the author's pick, 9 Dec), so both lists open in the same place. Hung
+   from their keys, each at its own width, they lined up with nothing. The
+   panel is solid: frosted, it went a muddy grey over the photo, and on a
+   phone the face showed through it. It scrolls on a screen too short for
+   it; data-lenis-prevent lets the wheel do that. */
+.jr-navitem--list {
+  position: static;
 }
 
+/* A closed list takes no pointer at once, though it stays visible while it
+   fades: both lists lie in one place, and a fading one would catch the
+   pointer on its way into the other and open itself again. */
 .jr-drop {
   position: absolute;
   z-index: 1;
@@ -527,72 +523,319 @@ html.js .jr-navitem--list {
   padding-top: 10px;
   translate: -50% 0;
   visibility: hidden;
+  pointer-events: none;
   transition: visibility 0s linear 0.2s;
 }
 
 .jr-drop-list {
+  /* The gutter between two topics: 4px, a hairline, 4px */
+  --jr-drop-gap: 9px;
   display: grid;
-  gap: 2px;
-  width: max-content;
-  min-width: 236px;
-  padding: 6px;
-  border-radius: 22px;
-  background: var(--jr-glass-menu);
-  -webkit-backdrop-filter: var(--jr-frost);
-  backdrop-filter: var(--jr-frost);
+  gap: var(--jr-drop-gap);
+  width: 660px;
+  max-height: calc(var(--jr-screen) - 96px);
+  overflow-y: auto;
+  padding: 10px;
+  border-radius: var(--jr-r-card);
+  background: var(--jr-raised);
   box-shadow: var(--jr-sh-bar);
   opacity: 0;
   translate: 0 6px;
   transition: opacity 0.2s ease-out, translate 0.2s ease-out;
 }
 
+/* With JS a list is open when its key has opened it (data-open), or while
+   the pointer is on it (data-hover): menu.ts tracks the pointer itself, not
+   CSS's :hover, so that moving from one key to the other is one change
+   (below). data-shut keeps a list closed under the pointer once Escape or
+   its key has closed it, until the pointer leaves: content shown on hover
+   must be dismissible without moving the pointer (WCAG 1.4.13). */
 html:not(.js) .jr-navitem--list:is(:hover, :focus-within) .jr-drop,
-html.js .jr-navitem[data-open] .jr-drop {
+html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-drop {
   visibility: visible;
+  pointer-events: auto;
   transition-delay: 0s;
 }
 
 html:not(.js) .jr-navitem--list:is(:hover, :focus-within) .jr-drop-list,
-html.js .jr-navitem[data-open] .jr-drop-list {
+html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-drop-list {
   opacity: 1;
   translate: 0 0;
 }
 
 html:not(.js) .jr-navitem--list:is(:hover, :focus-within) .jr-chev,
-html.js .jr-navitem[data-open] .jr-chev {
+html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   rotate: 180deg;
   opacity: 0.9;
 }
 
-/* With JS the pointer still opens a list, where there is a pointer to hover
-   with: on touch a tap leaves :hover stuck on, and the list could not close.
-   data-shut (menu.ts) keeps a list closed under the pointer once Escape or
-   its key has closed it, until the pointer leaves: content shown on hover
-   must be dismissible without moving the pointer (WCAG 1.4.13). */
+/* Until menu.ts runs (it marks the nav data-glide), :hover opens a list,
+   where there is a pointer to hover with: on touch a tap leaves :hover stuck
+   on, and the list could not close. */
 @media (hover: hover) {
-  html.js .jr-navitem--list:hover:not([data-shut]) .jr-drop {
+  html.js .jr-nav:not([data-glide]) .jr-navitem--list:hover:not([data-shut]) .jr-drop {
     visibility: visible;
+    pointer-events: auto;
     transition-delay: 0s;
   }
 
-  html.js .jr-navitem--list:hover:not([data-shut]) .jr-drop-list {
+  html.js .jr-nav:not([data-glide]) .jr-navitem--list:hover:not([data-shut]) .jr-drop-list {
     opacity: 1;
     translate: 0 0;
   }
 
-  html.js .jr-navitem--list:hover:not([data-shut]) .jr-chev {
+  html.js .jr-nav:not([data-glide]) .jr-navitem--list:hover:not([data-shut]) .jr-chev {
     rotate: 180deg;
     opacity: 0.9;
   }
 }
 
+/* Moving between the lists (the author's pick, 9 Dec: Glide, the highlight
+   sliding along, Quick). Once menu.ts runs, the two lists share one panel,
+   .jr-drop-bg, instead of one each. It stays up while the pointer goes from
+   one key to the other and eases to the new list's height as the words
+   cross-fade, and the highlight behind the open list's key slides along the
+   capsule to the new one. menu.ts sets data-up while a list is up,
+   data-switch when it came from the other list, and the sizes. Opening and
+   closing are as before: panel and words come up 6px as they fade in. */
+.jr-drop-bg,
+.jr-highlight {
+  display: none;
+}
+
+.jr-nav[data-glide] .jr-drop-bg {
+  --jr-drop-x: -50%;
+  display: block;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  width: 660px;
+  height: var(--jr-drop-h, 0px);
+  border-radius: var(--jr-r-card);
+  background: var(--jr-raised);
+  box-shadow: var(--jr-sh-bar);
+  pointer-events: none;
+  opacity: 0;
+  translate: var(--jr-drop-x) 6px;
+}
+
+.jr-nav[data-glide] .jr-drop-list {
+  background: none;
+  box-shadow: none;
+}
+
+/* The highlight is the key's hover, drawn once for both list keys. It lies
+   under the keys, so the solid key of the page you are on covers it. */
+.jr-nav[data-glide] .jr-highlight {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  top: var(--jr-key-y, 0px);
+  left: var(--jr-key-x, 0px);
+  width: var(--jr-key-w, 0px);
+  height: var(--jr-key-h, 0px);
+  border-radius: var(--jr-r-pill);
+  background: color-mix(in srgb, var(--jr-glass-hover) calc(100% - var(--jr-tone) * 100%), rgb(255 255 255 / 0.16));
+  pointer-events: none;
+  opacity: 0;
+}
+
+.jr-nav[data-glide] .jr-navitem--list:is([data-open], [data-hover]:not([data-shut])):not(:has(> [aria-current])) {
+  background: none;
+}
+
+.jr-nav[data-up] .jr-drop-bg {
+  opacity: 1;
+  translate: var(--jr-drop-x) 0;
+}
+
+.jr-nav[data-up] .jr-highlight {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jr-nav[data-glide] :is(.jr-drop-bg, .jr-highlight) {
+    transition: opacity 0.2s ease-out, translate 0.2s ease-out;
+  }
+
+  /* From one list to the other, a quarter of a second. The words leave
+     quickly and come in a beat later, in place. */
+  .jr-nav[data-switch] .jr-drop-bg {
+    transition: opacity 0.2s ease-out, translate 0.2s ease-out, height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .jr-nav[data-switch] .jr-highlight {
+    transition: opacity 0.2s ease-out, left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .jr-nav[data-switch] .jr-drop-list {
+    translate: 0 0;
+    transition: opacity 0.125s ease-out;
+  }
+
+  .jr-nav[data-switch] .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-drop-list {
+    transition: opacity 0.19s ease-out 0.06s;
+  }
+}
+
+/* Changing page (the author's ask, 9 Dec): the solid key slides from the page
+   you were on to the one you chose, as the highlight slides between the
+   lists, at the same pace. For that the key's solid face is a piece of its
+   own, .jr-here, laid over the key of the page you are on (anchor
+   positioning), so that the browser can carry it from one page to the next
+   (a cross-document view transition). The opt-in that starts it is in each
+   page's head (SlideOptIn.astro says why). The rest of the page changes at
+   once, as it always has. The keys' words are carried as well, on top, or
+   the face would cover them as it went by. Without anchor positioning the
+   key draws its own face as before, and without view transitions, or under
+   reduced motion, the face simply starts where the new page has it. */
+.jr-here {
+  display: none;
+}
+
+@supports (anchor-name: --jr-here) {
+  .jr-nav > .jr-navlink[aria-current],
+  .jr-nav > .jr-navitem:has(> .jr-navlink[aria-current]) {
+    anchor-name: --jr-here;
+  }
+
+  .jr-nav > .jr-navlink[aria-current],
+  .jr-nav > .jr-navlink[aria-current]:hover,
+  .jr-nav > .jr-navitem:has(> .jr-navlink[aria-current]),
+  .jr-nav > .jr-navitem:has(> .jr-navlink[aria-current]):hover {
+    background: none;
+    box-shadow: none;
+  }
+
+  /* Under the keys, after the highlight, so it covers that as the key did */
+  .jr-here {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    position-anchor: --jr-here;
+    top: anchor(top);
+    right: anchor(right);
+    bottom: anchor(bottom);
+    left: anchor(left);
+    border-radius: var(--jr-r-pill);
+    background: var(--jr-key);
+    box-shadow: var(--jr-sh-key);
+    pointer-events: none;
+    view-transition-name: jr-here;
+  }
+
+  /* The words of every key the face can pass, and of Contact, where it is
+     while the contact card is on screen ("At the contact card"). Each name
+     is used once on a page, or the browser skips the whole transition. */
+  .jr-nav > .jr-navlink[href='/preview'] {
+    view-transition-name: jr-home;
+  }
+
+  .jr-navitem > .jr-navlink[href='/preview/about'] {
+    view-transition-name: jr-about;
+  }
+
+  .jr-navitem > .jr-chevkey[aria-controls='jr-drop-about'] {
+    view-transition-name: jr-about-chev;
+  }
+
+  .jr-navitem > .jr-navlink[href='/preview/work'] {
+    view-transition-name: jr-work;
+  }
+
+  .jr-navitem > .jr-chevkey[aria-controls='jr-drop-work'] {
+    view-transition-name: jr-work-chev;
+  }
+
+  .jr-nav > .jr-navlink[href='#jr-contact'] {
+    view-transition-name: jr-contact;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.25s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  /* About Me's key is wider than Home's: both pictures of the face fill it
+     as it grows, rather than keeping their shape and spilling out. */
+  ::view-transition-old(jr-here),
+  ::view-transition-new(jr-here) {
+    block-size: 100%;
+  }
+}
+
+/* At the contact card (the author's ask, 9 Dec): while the footer's card is
+   on screen, and from a click on Contact until the page has glided down to
+   it, the solid key is Contact's, and the page's own key is a plain key
+   again. contact.ts sets data-contact, and data-slide for the moment the
+   face slides along, at the pace of every other slide. The words change
+   weight at once as it sets off: eased, About Me's narrowing moved the
+   keys under the moving face, which swelled as it chased them. Without
+   anchor positioning the two keys trade faces instead. */
+.jr-nav[data-contact] .jr-navlink[aria-current],
+.jr-nav[data-contact] .jr-navitem:has(> .jr-navlink[aria-current]) .jr-chevkey {
+  color: color-mix(in srgb, var(--jr-ink) calc(100% - var(--jr-tone) * 100%), var(--jr-white));
+}
+
+.jr-nav[data-contact] .jr-navlink[aria-current] {
+  font-weight: 500;
+}
+
+/* The page's key hovers as any other key: a link by itself, a key with a
+   list by the highlight. */
+.jr-nav[data-contact] > .jr-navlink[aria-current],
+.jr-nav[data-contact] > .jr-navitem:has(> .jr-navlink[aria-current]),
+.jr-nav[data-contact] > .jr-navitem:has(> .jr-navlink[aria-current]):hover {
+  background: none;
+  box-shadow: none;
+}
+
+.jr-nav[data-contact] > .jr-navlink[aria-current]:hover {
+  background: color-mix(in srgb, var(--jr-glass-hover) calc(100% - var(--jr-tone) * 100%), rgb(255 255 255 / 0.16));
+}
+
+.jr-nav[data-contact] > .jr-navlink[href='#jr-contact'],
+.jr-nav[data-contact] > .jr-navlink[href='#jr-contact']:hover {
+  background: var(--jr-key);
+  color: var(--jr-on-key);
+  font-weight: 600;
+  box-shadow: var(--jr-sh-key);
+}
+
+@supports (anchor-name: --jr-here) {
+  .jr-nav[data-contact] > .jr-navlink[aria-current],
+  .jr-nav[data-contact] > .jr-navitem:has(> .jr-navlink[aria-current]) {
+    anchor-name: none;
+  }
+
+  .jr-nav[data-contact] > .jr-navlink[href='#jr-contact'],
+  .jr-nav[data-contact] > .jr-navlink[href='#jr-contact']:hover {
+    anchor-name: --jr-here;
+    background: none;
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .jr-nav[data-slide] .jr-here {
+      transition: left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), right 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+}
+
+/* A row is a name over a quieter line: an About page's summary, or a
+   project's years, and for current work what it is as well. */
 .jr-drop-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
+  display: grid;
+  align-content: start;
+  row-gap: 2px;
   min-height: 44px;
-  padding: 6px 16px 6px 8px;
+  padding: 8px 14px;
   border-radius: 16px;
   color: var(--jr-ink);
   font-size: var(--jr-t-small);
@@ -600,45 +843,133 @@ html.js .jr-navitem[data-open] .jr-chev {
   letter-spacing: -0.006em;
   font-weight: 500;
   text-align: left;
-  transition: background-color 0.2s ease-out, color 0.2s ease-out;
-}
-
-button.jr-drop-row {
-  cursor: pointer;
-}
-
-/* The Theme key's palettes: one radio group, spaced as the list's rows. */
-.jr-drop-group {
-  display: grid;
-  gap: 2px;
-}
-
-.jr-drop--about .jr-drop-row {
-  text-transform: capitalize;
-}
-
-.jr-drop--work .jr-drop-row {
-  padding-left: 14px;
+  transition: background-color 0.2s ease-out;
 }
 
 .jr-drop-row:hover {
   background: var(--jr-tint-hover);
 }
 
-.jr-drop-row .jr-cookie {
-  width: 32px;
-  height: 32px;
+.jr-drop-sum,
+.jr-drop-year,
+.jr-drop-head {
+  color: var(--jr-slate);
+  font-size: var(--jr-t-tag);
+  line-height: 1.5;
+  letter-spacing: 0;
+  font-weight: 400;
 }
 
-.jr-drop-row .jr-cookie svg {
-  width: 18px;
-  height: 18px;
+.jr-drop-sum {
+  text-wrap: pretty;
 }
 
-/* The Theme key. H's menu has no place for the site's theme controls, which
-   live in the header this page hides, so a fifth key holds them. It opens by
-   click only (theme.ts sets data-open), and it is hidden without JS, as the
-   site's own controls are. */
+/* About: its four pages two by two, each row as tall as its cell, so the
+   pointer's tint fills the space between the lines */
+.jr-drop--about .jr-drop-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.jr-drop--about li {
+  display: grid;
+}
+
+.jr-drop--about .jr-drop-row {
+  row-gap: 4px;
+  padding: 14px 16px;
+}
+
+.jr-drop--about .jr-drop-name {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* Work: a column for each group, current work first */
+.jr-drop--work .jr-drop-list {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.jr-drop-group ul {
+  display: grid;
+  gap: var(--jr-drop-gap);
+}
+
+.jr-drop-head {
+  padding: 8px 14px 6px;
+  font-weight: 500;
+}
+
+.jr-drop-year + .jr-drop-sum {
+  margin-top: 4px;
+}
+
+/* A hairline in each gutter tells one topic from the next (the author's ask,
+   9 Dec): by their names alone, one page's summary ran on into the next
+   page's name. A topic draws the line in the gutter before it, across; on
+   wider screens, where the lists have columns, the one beside it goes down
+   (below). */
+.jr-drop-list li,
+.jr-drop-group {
+  position: relative;
+}
+
+.jr-drop-list li::before,
+.jr-drop-list li::after,
+.jr-drop-group::before {
+  position: absolute;
+  background: var(--jr-hairline);
+}
+
+.jr-drop-list li + li::before,
+.jr-drop-group + .jr-drop-group::before {
+  content: '';
+  top: calc(var(--jr-drop-gap) / -2 - 0.5px);
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+
+@media (min-width: 721px) {
+  /* About's lines cross. The line across the second row reaches over the
+     gutter between the columns, and the line down the first row over the
+     gutter between the rows, so the cross has no gap at its middle. */
+  .jr-drop--about li:nth-child(-n + 2)::before {
+    content: none;
+  }
+
+  .jr-drop--about li:nth-child(odd)::before {
+    right: calc(-1 * var(--jr-drop-gap));
+  }
+
+  .jr-drop--about li:nth-child(even)::after {
+    content: '';
+    top: 0;
+    bottom: calc(-1 * var(--jr-drop-gap));
+    left: calc(var(--jr-drop-gap) / -2 - 0.5px);
+    width: 1px;
+  }
+
+  .jr-drop--about li:nth-child(even):nth-last-child(-n + 2)::after {
+    bottom: 0;
+  }
+
+  /* Work's two groups: a line down between them, their heads included */
+  .jr-drop-group + .jr-drop-group::before {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: calc(var(--jr-drop-gap) / -2 - 0.5px);
+    width: 1px;
+    height: auto;
+  }
+}
+
+/* The theme key: light or dark, in one press. It opened a picker of two
+   light palettes and the dark switch until Classic was removed (9 Dec, the
+   author's call), which left nothing to pick; Soft gray is the light theme.
+   It is hidden without JS, as the site's own toggle is, since it would do
+   nothing. theme.ts drives it through data-theme-toggle. */
 .jr-navitem--theme {
   display: none;
 }
@@ -647,11 +978,12 @@ html.js .jr-navitem--theme {
   display: flex;
 }
 
+/* Its icon and 18px a side, as every key's word (see .jr-navlink) */
 .jr-themekey {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
+  width: 56px;
   height: 42px;
   border-radius: var(--jr-r-pill);
   color: color-mix(in srgb, var(--jr-ink) calc(100% - var(--jr-tone) * 100%), var(--jr-white));
@@ -659,126 +991,22 @@ html.js .jr-navitem--theme {
 }
 
 .jr-themekey svg {
+  display: block;
   width: 20px;
   height: 20px;
   fill: currentColor;
 }
 
-.jr-navitem--theme .jr-drop {
-  left: auto;
-  right: 0;
-  translate: none;
+/* The icon is the action, as on the site's own toggle: the moon goes dark,
+   the sun comes back. Keyed off html.dark, which the head script sets before
+   first paint, so the first frame is already right. */
+.jr-themekey .jr-sun,
+html.dark .jr-themekey .jr-moon {
+  display: none;
 }
 
-.jr-navitem--theme[data-open] .jr-drop {
-  visibility: visible;
-  transition-delay: 0s;
-}
-
-.jr-navitem--theme[data-open] .jr-drop-list {
-  opacity: 1;
-  translate: 0 0;
-}
-
-.jr-drop--theme .jr-drop-list {
-  min-width: 200px;
-}
-
-.jr-drop-row[aria-checked='true'] {
-  color: var(--jr-cobalt-ink);
-  font-weight: 600;
-}
-
-.jr-drop-sep {
-  height: 1px;
-  margin: 4px 10px;
-  background: color-mix(in oklab, var(--jr-ink) 12%, transparent);
-}
-
-/* A swatch: the palette's page, an accent dot and a bar of ink, coloured by
-   the theme class on the swatch itself (from src/lib/themes.ts). */
-.jr-swatch {
-  position: relative;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--color-bg);
-  box-shadow: inset 0 0 0 1px var(--color-line-strong);
-}
-
-.jr-swatch::before {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 34%;
-  background: var(--color-band);
-}
-
-.jr-swatch::after {
-  content: '';
-  position: absolute;
-  top: 7px;
-  left: 7px;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--jr-r-pill);
-  background: var(--color-accent);
-}
-
-.jr-drop-row[aria-checked='true'] .jr-swatch {
-  outline: 2px solid var(--jr-cobalt-ink);
-  outline-offset: 2px;
-}
-
-.jr-mode {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--jr-night);
-  color: #d6dcff;
-}
-
-.jr-mode svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
-
-.jr-switch {
-  position: relative;
-  flex: none;
-  width: 34px;
-  height: 20px;
-  margin-left: auto;
-  border-radius: var(--jr-r-pill);
-  background: color-mix(in oklab, var(--jr-ink) 18%, transparent);
-  transition: background-color 0.2s ease-out;
-}
-
-.jr-switch::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: var(--jr-r-pill);
-  background: var(--jr-white);
-  box-shadow: 0 1px 2px rgb(8 12 40 / 0.3);
-  transition: translate 0.2s ease-out;
-}
-
-.jr-drop-row[aria-pressed='true'] .jr-switch {
-  background: var(--jr-cobalt);
-}
-
-.jr-drop-row[aria-pressed='true'] .jr-switch::after {
-  translate: 14px 0;
+html.dark .jr-themekey .jr-sun {
+  display: block;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1209,6 +1437,50 @@ html.js .jr-navitem--theme {
   text-wrap: pretty;
 }
 
+/* Today is set larger (the author's try, 9 Dec): Singapore's name at the
+   hero's size and its role at a place name's, so the line builds to where it
+   is now and the last screen of the trip is less bare. Between 720px and
+   1100px the name shrinks to stay in its column. Its station and its role's
+   first line sit on the name's middle, as every place's do, and the date
+   sits on the role's baseline. */
+.jr-city--sg {
+  --jr-t-now: min(var(--jr-t-hero), 8vw - 16px);
+  --jr-mark-y: calc(var(--jr-t-now) * 0.53);
+}
+
+.jr-city--sg .jr-city-name {
+  font-size: var(--jr-t-now);
+  line-height: 1.02;
+  letter-spacing: -0.034em;
+}
+
+.jr-city--sg .jr-stop {
+  padding-top: calc(var(--jr-mark-y) - var(--jr-t-city) * 0.55);
+}
+
+.jr-city--sg .jr-when {
+  padding-top: 13px;
+  font-size: var(--jr-t-body);
+}
+
+.jr-city--sg .jr-what {
+  font-size: var(--jr-t-city);
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.jr-city--sg .jr-org {
+  margin-top: 8px;
+  font-size: var(--jr-t-lede);
+}
+
+.jr-city--sg .jr-detail {
+  margin-top: 16px;
+  font-size: var(--jr-t-lede);
+  line-height: 1.45;
+}
+
 /* ---------------------------------------------------------------------------
    Selected work: white cards on the ice sheet. The cards are the site's own
    carousel island (src/components/react/Carousel.tsx, untouched), dressed as
@@ -1343,8 +1615,8 @@ html.js .jr-navitem--theme {
 
 /* ---------------------------------------------------------------------------
    Beyond the day job: the heading on the left; on the right one white panel
-   of rows on the ice, each with its icon in the six-lobed shape, tinted, and
-   an arrow at the end. A row sinks to the ice under the pointer. The icons
+   of rows on the ice, each with its icon in the six-lobed shape and an arrow
+   at the end. A row sinks to the ice under the pointer. The icons
    are the mock's Material Symbols glyphs drawn as inline SVG, not the icon
    font. About's Read more (pages.css) is this panel too.
 --------------------------------------------------------------------------- */
@@ -1424,6 +1696,14 @@ html.js .jr-navitem--theme {
   color: var(--jr-on-ice-2);
 }
 
+/* Beyond's icons have no colour (the author's call, 9 Dec): the shape is a
+   shade of the ink, the glyph the ink. About's Read more, the same panel,
+   keeps the tints. */
+.jr-else .jr-cookie {
+  background: var(--jr-tint-icon);
+  color: var(--jr-ink);
+}
+
 .jr-tile .jr-cookie {
   grid-column: 1;
   grid-row: 1 / span 2;
@@ -1473,10 +1753,14 @@ html.js .jr-navitem--theme {
 /* ---------------------------------------------------------------------------
    The footer: one card of the menu's glass at the foot of the page, so the
    page ends the way it opens. It shares the last screen with Beyond the day
-   job, so it is compact. Two tiers, with a hairline between: the address,
-   the numbers and Download CV, then the copyright and the keys. The icons
-   are the site's own on white round keys, in one row with nothing between
-   them. Download CV is the card's one solid key.
+   job, so it is compact. Its job is to let a recruiter reach me in one
+   click (the author's brief, 9 Dec), so the two ways to do that lead, as
+   the card's largest keys: WhatsApp me and Email me, each with its own
+   mark. Two tiers, with a hairline between: those and Download CV, the
+   card's one solid key; then the details, all one quiet size (the address
+   is no more important than the numbers, and its copy key is a fallback
+   for a reader whose click opens no mail app), the copyright under them,
+   and the small keys at the right.
 --------------------------------------------------------------------------- */
 /* No surface of its own: the page shows round the card. It tucks under
    Beyond's foot by a sheet's corner, and lies under Beyond, whose panel
@@ -1489,19 +1773,34 @@ html.js .jr-navitem--theme {
   color: var(--jr-ink);
 }
 
-/* The card. Its parts are placed by order, so each width sets them in lines
+/* Contact's target takes focus when its glide ends (contact.ts). It is an
+   empty marker, not a control: there is nothing for a focus ring to show. */
+.jr #jr-contact:focus {
+  outline: none;
+}
+
+/* The card. A grid of named areas, so each width sets the parts in places
    of its own; the hairline is the ::after. Clipped, because the parts rise
    from below their places (motion.ts): they show only inside the card. It
-   reaches well past the page's column, up to 1440px, and 24px from the
-   window's sides where the window is narrower than that. */
+   reaches well past the page's column, up to 1440px, 128px past the
+   column's 1184px a side, and 24px from the window's sides where the window
+   is narrower than that. It stops there because the column does: run to
+   the window's sides, it was a strip 13 times as wide as tall on a 1920px
+   screen. The small keys stand centred on the details and the copyright
+   together. */
 .jr-foot-in {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'reach cv'
+    'rule rule'
+    'details keys'
+    'copy keys';
   align-items: center;
   gap: 14px 28px;
   width: min(1440px, 100% - 48px);
   margin-inline: auto;
-  padding: 20px 24px 18px;
+  padding: 22px 24px 18px;
   overflow: clip;
   border-radius: 28px;
   background: var(--jr-glass-menu);
@@ -1510,10 +1809,49 @@ html.js .jr-navitem--theme {
 
 .jr-foot-in::after {
   content: '';
-  order: 4;
-  flex: 0 0 100%;
+  grid-area: rule;
   height: 1px;
   background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* The two ways to reach me: the card's largest keys, each its mark and its
+   words. Key-coloured, as the copy keys are, so the words read in both
+   themes; the marks are bright enough on either. */
+.jr-reach {
+  grid-area: reach;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.jr-reach-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px 0 16px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-key);
+  color: var(--jr-on-key);
+  font-size: var(--jr-t-text);
+  line-height: 1;
+  letter-spacing: -0.006em;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--jr-sh-key);
+  transition: translate 0.2s ease-out;
+}
+
+/* --s as on the small keys: both marks come out about 22px wide */
+.jr-reach-key img {
+  display: block;
+  width: calc(var(--s, 26) * 0.85px);
+  height: auto;
+  max-width: none;
+}
+
+.jr-reach-key:hover {
+  translate: 0 -2px;
 }
 
 .jr-row {
@@ -1527,21 +1865,19 @@ html.js .jr-navitem--theme {
   color: var(--jr-slate);
 }
 
-.jr-row--email {
-  order: 1;
-  gap: 10px;
-  font-size: var(--jr-t-foot);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  font-weight: 600;
-  color: var(--jr-ink);
+.jr-details {
+  grid-area: details;
 }
 
-.jr-row--phone {
-  order: 2;
+/* The two numbers stay together, so a row too narrow for all three breaks
+   after the address rather than between the numbers. */
+.jr-phones {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: inherit;
 }
 
-/* A number and its copy key stay together when the row wraps. */
+/* A detail and its copy key stay together when the row wraps. */
 .jr-num {
   display: inline-flex;
   align-items: center;
@@ -1571,16 +1907,6 @@ html.js .jr-navitem--theme {
 .jr-copy svg {
   width: 15px;
   height: 15px;
-}
-
-.jr-row--email .jr-copy {
-  width: 36px;
-  height: 36px;
-}
-
-.jr-row--email .jr-copy svg {
-  width: 18px;
-  height: 18px;
 }
 
 .jr-copy:hover {
@@ -1648,22 +1974,26 @@ html.js .jr-navitem--theme {
 }
 
 .jr-cv {
-  order: 3;
-  margin-left: auto;
+  grid-area: cv;
+  justify-self: end;
 }
 
+/* The same height and words as the two keys beside it, so the first tier
+   reads as one row of three actions. */
 .jr-download {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 48px;
   padding: 0 22px 0 18px;
   border-radius: var(--jr-r-pill);
   background: var(--jr-cobalt);
   color: var(--jr-white);
-  font-size: var(--jr-t-small);
+  font-size: var(--jr-t-text);
   line-height: 1;
+  letter-spacing: -0.006em;
   font-weight: 600;
+  white-space: nowrap;
   box-shadow: var(--jr-sh-key);
   transition: background-color 0.2s ease-out, translate 0.2s ease-out;
 }
@@ -1680,41 +2010,33 @@ html.js .jr-navitem--theme {
 }
 
 .jr-copyright {
-  order: 5;
+  grid-area: copy;
+  align-self: start;
+  margin-top: -6px;
   font-size: var(--jr-t-tag);
   line-height: 1.45;
   color: var(--jr-slate);
 }
 
-/* The keys, at the end of the second tier: the brokers follow on 8px after
-   the rest, the gap inside each list. */
-.jr-socials,
-.jr-brokers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
+/* The small keys, at the end of the second tier: one list in colour order
+   (data.ts), in one line at every width, so every centre is on one line. */
 .jr-socials {
-  order: 6;
-  margin-left: auto;
+  grid-area: keys;
+  display: flex;
+  gap: 10px;
+  justify-self: end;
 }
 
-.jr-brokers {
-  order: 7;
-  margin-left: -20px;
-}
-
-/* A key: a white round face holding the icon, white in every theme, as the
-   marks are drawn for white. Its name comes up over it on the pointer or
+/* A key: a round face holding the icon, the large keys' face in each theme
+   (white, dark grey in dark). Its name comes up over it on the pointer or
    keyboard focus: under it, the second tier's names would be cut off by the
    card's edge. The name is also the link's accessible name. */
 .jr-soc {
   position: relative;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--jr-r-pill);
   transition: translate 0.2s ease-out, scale 0.2s ease-out;
 }
@@ -1722,19 +2044,32 @@ html.js .jr-navitem--theme {
 .jr-soc-face {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--jr-r-pill);
-  background: var(--jr-white);
+  background: var(--jr-key);
   box-shadow: var(--jr-sh-key);
 }
 
-/* --s is the mark's width on a 52px key (data.ts), drawn here at 36px. */
+/* --s is the mark's width on a 52px key (data.ts), a plain number, so the
+   mark keeps its share of the key at any size the key is drawn. */
 .jr-soc-face img {
   display: block;
-  width: calc(var(--s, 24px) * 0.7);
+  width: calc(var(--s, 24) * 100% / 52);
   height: auto;
   max-width: none;
+}
+
+/* GitHub's black mark and LinkedIn's deep blue are too dark for the dark
+   key, so those two carry a light version (data.ts). A hidden lazy image is
+   never fetched, so each theme downloads only its own. */
+.jr-soc-face img.jr-for-dark,
+html.dark .jr-soc-face img.jr-for-light {
+  display: none;
+}
+
+html.dark .jr-soc-face img.jr-for-dark {
+  display: block;
 }
 
 .jr-soc::after {
@@ -1772,36 +2107,19 @@ html.js .jr-navitem--theme {
    layer of its own, in page order, and a later one covers a pill from an
    earlier one. These come forward: the key that is named, and a line whose
    pill is up. */
-:is(.jr-socials, .jr-brokers) > li:has(> .jr-soc:is(:hover, :focus-visible)),
+.jr-socials > li:has(> .jr-soc:is(:hover, :focus-visible)),
 .jr-row:has([data-tone='warn']) {
   z-index: 1;
 }
 
-/* Middling widths: Download CV is too long for the first tier, so it opens
-   the second, ahead of the keys, and the copyright has a line of its own.
-   The address and the numbers share the first line from about 800px. From
-   1024px the first tier holds all four, a scrollbar's width to spare. */
-@media (min-width: 721px) and (max-width: 1023px) {
-  .jr-foot-in::after {
-    order: 3;
-  }
-
-  .jr-cv {
-    order: 4;
-    margin-left: 0;
-  }
-
-  .jr-socials {
-    order: 5;
-  }
-
-  .jr-brokers {
-    order: 6;
-  }
-
-  .jr-copyright {
-    order: 7;
-    flex-basis: 100%;
+/* Wide screens with height to spare: the card breathes a little more, so on
+   a 1920px screen it is a card rather than a strip. Under 820px of height
+   it keeps the tighter spacing, so it and Beyond the day job still share
+   the last screen. */
+@media (min-width: 1024px) and (min-height: 820px) {
+  .jr-foot-in {
+    row-gap: 18px;
+    padding: 28px 32px 24px;
   }
 }
 
@@ -1843,13 +2161,8 @@ html.js .jr-navitem--theme {
 
   .jr-navlink {
     gap: 4px;
-    min-width: 0;
     min-height: 40px;
     padding: 0 12px;
-  }
-
-  html.js .jr-navitem--list {
-    min-width: 0;
   }
 
   .jr-chevkey {
@@ -1857,25 +2170,38 @@ html.js .jr-navitem--theme {
   }
 
   .jr-themekey {
-    width: 40px;
+    width: 44px;
     height: 40px;
   }
 
-  /* The lists span the capsule */
+  /* A list spans the capsule, in one column */
   .jr-navitem {
     position: static;
   }
 
-  .jr-drop,
-  .jr-navitem--theme .jr-drop {
+  .jr-drop {
     left: 0;
     right: 0;
     translate: none;
   }
 
+  .jr-nav[data-glide] .jr-drop-bg {
+    --jr-drop-x: 0px;
+    right: 0;
+    left: 0;
+    width: auto;
+  }
+
   .jr-drop-list {
     width: auto;
-    min-width: 0;
+  }
+
+  .jr-drop--about .jr-drop-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jr-drop--work .jr-drop-list {
+    grid-auto-flow: row;
   }
 
   .jr-hero-img {
@@ -1971,6 +2297,27 @@ html.js .jr-navitem--theme {
     margin-top: 6px;
   }
 
+  /* Today: the phone's hero size, and its stop stacked as the others are */
+  .jr-city--sg {
+    --jr-t-now: var(--jr-t-hero);
+  }
+
+  .jr-city--sg :is(.jr-stop, .jr-when) {
+    padding-top: 0;
+  }
+
+  .jr-city--sg .jr-what {
+    margin-top: 4px;
+  }
+
+  .jr-city--sg .jr-org {
+    margin-top: 6px;
+  }
+
+  .jr-city--sg .jr-detail {
+    margin-top: 10px;
+  }
+
   .jr-shelf {
     margin-top: 32px;
   }
@@ -2011,76 +2358,85 @@ html.js .jr-navitem--theme {
     height: 48px;
   }
 
-  /* The footer: the address and the numbers a line each, Download CV, the
-     hairline, the keys (seven, then the two brokers on a line of their
-     own), and the copyright. The card stands 10px from the screen's
-     edges, wider than the page's column, for the keys' room, and they grow
-     to a fingertip's 40px. */
+  /* The footer, one column: WhatsApp me and Email me side by side across
+     the card, Download CV under them as wide, the hairline, the details a
+     line each, the keys, and the copyright. The card stands 8px from the
+     screen's edges, wider than the page's column, for the keys' room. */
   .jr-foot {
     padding-bottom: 16px;
   }
 
   .jr-foot-in {
-    column-gap: 16px;
-    width: calc(100% - 20px);
-    padding: 20px 20px 22px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'reach'
+      'cv'
+      'rule'
+      'details'
+      'keys'
+      'copy';
+    row-gap: 12px;
+    width: calc(100% - 16px);
+    padding: 18px 16px 20px;
     border-radius: 24px;
   }
 
-  .jr-row--email,
-  .jr-row--phone,
-  .jr-copyright {
-    flex-basis: 100%;
+  .jr-reach {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
-  .jr-row {
-    gap: 8px 20px;
+  .jr-reach-key,
+  .jr-download {
+    justify-content: center;
+    width: 100%;
+    padding: 0 10px;
   }
 
-  .jr-row--email {
-    gap: 10px;
-  }
-
-  .jr-row--email .jr-copy {
-    width: 40px;
-    height: 40px;
+  .jr-reach-key {
+    gap: 8px;
   }
 
   .jr-cv {
-    margin-left: 0;
+    justify-self: stretch;
   }
 
-  .jr-download {
-    min-height: 44px;
+  .jr-foot-in::after {
+    margin-block: 4px;
   }
 
+  .jr-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .jr-phones {
+    display: contents;
+  }
+
+  /* All seven keys in one line across the card, its edges on the text's:
+     44px where there is room, and smaller where there is not (about 35px on
+     a 320px screen). */
   .jr-socials {
-    order: 5;
-    margin-left: 0;
-  }
-
-  .jr-brokers {
-    order: 6;
-    margin-left: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 44px);
+    justify-content: space-between;
+    gap: 5px;
+    justify-self: stretch;
   }
 
   .jr-copyright {
-    order: 7;
-  }
-
-  .jr-socials,
-  .jr-brokers {
-    gap: 6px;
+    margin-top: 2px;
   }
 
   .jr-soc,
   .jr-soc-face {
-    width: 40px;
-    height: 40px;
-  }
-
-  .jr-soc-face img {
-    width: calc(var(--s, 24px) * 0.77);
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
   }
 }
 
@@ -2102,67 +2458,43 @@ html.js .jr-navitem--theme {
   }
 
   .jr-chevkey {
-    padding: 0 9px 0 3px;
+    padding: 0 10px 0 3px;
   }
 
   .jr-themekey {
-    width: 36px;
+    width: 40px;
   }
 }
 
-/* The footer under 380px: seven 40px keys need 316px, a pixel more than a
-   375px screen's card holds and too close a fit for a few pixels above, so
-   they come back to 36px; and the address comes down to 18px, which a 360px
-   screen needs to keep its copy key on its line. */
-@media (max-width: 379px) {
-  .jr-row--email {
-    font-size: 18px;
+/* Under 340px the capsule (340px wide above) would run off a 320px screen,
+   so the keys draw in once more, every side alike. */
+@media (max-width: 339px) {
+  .jr-navlink {
+    padding: 0 7px;
   }
 
-  .jr-soc,
-  .jr-soc-face {
-    width: 36px;
-    height: 36px;
+  .jr-chevkey {
+    padding: 0 7px 0 3px;
   }
 
-  .jr-soc-face img {
-    width: calc(var(--s, 24px) * 0.7);
+  .jr-themekey {
+    width: 34px;
   }
 }
 
-/* And under 360px: at 320 the copy key left the address again and Strava
-   went down a line on its own, so the address and the keys draw in once
-   more. */
+/* The footer under 360px: side by side, "WhatsApp me" no longer fits its
+   half of the card, so the two keys stand one over the other, as wide as
+   Download CV under them. */
 @media (max-width: 359px) {
-  .jr-socials,
-  .jr-brokers {
-    gap: 5px;
-  }
-
-  .jr-row--email {
-    font-size: 16px;
-  }
-
-  .jr-row--email .jr-copy {
-    width: 36px;
-    height: 36px;
-  }
-
-  .jr-soc,
-  .jr-soc-face {
-    width: 32px;
-    height: 32px;
-  }
-
-  .jr-soc-face img {
-    width: calc(var(--s, 24px) * 0.62);
+  .jr-reach {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jr :is(.jr-button, .jr-navlink, .jr-navitem, .jr-chev, .jr-drop, .jr-drop-list, .jr-drop-row, .jr-switch,
-      .jr-tile, .jr-tile-chev, .jr-copy, .jr-download, .jr-soc),
-  .jr :is(.jr-soc, .jr-switch)::after {
+  .jr :is(.jr-button, .jr-navlink, .jr-navitem, .jr-chev, .jr-drop, .jr-drop-list, .jr-drop-row,
+      .jr-tile, .jr-tile-chev, .jr-copy, .jr-download, .jr-reach-key, .jr-soc),
+  .jr .jr-soc::after {
     transition: none;
   }
 
@@ -2467,17 +2799,17 @@ html.js .jr-navitem--theme {
 
 /* The top padding is the bottom's plus the menu's 72px, so wherever the
    sheet has room to spare its words sit midway between the menu and its
-   foot. A 730px screen has just room: the panel's top is 24px under the
-   menu. */
+   foot. An 800px screen has room: the panel's top is 36px under the menu. */
 .jr-live .jr-sec.jr-else {
   padding-block: 96px 24px;
 }
 
-/* A screen under 728px, the two's height (a 1366 x 768 laptop shows about
-   650px): the rows, the sheet and the footer draw in a little, so the two
-   still share the last screen down to 650px. Left as they were, the first
-   row ended under the menu. */
-@media (min-width: 1200px) and (max-height: 727px) {
+/* A screen under 800px (a 1366 x 768 laptop shows about 650px): the rows,
+   the sheet and the footer draw in a little, so the two still share the
+   last screen down to 650px. Left as they were, the first row ended under
+   the menu from 760px down. Under 1024px wide the panel's lines wrap and
+   the two are taller than a short screen whatever is drawn in. */
+@media (min-width: 1024px) and (max-height: 799px) {
   .jr-live .jr-sec.jr-else {
     padding-block: 84px 16px;
   }
@@ -2492,7 +2824,20 @@ html.js .jr-navitem--theme {
 
   .jr-live .jr-foot-in {
     row-gap: 10px;
-    padding-block: 12px 10px;
+    padding-block: 16px 14px;
+  }
+}
+
+/* Under 720px the card draws in further, its keys to 44px. */
+@media (min-width: 1024px) and (max-height: 719px) {
+  .jr-live .jr-foot-in {
+    row-gap: 8px;
+    padding-block: 10px 8px;
+  }
+
+  .jr-live .jr-reach-key,
+  .jr-live .jr-download {
+    min-height: 44px;
   }
 }
 

@@ -10,8 +10,7 @@
  *   drifting, they covered their own last lines before those came up to be
  *   read, and a sheet under a screen tall sank clear of the next one's edge,
  *   leaving bare ground under the menu's night glass.
- * - The menu squeezes as each sheet's edge passes under it, and turns to
- *   night glass over the cobalt sheet.
+ * - The menu turns to night glass over the cobalt sheet.
  * - A section's name lights as it comes up to the middle of the screen, as
  *   Beyond the day job's title does on Home, and About's Read more rows light
  *   as Beyond's rows do. Nothing on the first screen lights: it would be
@@ -26,7 +25,7 @@
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { LAND, SWAY, pageTop, type Box, type Ease, type Range } from './scroll';
+import { LAND, pageTop, type Box, type Ease, type Range } from './scroll';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,12 +37,11 @@ function start(page: HTMLElement): void {
   mm.add(
     {
       motion: '(prefers-reduced-motion: no-preference)',
-      narrow: '(max-width: 720px)',
     },
     (context) => {
-      const { motion, narrow } = context.conditions as Record<'motion' | 'narrow', boolean>;
+      const { motion } = context.conditions as Record<'motion', boolean>;
       if (!motion) return;
-      return live(page, narrow);
+      return live(page);
     },
   );
 
@@ -51,15 +49,14 @@ function start(page: HTMLElement): void {
   void document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
 
-function live(page: HTMLElement, narrow: boolean): (() => void) | undefined {
+function live(page: HTMLElement): (() => void) | undefined {
   const one = <T extends Element = HTMLElement>(selector: string) => page.querySelector<T>(selector);
   const all = <T extends Element = HTMLElement>(selector: string) => Array.from(page.querySelectorAll<T>(selector));
 
   const probe = one('.jr-probe-screen');
   const top = one('.jr-top');
-  const nav = one('.jr-nav');
   // Markup missing: stay static rather than half-animated.
-  if (!probe || !top || !nav) return undefined;
+  if (!probe || !top) return undefined;
 
   // The sheets, in page order: each lies over the one before.
   const sheets = all('.pg-sec');
@@ -151,17 +148,6 @@ function live(page: HTMLElement, narrow: boolean): (() => void) | undefined {
     if (after) drive(top, { '--jr-off': 0 }, { '--jr-off': 1 }, passing(after));
   }
 
-  // A squeeze as each sheet's edge passes under it; journey.css has four.
-  sheets.slice(0, 4).forEach((sheet, i) => {
-    const dial = `--jr-sq${i + 1}`;
-    scrubbed(() => {
-      const to = Math.min(cover(box(sheet), 0, screen + 20), last());
-      return [to - 190, to];
-    })
-      .fromTo(nav, { [dial]: 0 }, { [dial]: 1, duration: 0.45, ease: SWAY })
-      .fromTo(nav, { [dial]: 1 }, { [dial]: 0, duration: 0.55, ease: SWAY, immediateRender: false });
-  });
-
   /* ---- the sheets ----------------------------------------------------- */
 
   // Each sheet dims a breath as the next rises over it (pages.css sets how far).
@@ -247,7 +233,7 @@ function live(page: HTMLElement, narrow: boolean): (() => void) | undefined {
     return [Math.min(from, to - 70), to];
   };
 
-  for (const part of all('.jr-foot .jr-row, .jr-foot .jr-cv, .jr-foot .jr-copyright')) {
+  for (const part of all('.jr-foot .jr-reach, .jr-foot .jr-row, .jr-foot .jr-cv, .jr-foot .jr-copyright')) {
     drive(part, { y: 24 }, { y: 0 }, rising(part), LAND);
   }
 
@@ -262,15 +248,7 @@ function live(page: HTMLElement, narrow: boolean): (() => void) | undefined {
   };
 
   const socials = one('.jr-socials');
-  const brokers = one('.jr-brokers');
-  if (socials && brokers) {
-    if (narrow) {
-      pop(all('.jr-socials > li'), rising(socials));
-      pop(all('.jr-brokers > li'), rising(brokers));
-    } else {
-      pop(all('.jr-socials > li, .jr-brokers > li'), rising(socials));
-    }
-  }
+  if (socials) pop(all('.jr-socials > li'), rising(socials));
 
   return () => {
     ScrollTrigger.removeEventListener('refreshInit', measure);

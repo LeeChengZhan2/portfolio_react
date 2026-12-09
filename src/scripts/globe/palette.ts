@@ -3,10 +3,10 @@
  *
  * Nothing here is a constant. Every element steps a fixed *perceptual* distance
  * from whatever is painted behind the canvas toward the page's text colour, in
- * OKLab. That is what lets one globe sit correctly in all nine themes: on
- * Classic the sea is a light grey, on Sepia a warm tan, in dark a lift off
- * near-black — and in dark the ramp inverts on its own, because the colour it
- * walks toward is now the light one.
+ * OKLab. That is what lets one globe sit correctly in every theme: on Soft
+ * gray the sea is a light grey, in dark a lift off near-black — and in dark
+ * the ramp inverts on its own, because the colour it walks toward is now the
+ * light one.
  *
  * OKLab and not hex arithmetic: sRGB gamma compresses the bottom of the range,
  * so equal hex steps are not equal visual steps down there. This is the same
