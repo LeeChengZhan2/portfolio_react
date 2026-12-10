@@ -1,11 +1,17 @@
 ---
 /**
- * A section of the /preview pages after Home: a sheet of the ground with
- * Home's rounded top, its name on the left and its content on the right, in
- * the columns How I got here and Beyond the day job use on Home. Each sheet
- * lies over the one before it, so each is given its layer, one more than the
- * sheet before. Its name's words sit in one inline span, so the ink can light
- * them (inner.ts).
+ * A section of the /preview pages after Home: its name on the left and its
+ * content on the right, in the columns How I got here and Beyond the day job
+ * use on Home. Sections follow one another on the ground, each under a rule
+ * (pages.css); only the cobalt one and the one after it keep Home's rounded
+ * top and lie over the section before, so each is given its layer, one more
+ * than the section before. Its name's words sit in one inline span, so the
+ * ink can light them (inner.ts).
+ *
+ * The name sits in a cell of its own, as tall as the content beside it, so it
+ * can stay in view while the content is read (pages.css): a long panel would
+ * otherwise leave a screen of empty column under its name. inner.ts measures
+ * the cell, whose place does not move as the name does.
  */
 interface Props {
   /** The name's id, which labels the section. */
@@ -22,7 +28,7 @@ const { id, title, layer, tone = 'ice', element: Element = 'section' } = Astro.p
 
 <Element class:list={['jr-sheet jr-sec pg-sec', { 'pg-journey': tone === 'cobalt' }]} style={`z-index: ${layer}`} aria-labelledby={id}>
   <div class="jr-wrap pg-grid">
-    <h2 class="pg-h2" id={id}><span class="jr-ink">{title}</span></h2>
+    <div class="pg-side"><h2 class="pg-h2" id={id}><span class="jr-ink">{title}</span></h2></div>
     <div class="pg-body"><slot /></div>
   </div>
   <div class="jr-veil" aria-hidden="true"></div>

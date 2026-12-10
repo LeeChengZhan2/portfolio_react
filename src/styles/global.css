@@ -149,6 +149,43 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Corners
+
+   A rounded rectangle has the continuous corner Apple draws, not a circle's:
+   `corner-shape: squircle` eases the bend in from the edge, where a circle's
+   arc starts at full curvature all at once. Circles and pills keep `round`,
+   as Apple keeps them; they need nothing written.
+
+   A squircle hugs its corner more closely than a circle of the same radius,
+   so its radius is multiplied by --corner-scale: 1.72 cuts off the same area
+   as the circle did (Chrome draws the squircle as x^4 + y^4 = 1). The scale
+   is 1 wherever `corner-shape` is unknown (Safari and Firefox, Dec 2026), so
+   those browsers draw exactly the corners they drew before.
+
+   The radius and the shape always go together, in one rule:
+     border-radius: calc(1rem * var(--corner-scale));
+     corner-shape: squircle;
+   or the squircle-* utility below, which is both. A scaled radius without the
+   shape is an over-round circle in Chrome. A layer that copies its parent's
+   radius (`border-radius: inherit`) copies the shape too.
+--------------------------------------------------------------------------- */
+:root {
+  --corner-scale: 1;
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    --corner-scale: 1.72;
+  }
+}
+
+/* The squircle twin of Tailwind's radius scale: squircle-xl is 0.75rem. */
+@utility squircle-* {
+  border-radius: calc(--value(--radius-*) * var(--corner-scale));
+  corner-shape: squircle;
+}
+
+/* ---------------------------------------------------------------------------
    Light is one palette, Soft gray: the `@theme static` values above, with no
    class on <html>. Classic, the original white theme, was the other until the
    author removed it on 9 Dec 2026; six tinted palettes went on 3 Dec.
@@ -228,8 +265,17 @@
    position and produces stuttering. Lenis is the only smooth-scroll layer.
    See CLAUDE.md § Animation rules. */
 
+/* No page scrollbar on any page: the author's call (10 Dec). Wheel, keys,
+   touch and Lenis still scroll; only the bar is gone, which on Windows was a
+   grey strip down the right edge. scrollbar-width covers Chrome, Firefox and
+   Safari 18.2+; the pseudo-element covers older Safari. */
 html {
   -webkit-text-size-adjust: 100%;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -288,7 +334,8 @@ html.lenis body {
   padding: 0.5rem 0.875rem;
   overflow: visible;
   clip-path: none;
-  border-radius: 0.5rem;
+  border-radius: calc(0.5rem * var(--corner-scale));
+  corner-shape: squircle;
   background: var(--color-surface);
   color: var(--color-fg);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);

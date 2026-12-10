@@ -178,7 +178,7 @@ const description = data.summary ?? [where, dates].filter(Boolean).join(' · ');
   }
 
   .cover {
-    @apply mb-10 overflow-hidden rounded-2xl bg-surface-2;
+    @apply mb-10 overflow-hidden squircle-2xl bg-surface-2;
   }
 
   .cover__image {
@@ -226,7 +226,7 @@ const description = data.summary ?? [where, dates].filter(Boolean).join(' · ');
   }
 
   .shot__image {
-    @apply aspect-[4/3] w-full rounded-xl bg-surface-2 object-cover;
+    @apply aspect-[4/3] w-full squircle-xl bg-surface-2 object-cover;
   }
 
   .shot__caption {
@@ -238,7 +238,7 @@ const description = data.summary ?? [where, dates].filter(Boolean).join(' · ');
   }
 
   .pager__link {
-    @apply flex flex-col gap-1 rounded-xl border border-line p-4 transition-colors hover:border-accent/40;
+    @apply flex flex-col gap-1 squircle-xl border border-line p-4 transition-colors hover:border-accent/40;
   }
 
   .pager__link--next {

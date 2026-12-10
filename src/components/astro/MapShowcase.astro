@@ -743,7 +743,8 @@ const payload = {
     transform: translateX(-50%);
     width: min(calc(100vw - 2rem), 104rem);
     height: var(--xp-stage-h);
-    border-radius: var(--xp-radius);
+    border-radius: calc(var(--xp-radius) * var(--corner-scale));
+    corner-shape: squircle;
     overflow: hidden;
     background: var(--color-band);
     border: 1px solid var(--color-line);
@@ -1003,7 +1004,8 @@ const payload = {
     display: block;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    border-radius: 1rem;
+    border-radius: calc(1rem * var(--corner-scale));
+    corner-shape: squircle;
     border: 1px solid var(--color-line);
     background: var(--color-surface);
     transition:
@@ -1214,7 +1216,8 @@ const payload = {
     width: 100%;
     aspect-ratio: 1;
     overflow: hidden;
-    border-radius: 0.75rem;
+    border-radius: calc(0.75rem * var(--corner-scale));
+    corner-shape: squircle;
     border: 1px solid var(--color-line);
     background: var(--color-surface);
     cursor: pointer;
@@ -1678,7 +1681,8 @@ const payload = {
     right: -0.3rem;
     width: 16rem;
     padding: 1rem 1.1rem 0.9rem;
-    border-radius: 1rem;
+    border-radius: calc(1rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     box-shadow: var(--xp-shadow-lg);
@@ -1767,7 +1771,8 @@ const payload = {
     min-width: 1.2rem;
     padding: 0 0.25rem;
     border: 1px solid var(--color-line-strong);
-    border-radius: 0.3rem;
+    border-radius: calc(0.3rem * var(--corner-scale));
+    corner-shape: squircle;
     font-family: var(--xp-mono);
     font-size: 0.66rem;
     text-align: center;
@@ -1961,7 +1966,8 @@ const payload = {
     margin: 1.25rem 0 0;
     overflow: hidden;
     border: 1px solid var(--color-line);
-    border-radius: 0.9rem;
+    border-radius: calc(0.9rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-line);
   }
 
@@ -2136,7 +2142,8 @@ const payload = {
     top: -0.35rem;
     translate: -50% -100%;
     padding: 0.2rem 0.45rem;
-    border-radius: 0.35rem;
+    border-radius: calc(0.35rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-invert);
     color: var(--color-on-invert);
     font-family: var(--xp-mono);
@@ -2165,7 +2172,8 @@ const payload = {
     bottom: 1.5rem;
     width: min(25rem, calc(100% - 3rem));
     padding: 1.1rem 1.2rem 0.85rem;
-    border-radius: 1rem;
+    border-radius: calc(1rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     box-shadow: var(--xp-shadow-lg);
@@ -2242,7 +2250,8 @@ const payload = {
     translate: -50% 0;
     width: min(34rem, calc(100% - 3rem));
     padding: 0.95rem 1.1rem 0.75rem;
-    border-radius: 1rem;
+    border-radius: calc(1rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     box-shadow: var(--xp-shadow-lg);
@@ -2391,7 +2400,8 @@ const payload = {
     gap: 0.9rem;
     height: var(--xp-chrono-h);
     padding: 0 1rem 0 0.75rem;
-    border-radius: 1rem 1rem 0 0;
+    border-radius: calc(1rem * var(--corner-scale)) calc(1rem * var(--corner-scale)) 0 0;
+    corner-shape: squircle;
     background: color-mix(in oklab, var(--color-surface) 94%, transparent);
     border: 1px solid var(--color-line);
     border-bottom: 0;
@@ -2980,7 +2990,8 @@ const payload = {
       height: min(68svh, 34rem);
       min-height: 24rem;
       overflow: hidden;
-      border-radius: 1.1rem;
+      border-radius: calc(1.1rem * var(--corner-scale));
+      corner-shape: squircle;
       border: 1px solid var(--color-line);
       background: var(--color-band);
     }
@@ -2991,7 +3002,8 @@ const payload = {
       top: 0.6rem;
       right: 0.6rem;
       flex-direction: column;
-      border-radius: 1.2rem;
+      border-radius: calc(1.2rem * var(--corner-scale));
+      corner-shape: squircle;
     }
 
     .xp-controls__rule {
@@ -3002,7 +3014,8 @@ const payload = {
 
     .xp-seg {
       flex-direction: column;
-      border-radius: 1rem;
+      border-radius: calc(1rem * var(--corner-scale));
+      corner-shape: squircle;
     }
 
     .xp-seg button span {
@@ -3046,7 +3059,8 @@ const payload = {
       height: var(--xp-sheet-h, 9rem);
       border-left: 0;
       border-top: 1px solid var(--color-line);
-      border-radius: 1.1rem 1.1rem 0 0;
+      border-radius: calc(1.1rem * var(--corner-scale)) calc(1.1rem * var(--corner-scale)) 0 0;
+      corner-shape: squircle;
       box-shadow: 0 -18px 40px -28px rgb(0 0 0 / 0.45);
       transition: height 0.28s var(--xp-ease);
       animation: xp-sheet 0.3s var(--xp-ease);

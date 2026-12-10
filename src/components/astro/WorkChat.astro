@@ -34,7 +34,7 @@ const { messages, label = 'Example chat' } = Astro.props;
   /* Values only this component uses are plain declarations, so they stay out
      of the shared stylesheet (see WorkHighlights.astro). */
   .chat {
-    @apply mb-12 rounded-2xl border border-line bg-surface p-4;
+    @apply mb-12 squircle-2xl border border-line bg-surface p-4;
   }
 
   @media (width >= 40rem) {
@@ -53,7 +53,7 @@ const { messages, label = 'Example chat' } = Astro.props;
   }
 
   .msg {
-    @apply rounded-2xl py-2 text-sm leading-snug;
+    @apply squircle-2xl py-2 text-sm leading-snug;
     max-width: 85%;
     padding-inline: 0.875rem;
   }
@@ -61,11 +61,11 @@ const { messages, label = 'Example chat' } = Astro.props;
   .msg--user {
     @apply bg-accent text-on-invert;
     align-self: flex-end;
-    border-bottom-right-radius: 0.375rem;
+    border-bottom-right-radius: calc(0.375rem * var(--corner-scale));
   }
 
   .msg--agent {
     @apply self-start bg-surface-2 text-fg;
-    border-bottom-left-radius: 0.375rem;
+    border-bottom-left-radius: calc(0.375rem * var(--corner-scale));
   }
 </style>

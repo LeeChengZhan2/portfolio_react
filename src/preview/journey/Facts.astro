@@ -1,0 +1,66 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatYears } from '../../lib/content';
+import { SYMBOLS, SYMBOL_VIEWBOX } from './icons';
+
+type Data = CollectionEntry<'work'>['data'];
+
+interface Props {
+  data: Data;
+}
+
+const { data } = Astro.props;
+const { showcase } = data;
+
+// "Primustech Pte. Ltd, Singapore": the company, and the place where the
+// entry gives one. Self-directed work has neither.
+const where = [data.company, showcase?.location].filter(Boolean).join(', ');
+const years = data.current ? `${data.year} – present` : formatYears(data);
+// "aibe.now" from "https://aibe.now/": the key names the site by its host,
+// so its words cannot disagree with the link.
+const siteLabel = data.site ? new URL(data.site).host.replace(/^www\./, '') : '';
+const groups = showcase?.tech ?? [];
+const hasStack = groups.length > 0 || data.stack.length > 0;
+---
+
+{/*
+  A work entry at a glance: one white panel on the opening, beside the
+  summary. When, the role and who it was for, in the order a card on Work
+  and a stop on Home read, each self-evident, so none carries a label; the
+  product's own site, as the panel's one key; then the stack, under its
+  name. A showcase entry groups its stack under plain words ("Databases:
+  ClickHouse, FalkorDB"), so a reader who does not know a name still sees
+  what it is for. The names are joined by commas, as a CV lists them.
+*/}
+<div class="pg-facts">
+  <p class="pg-period">{years}</p>
+  <p class="pg-role">{data.role}</p>
+  {where && <p class="pg-where">{where}</p>}
+  {
+    data.site && (
+      <a class="pg-key pg-key--cobalt pg-visit" href={data.site} target="_blank" rel="noopener noreferrer">
+        Visit {siteLabel}
+        <svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.outward} /></svg>
+      </a>
+    )
+  }
+  {
+    hasStack && (
+      <div class="pg-facts-stack">
+        <h2 class="pg-facts-head">Stack</h2>
+        {groups.length > 0 ? (
+          <dl class="pg-tech">
+            {groups.map((row) => (
+              <div>
+                <dt>{row.group}</dt>
+                <dd>{row.items.join(', ')}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p class="pg-tech-list">{data.stack.join(', ')}</p>
+        )}
+      </div>
+    )
+  }
+</div>

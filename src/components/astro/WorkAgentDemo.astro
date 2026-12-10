@@ -251,7 +251,8 @@ const SPARKLES =
     gap: 1rem;
     padding: 1.25rem;
     border: 1px solid var(--color-line);
-    border-radius: 1.25rem;
+    border-radius: calc(1.25rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-surface);
   }
 
@@ -407,7 +408,8 @@ const SPARKLES =
     margin: 0;
     overflow: hidden;
     border: 1px solid var(--color-line);
-    border-radius: 1rem;
+    border-radius: calc(1rem * var(--corner-scale));
+    corner-shape: squircle;
     background-color: var(--chat-bg);
     background-image: var(--chat-wallpaper);
     background-size: var(--chat-wallpaper-size);
@@ -583,7 +585,8 @@ const SPARKLES =
     position: relative;
     margin: 0;
     padding: 0.4375rem 0.6875rem 0.375rem;
-    border-radius: 0.875rem;
+    border-radius: calc(0.875rem * var(--corner-scale));
+    corner-shape: squircle;
     font-size: 0.875rem;
     line-height: 1.4;
     box-shadow: 0 1px 1px rgb(0 0 0 / 0.08);
@@ -733,7 +736,8 @@ const SPARKLES =
     min-width: 7.5rem;
     height: 5.625rem;
     margin: -0.125rem -0.3125rem 0.375rem;
-    border-radius: 0.625rem;
+    border-radius: calc(0.625rem * var(--corner-scale));
+    corner-shape: squircle;
     background: linear-gradient(
       150deg,
       color-mix(in oklab, var(--color-fg) 30%, var(--color-surface)),
@@ -743,7 +747,8 @@ const SPARKLES =
 
   .ag__photo span {
     padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
+    border-radius: calc(0.25rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-surface);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
     color: var(--color-fg);
@@ -761,7 +766,8 @@ const SPARKLES =
   .ag__replies span {
     flex: 1 1 0;
     padding: 0.375rem 0.75rem;
-    border-radius: 0.75rem;
+    border-radius: calc(0.75rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--chat-in);
     box-shadow: 0 1px 1px rgb(0 0 0 / 0.08);
     color: var(--chat-button);

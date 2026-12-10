@@ -1,0 +1,87 @@
+---
+import { toPreview } from './links';
+
+/**
+ * The body of an About section or a work entry: its markdown, on one sheet,
+ * set with hanging heads. Each part's heading stands in the left column and
+ * stays in view while its part is read; the words run in the right column,
+ * the columns every sheet uses. What comes before the first heading opens
+ * the sheet, in the right column with nothing beside it.
+ *
+ * One sheet, not one per heading: a sheet's edge marks the page's own parts
+ * (its opening, its body, the way on), and an edge at every heading made a
+ * short essay read as five unrelated sections.
+ *
+ * The markdown arrives as HTML and is cut at each h2, at build time. Its
+ * links go to the preview's own pages and its HTML comments, private notes on
+ * the live pages, are dropped (as Relink.astro does). `before` and `after`
+ * hold anything that belongs in the right column above the opening or under
+ * the last part.
+ */
+interface Props {
+  /** One more than the sheet before it. */
+  layer: number;
+  /** Names the sheet for a screen reader: it has no heading of its own. */
+  label: string;
+}
+
+const { layer, label } = Astro.props;
+
+const html = (await Astro.slots.render('default'))
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/href="(\/[^"]*)"/g, (_, href: string) => `href="${toPreview(href)}"`);
+
+const pieces = html.split(/(?=<h2[\s>])/);
+const opening = pieces[0].startsWith('<h2') ? '' : (pieces.shift() ?? '');
+const parts = pieces.map((piece, i) => {
+  const match = /^<h2([^>]*)>([\s\S]*?)<\/h2>([\s\S]*)$/.exec(piece);
+  if (!match) throw new Error(`Essay: part ${i + 1} of "${label}" does not start with a whole h2.`);
+  const id = /\bid="([^"]+)"/.exec(match[1])?.[1] ?? `part-${i + 1}`;
+  return { id, head: match[2], body: match[3] };
+});
+
+// Rendered first, because a page passes these slots inside a condition, and
+// Astro counts such a slot as given even when its condition is false.
+const before = Astro.slots.has('before') ? (await Astro.slots.render('before')).trim() : '';
+const after = Astro.slots.has('after') ? (await Astro.slots.render('after')).trim() : '';
+---
+
+<section class="jr-sheet jr-sec pg-sec pg-essay" style={`z-index: ${layer}`} aria-label={label}>
+  <div class="jr-wrap">
+    {
+      before && (
+        <div class="pg-grid pg-part">
+          <div class="pg-side" />
+          <div class="pg-text" set:html={before} />
+        </div>
+      )
+    }
+    {
+      opening.trim() && (
+        <div class="pg-grid pg-part pg-part--opening">
+          <div class="pg-side" />
+          <div class="pg-text" set:html={opening} />
+        </div>
+      )
+    }
+    {
+      parts.map((part) => (
+        <section class="pg-grid pg-part" aria-labelledby={part.id}>
+          <div class="pg-side">
+            <h2 class="pg-head2" id={part.id} set:html={part.head} />
+          </div>
+          <div class="pg-text" set:html={part.body} />
+        </section>
+      ))
+    }
+    {
+      after && (
+        <div class="pg-grid pg-part pg-part--after">
+          <div class="pg-side" />
+          <div class="pg-text" set:html={after} />
+        </div>
+      )
+    }
+  </div>
+  <div class="jr-veil" aria-hidden="true"></div>
+</section>

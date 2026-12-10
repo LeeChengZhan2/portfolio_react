@@ -1,0 +1,20 @@
+---
+import { toPreview } from './links';
+
+/**
+ * Renders what it wraps with every site link turned to the preview's copy of
+ * that page (links.ts), at build time. For HTML this preview does not write
+ * itself: the markdown of the work and About entries, and the site's demo
+ * components on the two showcase pages, which link to the live pages.
+ *
+ * It also drops HTML comments. The entries keep private notes in them, and
+ * on the live pages those notes ship in the page; here they do not. Nothing
+ * with a script or an island goes through this: it is HTML in, HTML out.
+ */
+const html = await Astro.slots.render('default');
+const out = html
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/href="(\/[^"]*)"/g, (_, href: string) => `href="${toPreview(href)}"`);
+---
+
+<Fragment set:html={out} />

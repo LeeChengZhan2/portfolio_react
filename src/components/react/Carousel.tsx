@@ -28,6 +28,8 @@ export interface CarouselItem {
   stack: string[];
   /** Work in flight — draws an accent border and a "Current" badge. */
   current: boolean;
+  /** Where the card goes; `/work/<slug>` when left out. `/preview` passes its own copies. */
+  href?: string;
 }
 
 interface Props {
@@ -79,7 +81,7 @@ const EDGE_FADE =
    raised panel on the page background. Was `bg-gray-50`, which made it the odd
    one out among the four card variants for no stated reason. */
 const CARD_BASE =
-  "flex h-full flex-col gap-2 rounded-2xl border bg-surface p-6 " +
+  "flex h-full flex-col gap-2 squircle-2xl border bg-surface p-6 " +
   "transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-lg";
 
 /* Written as two complete literals rather than a conditional fragment: Tailwind
@@ -192,10 +194,14 @@ export default function Carousel({ items, label, speed = SPEED, hoverTimeScale =
       onFocus={handleFocus}
       onBlur={handleBlur}
       // Before the loop starts — no JS, reduced motion, or pre-hydration — the
-      // row stays natively scrollable so every card is still reachable.
-      // `py-4` keeps the cards' hover shadow out of the clip.
+      // row stays natively scrollable so every card is still reachable, by
+      // touch, trackpad or Tab, with its scrollbar hidden (the author's call:
+      // no scrollbars on the site). `py-4` keeps the cards' hover shadow out
+      // of the clip.
       className={`relative w-full py-4 ${
-        looping ? `overflow-hidden ${EDGE_FADE}` : "overflow-x-auto"
+        looping
+          ? `overflow-hidden ${EDGE_FADE}`
+          : "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       }`}
     >
       <ul className="m-0 flex list-none items-stretch gap-5 p-0" ref={track}>
@@ -212,7 +218,7 @@ export default function Carousel({ items, label, speed = SPEED, hoverTimeScale =
                 aria-hidden={isCopy || undefined}
               >
                 <a
-                  href={`/work/${item.slug}`}
+                  href={item.href ?? `/work/${item.slug}`}
                   className={item.current ? CARD_CURRENT : CARD}
                   tabIndex={isCopy ? -1 : undefined}
                 >
@@ -232,7 +238,7 @@ export default function Carousel({ items, label, speed = SPEED, hoverTimeScale =
                       {item.stack.map((tech) => (
                         <li
                           key={tech}
-                          className="rounded bg-surface-2 px-2 py-0.5 font-mono text-[0.7rem] text-fg-muted"
+                          className="squircle-sm bg-surface-2 px-2 py-0.5 font-mono text-[0.7rem] text-fg-muted"
                         >
                           {tech}
                         </li>

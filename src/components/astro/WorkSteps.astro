@@ -6,9 +6,11 @@ type Built = NonNullable<NonNullable<CollectionEntry<'work'>['data']['showcase']
 
 interface Props {
   steps: Built['steps'];
+  /** The site's fade-up on each text and picture. The /preview pages turn it off: their motion is their own. */
+  reveal?: boolean;
 }
 
-const { steps } = Astro.props;
+const { steps, reveal = true } = Astro.props;
 ---
 
 {/* "My part" as a numbered flow (the author's ask, 24 Nov 2026): what they
@@ -25,14 +27,14 @@ const { steps } = Astro.props;
   {
     steps.map((step, s) => (
       <li class="fl__step">
-        <div class="fl__info" data-reveal="fade-up">
+        <div class="fl__info" data-reveal={reveal ? 'fade-up' : undefined}>
           <span class="fl__num" aria-hidden="true">
             {String(s + 1).padStart(2, '0')}
           </span>
           <h4 class="fl__title">{step.title}</h4>
           <p class="fl__text">{step.text}</p>
         </div>
-        <div class="fl__show" data-reveal="fade-up">
+        <div class="fl__show" data-reveal={reveal ? 'fade-up' : undefined}>
           <WorkShow show={step.show} uid={`s${s}`} />
         </div>
       </li>
@@ -106,7 +108,8 @@ const { steps } = Astro.props;
   .fl__show {
     padding: 1rem;
     border: 1px solid var(--color-line);
-    border-radius: 1.25rem;
+    border-radius: calc(1.25rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-surface);
   }
 

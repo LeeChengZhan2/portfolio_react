@@ -36,7 +36,7 @@ const { value, label } = Astro.props;
      BOTH themes. So they are styled relative to the footer's own tokens rather
      than the page tokens — `text-fg-*` here would be unreadable. */
   .copy__btn {
-    @apply inline-flex h-6 w-6 flex-none items-center justify-center rounded text-footer-fg/60 transition-colors;
+    @apply inline-flex h-6 w-6 flex-none items-center justify-center squircle-sm text-footer-fg/60 transition-colors;
     @apply hover:bg-white/10 hover:text-footer-fg;
   }
 
@@ -45,7 +45,7 @@ const { value, label } = Astro.props;
   }
 
   .copy__status {
-    @apply pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 rounded bg-black/70 px-2 py-0.5 text-xs font-normal whitespace-nowrap;
+    @apply pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 squircle-sm bg-black/70 px-2 py-0.5 text-xs font-normal whitespace-nowrap;
     transform: translateX(-50%);
   }
 

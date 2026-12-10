@@ -1,14 +1,20 @@
 ---
 import { formatYears, getSections, getWork } from '../../lib/content';
 import { CHEVRON, SYMBOLS, SYMBOL_VIEWBOX } from './icons';
+import { toPreview } from './links';
 
 interface Props {
-  /** The preview page this menu is on: its key is the solid one. */
-  current: 'home' | 'about' | 'work';
+  /** The preview page this menu is on, or the page above it: its key is the solid one.
+      None on a page that is none of them (the 404): then no key is solid. */
+  current?: 'home' | 'about' | 'work';
+  /** On a page under that key's page (an About section, a work entry): the key is still
+      solid, and says "the section you are in" rather than "this page". */
+  within?: boolean;
 }
 
-const { current } = Astro.props;
-const here = (page: Props['current']) => (page === current ? { 'aria-current': 'page' as const } : {});
+const { current, within = false } = Astro.props;
+const here = (page: Props['current']) =>
+  page === current ? { 'aria-current': within ? ('true' as const) : ('page' as const) } : {};
 
 const sections = await getSections();
 const work = await getWork();
@@ -22,8 +28,7 @@ const groups = [
 
 {/*
   H's menu: a capsule of four keys, the page you are on the solid one. The
-  keys go to the preview's own pages; the lists still go to the site's
-  About and work pages, which have no preview yet. The two lists open on
+  keys and the lists go to the preview's own pages (links.ts). The two lists open on
   the pointer as in the mock; each also has a chevron key (menu.ts) so a tap or
   a keyboard can open it, since a list that opens on hover alone cannot be
   reached by touch. The last key switches between light and dark, as the
@@ -47,7 +52,7 @@ const groups = [
 <header class="jr-top">
   <nav class="jr-nav" aria-label="Main">
     <span class="jr-highlight" aria-hidden="true"></span>
-    <span class="jr-here" aria-hidden="true"></span>
+    {current && <span class="jr-here" aria-hidden="true"></span>}
     <span class="jr-drop-bg" aria-hidden="true"></span>
     <a class="jr-navlink" href="/preview" {...here('home')}>Home</a>
 
@@ -59,7 +64,7 @@ const groups = [
           {
             sections.map((section) => (
               <li>
-                <a class="jr-drop-row" href={`/about/${section.id}`}>
+                <a class="jr-drop-row" href={toPreview(`/about/${section.id}`)}>
                   <span class="jr-drop-name">{section.data.navLabel}</span>{' '}<span class="jr-drop-sum">{section.data.summary}</span>
                 </a>
               </li>
@@ -81,7 +86,7 @@ const groups = [
                 <ul aria-labelledby={`jr-drop-${group.id}`}>
                   {group.entries.map((entry) => (
                     <li>
-                      <a class="jr-drop-row" href={`/work/${entry.id}`}>
+                      <a class="jr-drop-row" href={toPreview(`/work/${entry.id}`)}>
                         <span class="jr-drop-name">{entry.data.title}</span>{' '}<span class="jr-drop-year">{formatYears(entry.data)}</span>{entry.data.current && ' '}{entry.data.current && <span class="jr-drop-sum">{entry.data.summary}</span>}
                       </a>
                     </li>

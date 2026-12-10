@@ -3,7 +3,8 @@ import Carousel from '../../components/react/Carousel';
 import type { CarouselItem } from '../../components/react/Carousel';
 import { formatYears, getFeaturedWork } from '../../lib/content';
 
-// The same items, built the same way, as the home page passes the island.
+// The same items, built the same way, as the home page passes the island,
+// each card going to the preview's own page for the entry.
 const featured: CarouselItem[] = (await getFeaturedWork()).map((entry) => ({
   slug: entry.id,
   title: entry.data.title,
@@ -11,6 +12,7 @@ const featured: CarouselItem[] = (await getFeaturedWork()).map((entry) => ({
   year: formatYears(entry.data),
   stack: entry.data.stack,
   current: entry.data.current,
+  href: `/preview/work/${entry.id}`,
 }));
 ---
 

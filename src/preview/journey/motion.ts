@@ -442,24 +442,23 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
 
   /* ---- 7. The footer -------------------------------------------------- */
 
-  // The footer's card comes up with the page, under Beyond's foot. Its lines
+  // The footer's card comes up with the page, under Beyond's foot. Its parts
   // rise into place inside it as each comes on at the foot of the screen,
-  // and the keys pop up one after another along theirs. Every range ends by
-  // the end of the page, so the last line, which comes on only at the very
-  // end, starts a little before it is seen. Nothing fades: the card is there
-  // whole, and only its parts move.
+  // and its three large keys pop up one after another.
+  // Every range ends by the end of the page, so the last line, which comes
+  // on only at the very end, starts a little before it is seen. Nothing
+  // fades: the card is there whole, and only its parts move.
   const rising = (part: HTMLElement): Range => () => {
     const from = pageTop(part) - screen;
     const to = Math.min(from + 90, last());
     return [Math.min(from, to - 70), to];
   };
 
-  for (const part of all('.jr-foot .jr-reach, .jr-foot .jr-row, .jr-foot .jr-cv, .jr-foot .jr-copyright')) {
+  for (const part of all('.jr-foot .jr-socials, .jr-foot .jr-details, .jr-foot .jr-copyright')) {
     drive(part, { y: 24 }, { y: 0 }, rising(part), LAND);
   }
 
-  // The keys pop from left to right, past full size and back, in the one line
-  // they keep at every width.
+  // The keys pop in reading order, past full size and back.
   const pop = (keys: HTMLElement[], range: Range) => {
     const tl = scrubbed(range);
     keys.forEach((key, k) => {
@@ -470,8 +469,8 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
     });
   };
 
-  const socials = one('.jr-socials');
-  if (socials) pop(all('.jr-socials > li'), rising(socials));
+  const acts = one('.jr-acts');
+  if (acts) pop(all('.jr-acts > li'), rising(acts));
 
   return () => {
     ScrollTrigger.removeEventListener('refreshInit', measure);

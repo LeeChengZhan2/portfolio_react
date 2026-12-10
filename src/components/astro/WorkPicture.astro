@@ -5,9 +5,11 @@ type Built = NonNullable<NonNullable<CollectionEntry<'work'>['data']['showcase']
 
 interface Props {
   steps: Built['picture'];
+  /** The site's fade-up on each box. The /preview pages turn it off: their motion is their own. */
+  reveal?: boolean;
 }
 
-const { steps } = Astro.props;
+const { steps, reveal = true } = Astro.props;
 
 // Heroicons 24/outline (v2.1.5), inlined like the header's icons.
 const ICONS = {
@@ -30,7 +32,7 @@ const ICONS = {
 <ol class="pic">
   {
     steps.map((step) => (
-      <li class:list={['pic__step', { 'pic__step--mine': step.mine }]} data-reveal="fade-up">
+      <li class:list={['pic__step', { 'pic__step--mine': step.mine }]} data-reveal={reveal ? 'fade-up' : undefined}>
         <div class="pic__top">
           <span class="pic__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -83,7 +85,8 @@ const ICONS = {
     gap: 0.375rem;
     padding: 1.25rem;
     border: 1px solid var(--color-line);
-    border-radius: 1.25rem;
+    border-radius: calc(1.25rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-surface);
   }
 
@@ -132,7 +135,8 @@ const ICONS = {
     place-items: center;
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: 0.75rem;
+    border-radius: calc(0.75rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-surface-2);
     color: var(--color-fg);
   }

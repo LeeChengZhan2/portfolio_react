@@ -11,32 +11,29 @@ const year = new Date().getFullYear();
   Contact's glide down to it ends (contact.ts), as the link's own jump
   would leave it, so Tab goes on into the card.
 
-  The footer is one card, like the menu at the top, there for one job: to
-  let a recruiter reach me in one click (the author's brief). Two tiers: the
-  actions (WhatsApp me and Email me, the large keys, then Download CV), and
-  under a hairline the details (the address and the numbers, one size, with
-  copy keys in case a click cannot open a mail app), the copyright and the
-  small keys. The order here is the order things are read and tabbed
-  through. journey.css places them for each width.
+  The footer is one card, there for one job: to let a recruiter reach me in
+  one click, or take my CV. Those three are its large keys, together at the
+  right, Download CV the one cobalt key; the small keys to my profiles sit
+  at the left of the same row. Under a hairline: the address and the
+  numbers (with copy keys in case a click opens no mail app), and the
+  copyright. The large keys come first here, so they are read and tabbed to
+  first; journey.css places every part for each width.
 */}
 <div id="jr-contact" tabindex="-1"></div>
 <footer class="jr-foot">
   <div class="jr-foot-in">
-    <ul class="jr-reach">
+    <ul class="jr-acts">
       {
         REACH.map((way) => (
           <li>
-            <a class="jr-reach-key" href={way.href} style={`--s: ${way.size}`} {...(way.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><img src={`/assets/icon/${way.icon}`} alt="" width="512" height="512" loading="lazy" decoding="async" />{way.label}</a>
+            <a class="jr-act" href={way.href} style={`--s: ${way.size}`} {...(way.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><span class="jr-act-mark"><img src={`/assets/icon/${way.icon}`} alt="" width="512" height="512" loading="lazy" decoding="async" /></span>{way.label}</a>
           </li>
         ))
       }
+      <li>
+        <a class="jr-act jr-act--cv" href={CV_HREF} download><span class="jr-act-mark"><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.download} /></svg></span>Download CV</a>
+      </li>
     </ul>
-
-    <div class="jr-cv">
-      <a class="jr-download" href={CV_HREF} download><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.download} /></svg>Download CV</a>
-    </div>
-
-    <p class="jr-row jr-details"><span class="jr-num"><span>{EMAIL}</span> <CopyKey value={EMAIL} label="email address" /></span> <span class="jr-phones"><span class="jr-num"><span>SG: {PHONE_SG}</span> <CopyKey value={PHONE_SG} label="Singapore number" /></span> <span class="jr-num"><span>MY: {PHONE_MY}</span> <CopyKey value={PHONE_MY} label="Malaysia number" /></span></span></p>
 
     <ul class="jr-socials">
       {
@@ -60,6 +57,8 @@ const year = new Date().getFullYear();
       }
     </ul>
 
-    <p class="jr-copyright">Copyright &copy; {year} Lee Cheng Zhan. All Rights Reserved.</p>
+    <p class="jr-details"><span class="jr-num"><span>{EMAIL}</span> <CopyKey value={EMAIL} label="email address" /></span> <span class="jr-phones"><span class="jr-num"><span>SG: {PHONE_SG}</span> <CopyKey value={PHONE_SG} label="Singapore number" /></span> <span class="jr-num"><span>MY: {PHONE_MY}</span> <CopyKey value={PHONE_MY} label="Malaysia number" /></span></span></p>
+
+    <p class="jr-copyright"><span>Copyright &copy; {year} Lee Cheng Zhan.</span> <span>All Rights Reserved.</span></p>
   </div>
 </footer>

@@ -612,7 +612,8 @@ const CHEVRON_DOWN = 'm19.5 8.25-7.5 7.5-7.5-7.5';
      headline fact. At 390px the smaller size keeps each group on one line. */
   .sc-chips li {
     padding: 0.1875rem 0.5rem;
-    border-radius: 0.375rem;
+    border-radius: calc(0.375rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-surface-2);
     color: var(--color-fg);
     font-family: var(--font-mono);
@@ -737,7 +738,8 @@ const CHEVRON_DOWN = 'm19.5 8.25-7.5 7.5-7.5-7.5';
     align-items: center;
     gap: 0.5rem 1rem;
     padding: 1.25rem;
-    border-radius: 1.25rem;
+    border-radius: calc(1.25rem * var(--corner-scale));
+    corner-shape: squircle;
     cursor: pointer;
     list-style: none;
   }
@@ -827,7 +829,8 @@ const CHEVRON_DOWN = 'm19.5 8.25-7.5 7.5-7.5-7.5';
 
   .sc-details {
     border: 1px solid var(--color-line);
-    border-radius: 1.25rem;
+    border-radius: calc(1.25rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-surface);
   }
 
@@ -1007,7 +1010,8 @@ const CHEVRON_DOWN = 'm19.5 8.25-7.5 7.5-7.5-7.5';
 
   .sc-action {
     padding: 0.625rem 1.25rem;
-    border-radius: 0.5rem;
+    border-radius: calc(0.5rem * var(--corner-scale));
+    corner-shape: squircle;
     background: var(--color-invert);
     color: var(--color-on-invert);
     font-size: 0.875rem;

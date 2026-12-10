@@ -1,16 +1,17 @@
 /* ===========================================================================
-   The /preview pages after Home: Work (src/pages/preview/work.astro) and
-   About (src/pages/preview/about.astro), drawn in Home's system with one
-   ground. Loaded after journey.css, whose tokens, type scale, sheets, menu,
-   footer and Beyond's panel of rows they use. Nothing here adds a colour, a
-   size or a radius of its own.
+   The /preview pages after Home: Work and About (src/pages/preview/work.astro,
+   about.astro) and the pages under them (work/[slug].astro, about/[slug].astro),
+   drawn in Home's system with one ground. Loaded after journey.css, whose
+   tokens, type scale, sheets, menu, footer and Beyond's panel of rows they
+   use. Nothing here adds a colour, a size or a radius of its own.
 
    Each page opens on the ground with its title at the size of Home's name,
-   then lays its sections over one another as sheets with Home's rounded top:
+   then its sections follow on the same ground, each starting under a rule:
    the section's name on the left, its content on the right, in the 4:7
    columns of How I got here and Beyond the day job. Anything placed on the
    ground is white. Cobalt is About's Career journey only, as it is Home's
-   journey only.
+   journey only, and only there, where the colour changes, does a section
+   keep the shape of Home's sheets.
 
    A plain stylesheet, as journey.css is: Tailwind does not scan .css files.
    ======================================================================== */
@@ -37,10 +38,30 @@
 }
 
 /* ---------------------------------------------------------------------------
-   The sections: sheets of the ground, laid over one another
+   The sections: one after another on the ground, each starting under a rule
+   across the column, nearer the section it starts. A same-grey sheet laid
+   over the one before showed only as its shadow, a smudge rather than an
+   edge. Where the colour changes, into About's cobalt Career journey and out
+   of it, the sheet keeps Home's rounded top, laid over the section before,
+   and the change of colour is the edge: no shadow anywhere.
 --------------------------------------------------------------------------- */
 .pg-sec {
   background: var(--jr-ice);
+}
+
+.jr-sheet.pg-sec {
+  box-shadow: none;
+}
+
+.pg-sec:not(.pg-journey, .pg-journey + .pg-sec) {
+  margin-top: 0;
+  border-radius: 0;
+  padding-top: 0;
+}
+
+.pg-sec:not(.pg-journey, .pg-journey + .pg-sec) > .jr-wrap {
+  padding-top: 72px;
+  border-top: 1px solid var(--jr-rule);
 }
 
 .pg-grid,
@@ -58,6 +79,21 @@
   letter-spacing: -0.026em;
   font-weight: 600;
   text-wrap: balance;
+}
+
+/* The name's cell is as tall as the content beside it, and the name stays
+   in view in it while the content is read, clear of the menu, so the left
+   column always says where you are instead of running empty under a long
+   panel. Beside its content only: over it, below 1140px, it scrolls away. */
+.pg-side {
+  align-self: stretch;
+}
+
+@media (min-width: 1140px) {
+  .pg-side > :is(.pg-h2, .pg-head2) {
+    position: sticky;
+    top: 112px;
+  }
 }
 
 /* Words in the stack and skills: plain, spaced apart, as on Home's cards */
@@ -93,7 +129,8 @@
   height: 100%;
   min-height: 340px;
   padding: 28px 28px 26px;
-  border-radius: var(--jr-r-card);
+  border-radius: calc(var(--jr-r-card) * var(--corner-scale));
+  corner-shape: squircle;
   background: var(--jr-raised);
 }
 
@@ -145,7 +182,8 @@
   display: grid;
   gap: 4px;
   padding: 8px;
-  border-radius: var(--jr-r-box);
+  border-radius: calc(var(--jr-r-box) * var(--corner-scale));
+  corner-shape: squircle;
   background: var(--jr-raised);
 }
 
@@ -156,7 +194,8 @@
   grid-template-columns: 112px minmax(0, 1fr) 24px;
   column-gap: 20px;
   padding: 22px 18px 22px 20px;
-  border-radius: var(--jr-r-row);
+  border-radius: calc(var(--jr-r-row) * var(--corner-scale));
+  corner-shape: squircle;
   transition: background-color 0.2s ease-out;
 }
 
@@ -253,10 +292,12 @@
 }
 
 /* What I work with: one white panel, a hairline between its groups, the
-   skills as plain words */
+   skills as a CV lists them, joined by commas. Set only a space apart, the
+   names of several words ran together ("agentic RAG prompt engineering"). */
 .pg-skills {
   padding: 6px 28px;
-  border-radius: var(--jr-r-box);
+  border-radius: calc(var(--jr-r-box) * var(--corner-scale));
+  corner-shape: squircle;
   background: var(--jr-raised);
 }
 
@@ -279,10 +320,12 @@
   color: var(--jr-slate);
 }
 
-.pg-skills .pg-stack {
-  gap: 6px 18px;
+.pg-skills dd {
   font-size: var(--jr-t-text);
+  line-height: 1.5;
+  font-weight: 500;
   color: var(--jr-ink);
+  text-wrap: pretty;
 }
 
 .pg-note {
@@ -364,6 +407,1398 @@
   text-decoration-color: currentColor;
 }
 
+/* ===========================================================================
+   The pages under Work and About: a work entry (work/[slug].astro) and an
+   About section (about/[slug].astro). The opening is on the ground, where
+   the index pages' is: the way back where their eyebrow is, the title where
+   theirs is, so it does not move as you go in. Then the words on one sheet,
+   with their heads hanging in the left column (Essay.astro).
+   ======================================================================== */
+
+/* ---------------------------------------------------------------------------
+   The way back, in the eyebrow's place and words, with a chevron pointing
+   back; for work still in flight, the Current pill beside it, out of the
+   title. The pill is cobalt, as the footer's one key to keep is.
+--------------------------------------------------------------------------- */
+.pg-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+/* The chevron hangs in the margin, so the word starts on the column's edge
+   as the eyebrow does. */
+.pg-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: -24px;
+  padding: 4px 12px 4px 2px;
+  border-radius: var(--jr-r-pill);
+  color: var(--jr-cobalt-ink);
+  transition: background-color 0.2s ease-out;
+}
+
+.pg-back:hover {
+  background: var(--jr-tint-hover);
+}
+
+.pg-back svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  rotate: 180deg;
+  transition: translate 0.2s ease-out;
+}
+
+.pg-back:hover svg {
+  translate: -2px 0;
+}
+
+.pg-badge {
+  padding: 3px 11px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-cobalt);
+  color: var(--jr-white);
+  font-size: var(--jr-t-tag);
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.pg-kicker + :is(.pg-title, .pg-titled) {
+  margin-top: 14px;
+}
+
+/* ---------------------------------------------------------------------------
+   A work entry's opening: under the title, the summary at the size of a
+   lede and, beside it, the white panel of facts. They swap Home's 4:7 for
+   7:4: here the words lead and the facts stand to one side.
+--------------------------------------------------------------------------- */
+.pg-cover-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  column-gap: 72px;
+  align-items: start;
+  margin-top: 44px;
+}
+
+.pg-summary {
+  font-size: var(--jr-t-lede);
+  line-height: 1.45;
+  color: var(--jr-ink-2);
+  text-wrap: pretty;
+}
+
+.pg-cover--about .pg-summary {
+  max-width: 708px;
+  margin-top: 28px;
+}
+
+.pg-facts {
+  padding: 24px 28px 28px;
+  border-radius: calc(var(--jr-r-box) * var(--corner-scale));
+  corner-shape: squircle;
+  background: var(--jr-raised);
+}
+
+.pg-period {
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--jr-cobalt-ink);
+}
+
+.pg-role {
+  margin-top: 6px;
+  font-size: var(--jr-t-row);
+  line-height: 1.22;
+  letter-spacing: -0.006em;
+  font-weight: 600;
+}
+
+.pg-where {
+  margin-top: 4px;
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--jr-slate);
+}
+
+/* A key, as the footer's are: the key face, or cobalt for the one a page
+   most wants pressed. */
+.pg-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-key);
+  color: var(--jr-on-key);
+  font-size: var(--jr-t-text);
+  line-height: 1;
+  letter-spacing: -0.006em;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--jr-sh-key);
+  transition: background-color 0.2s ease-out, translate 0.2s ease-out;
+}
+
+.pg-key:hover {
+  translate: 0 -2px;
+}
+
+.pg-key--cobalt {
+  background: var(--jr-cobalt);
+  color: var(--jr-white);
+}
+
+.pg-key--cobalt:hover {
+  background: var(--jr-cobalt-2);
+}
+
+.pg-key svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.pg-visit {
+  margin-top: 20px;
+}
+
+.pg-facts-stack {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--jr-hairline);
+}
+
+.pg-facts-head {
+  font-size: var(--jr-t-small);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--jr-slate);
+}
+
+.pg-tech {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pg-tech > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+.pg-tech dt {
+  font-size: var(--jr-t-small);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--jr-slate);
+}
+
+.pg-tech dd,
+.pg-tech-list {
+  font-size: var(--jr-t-small);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--jr-ink);
+  text-wrap: pretty;
+}
+
+.pg-tech-list {
+  margin-top: 8px;
+}
+
+/* What I did, on a showcase's opening: its name set as Stack's is across
+   from it (in cobalt it made the fifth cobalt mark on the first screen), the
+   points as rows between hairlines, each led by its own bold words */
+.pg-did {
+  margin-top: 32px;
+}
+
+.pg-did h2 {
+  font-size: var(--jr-t-small);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--jr-slate);
+}
+
+.pg-did ul {
+  margin-top: 10px;
+  border-bottom: 1px solid var(--jr-hairline);
+}
+
+.pg-did li {
+  padding-block: 11px;
+  border-top: 1px solid var(--jr-hairline);
+  font-size: var(--jr-t-text);
+  line-height: 1.5;
+  color: var(--jr-ink-2);
+  text-wrap: pretty;
+}
+
+.pg-did strong {
+  font-weight: 600;
+  color: var(--jr-ink);
+}
+
+/* An About section's opening: its mark, the one its row has on About and
+   Home, beside the title, so the page answers the row you came from */
+.pg-titled {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.pg-emblem {
+  width: 72px;
+  height: 72px;
+}
+
+.pg-emblem svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* ---------------------------------------------------------------------------
+   The words (Essay.astro): one sheet, each part's head hanging in the left
+   column at the size of Home's sayings, its words in the right, at the
+   measure of About's paragraphs.
+--------------------------------------------------------------------------- */
+.pg-part + .pg-part {
+  margin-top: 80px;
+}
+
+.pg-part--after {
+  margin-top: 88px;
+}
+
+.pg-head2 {
+  font-size: var(--jr-t-say);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.pg-text {
+  color: var(--jr-ink-2);
+}
+
+/* The markdown's own elements, so the keys under the last part keep
+   their own styles */
+.pg-text > :is(p, ul, ol) + :is(p, ul, ol) {
+  margin-top: 18px;
+}
+
+.pg-text > p,
+.pg-text > :is(ul, ol) > li {
+  text-wrap: pretty;
+}
+
+.pg-text > :is(ul, ol) {
+  padding-left: 22px;
+}
+
+.pg-text > ul {
+  list-style: disc;
+}
+
+.pg-text > ol {
+  list-style: decimal;
+}
+
+.pg-text > :is(ul, ol) > li + li {
+  margin-top: 8px;
+}
+
+.pg-text > :is(ul, ol) > li::marker {
+  color: var(--jr-slate);
+}
+
+.pg-text > :is(p, ul, ol) strong {
+  font-weight: 600;
+  color: var(--jr-ink);
+}
+
+.pg-text > h3 {
+  margin-top: 36px;
+  font-size: var(--jr-t-row);
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--jr-ink);
+}
+
+.pg-text > h3 + * {
+  margin-top: 10px;
+}
+
+.pg-text > :is(p, ul, ol) a {
+  color: var(--jr-cobalt-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s ease-out;
+}
+
+.pg-text > :is(p, ul, ol) a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Under the words, the way on: the section before and the one after, as
+   white keys with the section's mark. Next keeps the right-hand place when
+   it is the only one, as a book's next page does. */
+.pg-ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--jr-x-gap);
+}
+
+.pg-way {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 24px;
+  grid-template-areas:
+    'icon dir chev'
+    'icon name chev';
+  align-items: center;
+  column-gap: 16px;
+  padding: 16px 18px 16px 16px;
+  border-radius: calc(var(--jr-r-card) * var(--corner-scale));
+  corner-shape: squircle;
+  background: var(--jr-raised);
+}
+
+.pg-way--prev {
+  grid-column: 1;
+  grid-template-columns: 24px 48px minmax(0, 1fr);
+  grid-template-areas:
+    'chev icon dir'
+    'chev icon name';
+  padding: 16px 16px 16px 14px;
+}
+
+.pg-way--next {
+  grid-column: 2;
+}
+
+.pg-way .jr-cookie {
+  grid-area: icon;
+  width: 48px;
+  height: 48px;
+}
+
+.pg-way .jr-cookie svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pg-way-dir {
+  grid-area: dir;
+  align-self: end;
+  font-size: var(--jr-t-small);
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--jr-slate);
+}
+
+.pg-way-name {
+  grid-area: name;
+  align-self: start;
+  font-size: var(--jr-t-row);
+  line-height: 1.25;
+  letter-spacing: -0.006em;
+  font-weight: 600;
+  transition: color 0.2s ease-out;
+}
+
+.pg-way-chev {
+  grid-area: chev;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  color: var(--jr-slate);
+  transition: translate 0.2s ease-out, color 0.2s ease-out;
+}
+
+.pg-way--prev .pg-way-chev {
+  rotate: 180deg;
+}
+
+.pg-way:hover .pg-way-name,
+.pg-way:hover .pg-way-chev {
+  color: var(--jr-cobalt-ink);
+}
+
+.pg-way--next:hover .pg-way-chev {
+  translate: 3px 0;
+}
+
+.pg-way--prev:hover .pg-way-chev {
+  translate: -3px 0;
+}
+
+/* The 404 (preview/404.astro): shorter than a screen, so its opening grows
+   to keep the footer at the foot, rather than leave the body's lighter
+   ground showing under it. Then the line and the keys under the title. */
+.jr:has(> .pg-lost) {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--jr-screen);
+}
+
+.jr > .pg-lost {
+  flex: 1 0 auto;
+}
+
+.pg-lost .pg-summary {
+  max-width: 708px;
+  margin-top: 28px;
+}
+
+.pg-lost .pg-actions {
+  margin-top: 36px;
+}
+
+/* A work entry's links: the publication and the code in cobalt, the report
+   to keep in the key face */
+.pg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pg-fold + .pg-actions {
+  margin-top: 40px;
+}
+
+/* ---------------------------------------------------------------------------
+   A showcase's sheets after the opening: the name over the content, which
+   takes the whole column, since a row of chats or of the steps' pictures
+   needs it all.
+--------------------------------------------------------------------------- */
+.pg-wide-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.pg-aside {
+  font-size: var(--jr-t-small);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--jr-slate);
+}
+
+.pg-block {
+  margin-top: 64px;
+}
+
+.pg-h2 + .pg-block,
+.pg-wide-head + .pg-block {
+  margin-top: 48px;
+}
+
+.pg-block-name {
+  font-size: var(--jr-t-h3);
+  line-height: 1.22;
+  letter-spacing: -0.017em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.pg-block-name + * {
+  margin-top: 24px;
+}
+
+.pg-block-head {
+  max-width: 708px;
+}
+
+.pg-block-head > .pg-block-text {
+  margin-top: 8px;
+  font-size: var(--jr-t-text);
+  line-height: 1.55;
+  color: var(--jr-ink-2);
+  text-wrap: pretty;
+}
+
+.pg-block-link {
+  margin-top: 12px;
+  font-size: var(--jr-t-text);
+}
+
+/* The chat cards: one to a row, two from 48rem, and from 80rem six tracks,
+   of which a card takes two, or three where it shares its row with one
+   other (WorkAgentDemo.astro sets each card's span). */
+.pg-demos {
+  display: grid;
+  gap: var(--jr-x-gap);
+}
+
+.pg-block-head + .pg-demos {
+  margin-top: 28px;
+}
+
+@media (min-width: 48rem) {
+  .pg-demos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .pg-demos {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   A fold: a white bar on the ground that opens what is under it, which then
+   lies on the ground below it, so white cards are never set on white. The
+   bar holds a title, a line saying what is folded, and a round key whose
+   chevron turns as it opens. The whole team project is one, at the size of
+   a sheet's name.
+--------------------------------------------------------------------------- */
+.pg-fold-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px;
+  grid-template-areas:
+    'title key'
+    'sub key';
+  align-items: center;
+  column-gap: 20px;
+  padding: 22px 22px 22px 28px;
+  border-radius: calc(var(--jr-r-box) * var(--corner-scale));
+  corner-shape: squircle;
+  background: var(--jr-raised);
+  list-style: none;
+  cursor: pointer;
+}
+
+.pg-fold-bar::-webkit-details-marker {
+  display: none;
+}
+
+.pg-fold-title {
+  grid-area: title;
+  font-size: var(--jr-t-h3);
+  line-height: 1.22;
+  letter-spacing: -0.017em;
+  font-weight: 600;
+  text-wrap: balance;
+  transition: color 0.2s ease-out;
+}
+
+.pg-fold-title--big {
+  font-size: var(--jr-t-city);
+  line-height: 1.06;
+  letter-spacing: -0.026em;
+}
+
+.pg-fold-bar:hover .pg-fold-title {
+  color: var(--jr-cobalt-ink);
+}
+
+.pg-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 4px 12px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-ice);
+  color: var(--jr-ink-2);
+  font-size: var(--jr-t-tag);
+  line-height: 1.4;
+  letter-spacing: 0;
+  font-weight: 600;
+  vertical-align: 0.45em;
+}
+
+.pg-fold-sub {
+  grid-area: sub;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin-top: 6px;
+  font-size: var(--jr-t-text);
+  line-height: 1.5;
+  color: var(--jr-slate);
+}
+
+.pg-fold-sub strong {
+  font-weight: 600;
+  color: var(--jr-ink);
+}
+
+.pg-fold-key {
+  grid-area: key;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-ice);
+  color: var(--jr-ink);
+  transition: rotate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pg-fold-key svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pg-fold[open] > .pg-fold-bar .pg-fold-key {
+  rotate: 180deg;
+}
+
+.pg-fold-body {
+  margin-top: var(--jr-x-gap);
+}
+
+/* Opening shows what came: the folded part settles in under the bar. */
+.pg-fold[open] > .pg-fold-body {
+  animation: pg-open 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes pg-open {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+
+/* The whole team project has a sheet of its own, so its bar is the sheet's
+   name, set as every sheet's is, with no panel round it; the sheet is the
+   panel. Its key is a white key on the ice. */
+.pg-platform > .pg-fold-bar {
+  column-gap: 24px;
+  padding: 0;
+  border-radius: calc(var(--jr-r-row) * var(--corner-scale));
+  corner-shape: squircle;
+  background: none;
+}
+
+.pg-platform > .pg-fold-bar .pg-fold-key {
+  width: 48px;
+  height: 48px;
+  background: var(--jr-raised);
+  box-shadow: var(--jr-sh-key);
+}
+
+.pg-platform .pg-tag {
+  background: var(--jr-raised);
+}
+
+.pg-platform .pg-fold-sub {
+  margin-top: 12px;
+}
+
+/* Opened: its line at the size of a saying, the parts of the platform in
+   white panels with the author's own marked, and where it is used and with
+   what. */
+.pg-platform-body {
+  margin-top: 48px;
+}
+
+.pg-headline {
+  max-width: 22em;
+  font-size: var(--jr-t-say);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+/* The line marks a phrase to stress; the face has no italic of its own, and
+   one phrase in colour is the commonest tell there is, so it reads as the
+   rest of the line. */
+.pg-headline em {
+  font-style: normal;
+}
+
+.pg-pnote {
+  margin-top: 14px;
+  font-size: var(--jr-t-text);
+  line-height: 1.5;
+  color: var(--jr-slate);
+}
+
+/* Two to a row, three beside the names' width, so six fill two rows; four
+   stay two to a row rather than leave one alone under three */
+.pg-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--jr-x-gap);
+  margin-top: 36px;
+}
+
+@media (min-width: 1140px) {
+  .pg-groups:not(:has(> :nth-child(4):last-child)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pg-group {
+  padding: 22px 24px 18px;
+  border-radius: calc(var(--jr-r-card) * var(--corner-scale));
+  corner-shape: squircle;
+  background: var(--jr-raised);
+}
+
+.pg-group-name {
+  font-size: var(--jr-t-row);
+  line-height: 1.25;
+  letter-spacing: -0.006em;
+  font-weight: 600;
+}
+
+.pg-group-list {
+  margin-top: 10px;
+}
+
+.pg-group-list li {
+  padding-block: 9px;
+  border-top: 1px solid var(--jr-hairline);
+  font-size: var(--jr-t-small);
+  line-height: 1.5;
+  color: var(--jr-ink-2);
+  text-wrap: pretty;
+}
+
+.pg-mine {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: var(--jr-r-pill);
+  background: color-mix(in oklab, var(--jr-cobalt-ink) 13%, transparent);
+  color: var(--jr-cobalt-ink);
+  font-size: var(--jr-t-tag);
+  line-height: 1.45;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pg-mine--shared {
+  background: var(--jr-tint-icon);
+  color: var(--jr-ink-2);
+}
+
+.pg-extras {
+  display: grid;
+  gap: 10px;
+  margin-top: 32px;
+}
+
+.pg-extras > div {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  column-gap: 20px;
+}
+
+.pg-extras dt {
+  font-size: var(--jr-t-small);
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--jr-slate);
+}
+
+.pg-extras dd {
+  font-size: var(--jr-t-small);
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--jr-ink);
+}
+
+/* ---------------------------------------------------------------------------
+   The site's demo components (the chats, Where it fits, My part), drawn in
+   these pages' tokens: the cobalt for their accent, the white of a card
+   without its outline, and labels in the page's own words rather than small
+   capitals in a typewriter face. Their own styles are scoped, one class and
+   an attribute, so each rule here starts at .jr to outrank them. Code and
+   data (addresses, JSON, the graph's rooms) keep the typewriter face.
+--------------------------------------------------------------------------- */
+.jr .pg-demo {
+  --color-accent: var(--jr-cobalt-ink);
+}
+
+.jr .pg-demo :is(.ag, .pic__step, .fl__show) {
+  border: 0;
+  border-radius: calc(var(--jr-r-card) * var(--corner-scale));
+  corner-shape: squircle;
+  background: var(--jr-raised);
+}
+
+.jr .pg-demo .ag {
+  padding: 22px;
+}
+
+/* Where it fits: this project's box keeps its cobalt frame and tint */
+.jr .pg-demo .pic__step--mine {
+  border: 2px solid var(--jr-cobalt-ink);
+  background: color-mix(in oklab, var(--jr-cobalt-ink) 6%, var(--jr-raised));
+}
+
+.jr .pg-demo :is(.pic__tag, .vz-ex__label) {
+  font-family: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.jr .pg-demo .pic__tag {
+  padding: 2px 10px;
+  font-size: var(--jr-t-tag);
+  font-weight: 600;
+}
+
+.jr .pg-demo .vz-ex__label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Links are their words, without an arrow tacked on */
+.jr .pg-demo .pic__link > span[aria-hidden] {
+  display: none;
+}
+
+/* My part is a sequence, so it keeps its numbers, counted plainly in the
+   page's face rather than zero-padded in a typewriter's */
+.jr .pg-demo .fl {
+  counter-reset: pg-step;
+}
+
+.jr .pg-demo .fl__step {
+  counter-increment: pg-step;
+}
+
+.jr .pg-demo .fl__num {
+  font-family: inherit;
+  font-size: 0;
+}
+
+.jr .pg-demo .fl__num::before {
+  content: counter(pg-step);
+  font-size: var(--jr-t-small);
+  font-weight: 600;
+}
+
+/* ===========================================================================
+   Travel (about/travel/index.astro) and a trip (about/travel/[trip].astro)
+   ======================================================================== */
+
+/* The live page's count, under the summary */
+.pg-count {
+  margin-top: 16px;
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--jr-slate);
+}
+
+/* ---------------------------------------------------------------------------
+   Where I've been: its name and the live page's views switch on one line,
+   then the view showing. The view is a class on <html> (trips-view.ts): Map
+   is trips-map, Compact trips-compact, Gallery neither. Without a script
+   nothing sets one, so the list shows, and the switch, which would do
+   nothing, does not.
+--------------------------------------------------------------------------- */
+.pg-trips-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+
+.pg-views {
+  display: none;
+}
+
+html.js .pg-views {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--jr-r-pill);
+  box-shadow: inset 0 0 0 1px var(--jr-rule);
+}
+
+.pg-view {
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: var(--jr-r-pill);
+  color: var(--jr-slate);
+  font-size: var(--jr-t-small);
+  letter-spacing: -0.006em;
+  font-weight: 500;
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
+}
+
+/* The view showing is a white key, as the current page's is in the menu,
+   lit off <html> so it is right on the first frame */
+.pg-view--gallery,
+html.trips-map .pg-view--map,
+html.trips-compact .pg-view--compact {
+  background: var(--jr-raised);
+  color: var(--jr-ink);
+}
+
+html:is(.trips-map, .trips-compact) .pg-view--gallery {
+  background: none;
+  color: var(--jr-slate);
+}
+
+.pg-views > .pg-view:hover {
+  color: var(--jr-ink);
+}
+
+/* The map view, under the switch, when it is the one chosen */
+.pg-map {
+  display: none;
+  position: relative;
+  z-index: 1;
+  margin-top: 48px;
+}
+
+html.trips-map .pg-map {
+  display: block;
+}
+
+html.trips-map .pg-trips {
+  display: none;
+}
+
+/* Gallery: each trip in the right column, its photo over its words, and the
+   year in the left column beside the first trip of the year, where a
+   section's name stands */
+.pg-trips {
+  display: grid;
+  row-gap: 72px;
+  margin-top: 56px;
+}
+
+.pg-trip {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  column-gap: 72px;
+  align-items: start;
+}
+
+.pg-trip-year {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: var(--jr-t-h3);
+  line-height: 1.22;
+  letter-spacing: -0.017em;
+  font-weight: 600;
+}
+
+.pg-trip-link {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pg-trip-frame {
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--jr-r-box) * var(--corner-scale));
+  corner-shape: squircle;
+  background: var(--jr-raised);
+}
+
+.pg-trip-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.5s ease-out;
+}
+
+.pg-trip-link:hover .pg-trip-img {
+  scale: 1.02;
+}
+
+/* A space held for the photo: ruled, since a plain one reads as an image
+   that failed to load */
+.pg-trip-none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 8px;
+  text-align: center;
+  color: var(--jr-slate);
+  font-size: var(--jr-t-small);
+  font-weight: 500;
+  background-image: repeating-linear-gradient(-45deg, transparent 0 7px, var(--jr-hairline) 7px 8px);
+}
+
+/* The dates over the title, as a Work card's years are; the title comes
+   first in the markup, for a screen reader */
+.pg-trip-cap {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+
+.pg-trip-dates {
+  font-size: var(--jr-t-text);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--jr-cobalt-ink);
+}
+
+.pg-trip-title {
+  font-size: var(--jr-t-h3);
+  line-height: 1.22;
+  letter-spacing: -0.017em;
+  font-weight: 600;
+  text-wrap: balance;
+  transition: color 0.2s ease-out;
+}
+
+.pg-trip-link:hover .pg-trip-title {
+  color: var(--jr-cobalt-ink);
+}
+
+.pg-trip-country {
+  font-weight: 500;
+  color: var(--jr-slate);
+}
+
+.pg-trip-sum {
+  max-width: 62ch;
+  margin-top: 10px;
+  font-size: var(--jr-t-text);
+  line-height: 1.5;
+  color: var(--jr-slate);
+  text-wrap: pretty;
+}
+
+.pg-trip-chips {
+  margin-top: 14px;
+}
+
+/* Compact: the same list as rows between hairlines, a small photo beside
+   the words */
+html.trips-compact .pg-trips {
+  row-gap: 0;
+}
+
+html.trips-compact .pg-trip {
+  padding-bottom: 24px;
+}
+
+html.trips-compact .pg-trip-link {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+html.trips-compact .pg-trip + .pg-trip .pg-trip-link {
+  padding-top: 24px;
+  border-top: 1px solid var(--jr-rule);
+}
+
+/* Level with the words under the hairline beside it */
+html.trips-compact .pg-trip + .pg-trip .pg-trip-year {
+  padding-top: 25px;
+}
+
+html.trips-compact .pg-trip-frame {
+  flex: none;
+  width: 176px;
+  aspect-ratio: 4 / 3;
+  border-radius: calc(var(--jr-r-row) * var(--corner-scale));
+}
+
+html.trips-compact .pg-trip-none {
+  font-size: var(--jr-t-tag);
+}
+
+html.trips-compact .pg-trip-body {
+  flex: 1;
+  min-width: 0;
+}
+
+html.trips-compact .pg-trip-title {
+  font-size: var(--jr-t-row);
+  line-height: 1.25;
+}
+
+/* Below 1140px the year goes over its trip, as a section's name goes over
+   its content, and a hairline runs between whole trips. After the rules
+   above, which these would lose to from earlier in the file. */
+@media (max-width: 1139px) {
+  .pg-trips {
+    max-width: 708px;
+  }
+
+  .pg-trip {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  .pg-trip-year,
+  .pg-trip-link {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  html.trips-compact .pg-trip + .pg-trip {
+    padding-top: 24px;
+    border-top: 1px solid var(--jr-rule);
+  }
+
+  html.trips-compact .pg-trip + .pg-trip .pg-trip-link {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  html.trips-compact .pg-trip + .pg-trip .pg-trip-year {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .pg-count {
+    margin-top: 12px;
+  }
+
+  .pg-trips {
+    row-gap: 48px;
+    margin-top: 40px;
+  }
+
+  .pg-trip-link {
+    gap: 16px;
+  }
+
+  .pg-map {
+    margin-top: 32px;
+  }
+
+  html.trips-compact .pg-trip-link {
+    gap: 16px;
+  }
+
+  html.trips-compact .pg-trip-frame {
+    width: 96px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The map: the live page's MapShowcase as it is, in a white frame as wide as
+   the footer card and with its corner, so the page's two objects match and
+   every word keeps the column. Its colours and words take these pages'
+   tokens, as the demos' do above; nothing it does changes. Its own styles
+   are scoped, a class and an attribute, so each rule here starts at
+   .jr .pg-map to outrank them.
+--------------------------------------------------------------------------- */
+.jr .pg-map .xp {
+  /* The visited places, the chosen route and the reel's bar take the accent
+     in words here; the map reads it off its own section (palette.ts). */
+  --color-accent: var(--jr-cobalt-ink);
+  --xp-radius: 28px;
+  /* Its labels were set in a typewriter face; these pages set labels in
+     their own. */
+  --xp-mono: 'Inter', system-ui, 'Segoe UI', sans-serif;
+}
+
+/* White, as everything placed on the ground is, and flat: the map's colours
+   are worked out from the white behind it */
+.jr .pg-map .xp-stage {
+  border: 0;
+  background: var(--jr-raised);
+  box-shadow: none;
+}
+
+.jr .pg-map .xp-stage:not(:fullscreen) {
+  width: min(1440px, 100% - 48px);
+}
+
+/* The first frame's sphere, drawn off the white as the globe will be */
+.jr .pg-map .xp-ghost__hi {
+  stop-color: color-mix(in oklab, var(--jr-raised) 94%, var(--jr-ink));
+}
+
+.jr .pg-map .xp-ghost__lo {
+  stop-color: color-mix(in oklab, var(--jr-raised) 85%, var(--jr-ink));
+}
+
+/* Labels in words rather than small capitals. The countries on the globe
+   keep their capitals: a map names a country so. */
+.jr .pg-map .xp :is(.xp-status, .xp-reel__hold, .xp-reel__country, .xp-layers__group legend, .xp-sheet__eyebrow, .xp-sheet__label, .xp-figures dt, .xp-caption__place, .xp-hud__clock, .xp-chrono__readout small) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.jr .pg-map .xp :is(.xp-layers__group legend, .xp-sheet__eyebrow, .xp-sheet__label, .xp-figures dt, .xp-caption__place, .xp-hud__clock) {
+  font-size: var(--jr-t-tag);
+  font-weight: 600;
+}
+
+.jr .pg-map .xp :is(.xp-status, .xp-reel__hold) {
+  font-size: var(--jr-t-small);
+  font-weight: 500;
+}
+
+/* The photo's caption, as a card on Work reads: the place at a card title's
+   size, the country over it in the slate */
+.jr .pg-map .xp-reel__place {
+  font-size: var(--jr-t-h3);
+  font-weight: 600;
+  letter-spacing: -0.017em;
+}
+
+.jr .pg-map .xp-reel__country {
+  font-size: var(--jr-t-small);
+  font-weight: 500;
+  color: var(--jr-slate);
+}
+
+/* Where the map goes under the panel (52rem down), the panel lies on the
+   ground, its words on the column's edge, and the map is the white frame:
+   as wide as the footer card, which is 24px in down to 720px and 8px in
+   below it. */
+@media (max-width: 52rem) {
+  .jr .pg-map .xp-stage {
+    background: none;
+  }
+
+  .jr .pg-map .xp-hero {
+    padding-inline: 24px;
+  }
+
+  .jr .pg-map .xp-viewport {
+    border: 0;
+    border-radius: calc(var(--jr-r-box) * var(--corner-scale));
+    corner-shape: squircle;
+    background: var(--jr-raised);
+  }
+}
+
+@media (max-width: 720px) {
+  .jr .pg-map .xp-stage:not(:fullscreen) {
+    width: calc(100% - 16px);
+  }
+
+  .jr .pg-map .xp-hero {
+    padding-inline: 12px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   A trip. Its days take an essay's own subheads, in the ink: the accent is
+   kept for the dates among the facts and for links, and six days in it read
+   as six links. A part that opens on a head starts level with its own head
+   across the gutter, as one opening on words does.
+--------------------------------------------------------------------------- */
+.pg-text > h3:first-child {
+  margin-top: 0;
+}
+
+/* The facts, each under its name in the panel's label column, as Stack's
+   are on a showcase, at the size of the words since they are all the panel
+   holds; the dates in the accent, as a work entry's years are */
+.pg-trip-facts {
+  gap: 12px;
+  margin-top: 0;
+}
+
+.pg-trip-facts :is(dt, dd) {
+  font-size: var(--jr-t-text);
+}
+
+.pg-trip-facts .pg-trip-when {
+  font-weight: 600;
+  color: var(--jr-cobalt-ink);
+}
+
+/* The cover, when there is one, across the column under the opening */
+.pg-shot {
+  margin-top: 56px;
+  overflow: hidden;
+  border-radius: calc(var(--jr-r-box) * var(--corner-scale));
+  corner-shape: squircle;
+  background: var(--jr-raised);
+}
+
+.pg-shot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+/* The photos, two to a row under the words, each captioned with its own
+   description */
+.pg-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px var(--jr-x-gap);
+  margin-top: 16px;
+}
+
+.pg-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: calc(var(--jr-r-card) * var(--corner-scale));
+  corner-shape: squircle;
+  background: var(--jr-raised);
+}
+
+.pg-photos figcaption {
+  margin-top: 10px;
+  font-size: var(--jr-t-small);
+  line-height: 1.5;
+  color: var(--jr-slate);
+  text-wrap: pretty;
+}
+
+/* One to a row on a phone. After the rule above, which it would lose to
+   from earlier in the file. */
+@media (max-width: 720px) {
+  .pg-photos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pg-gallery + .pg-ways {
+  margin-top: 64px;
+}
+
+/* Between trips the keys carry no mark: it would be the same globe on each */
+.pg-way--plain {
+  grid-template-columns: minmax(0, 1fr) 24px;
+  grid-template-areas:
+    'dir chev'
+    'name chev';
+  padding: 18px 18px 18px 24px;
+}
+
+.pg-way--plain.pg-way--prev {
+  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-areas:
+    'chev dir'
+    'chev name';
+  padding: 18px 24px 18px 14px;
+}
+
 /* ---------------------------------------------------------------------------
    Middling widths: below 1140px the cards would be under 300px wide in the
    right-hand column, and the rows' words squeezed beside their years, so each
@@ -390,12 +1825,35 @@
   }
 
   .pg-prose,
-  .pg-stage {
+  .pg-stage,
+  .pg-text,
+  .pg-ways,
+  .pg-facts,
+  .pg-cover-main {
     max-width: 708px;
   }
 
   .pg-row > .pg-sum {
     max-width: 62ch;
+  }
+
+  /* The opening's facts go under the summary; an essay's head over its
+     part, and a part with no head starts without the gap one would leave */
+  .pg-cover-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
+  }
+
+  .pg-side:empty {
+    display: none;
+  }
+
+  .pg-part + .pg-part {
+    margin-top: 64px;
+  }
+
+  .pg-part--after {
+    margin-top: 72px;
   }
 }
 
@@ -405,6 +1863,10 @@
 @media (max-width: 720px) {
   .pg-head {
     padding-block: 120px 80px;
+  }
+
+  .pg-sec:not(.pg-journey, .pg-journey + .pg-sec) > .jr-wrap {
+    padding-top: 48px;
   }
 
   .pg-grid,
@@ -479,11 +1941,105 @@
   .pg-body > .jr-tiles {
     margin-top: 0;
   }
+
+  /* The chevron hangs in the 20px margin and stops short of the screen's
+     edge */
+  .pg-back {
+    margin-left: -20px;
+    padding-left: 0;
+  }
+
+  .pg-cover-grid {
+    row-gap: 28px;
+    margin-top: 28px;
+  }
+
+  .pg-cover--about .pg-summary {
+    margin-top: 20px;
+  }
+
+  .pg-facts {
+    padding: 20px 22px 22px;
+  }
+
+  .pg-did {
+    margin-top: 24px;
+  }
+
+  .pg-titled {
+    gap: 14px;
+  }
+
+  .pg-emblem {
+    width: 52px;
+    height: 52px;
+  }
+
+  .pg-emblem svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pg-part + .pg-part {
+    margin-top: 48px;
+  }
+
+  .pg-part--after {
+    margin-top: 56px;
+  }
+
+  .pg-ways {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .pg-way--prev,
+  .pg-way--next {
+    grid-column: 1;
+  }
+
+  .pg-block {
+    margin-top: 48px;
+  }
+
+  .pg-h2 + .pg-block,
+  .pg-wide-head + .pg-block {
+    margin-top: 32px;
+  }
+
+  .pg-fold-bar {
+    column-gap: 12px;
+    padding: 18px 16px 18px 20px;
+  }
+
+  .pg-platform-body {
+    margin-top: 36px;
+  }
+
+  .pg-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pg-group {
+    padding: 18px 20px 14px;
+  }
+
+  .pg-extras > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .jr :is(.pg-card-title, .pg-row, .pg-what, .pg-chev, .pg-prose a, .pg-note a, .pg-stage a) {
     transition: none;
+  }
+
+  .jr :is(.pg-back, .pg-back svg, .pg-key, .pg-way-name, .pg-way-chev, .pg-text > :is(p, ul, ol) a, .pg-fold-title, .pg-fold-key) {
+    transition: none;
+  }
+
+  .jr .pg-fold[open] > .pg-fold-body {
+    animation: none;
   }
 }
 
@@ -491,9 +2047,10 @@
    Live: inner.ts drives these. Without .jr-live none of it applies.
    ======================================================================== */
 
-/* Each sheet dims under the next as it rises over it, only a breath, as
-   Home's Selected work does. These sheets are read up to the moment they are
-   covered, the cobalt too, so none takes Home's deeper night. */
+/* A sheet dims under the next as it rises over it, only a breath, as Home's
+   Selected work does: the section before the cobalt, and the cobalt itself
+   (inner.ts). They are read up to the moment they are covered, so neither
+   takes Home's deeper night. */
 .jr-live .pg-sec > .jr-veil {
   --jr-veil-max: 0.1;
 }

@@ -128,14 +128,14 @@ const chevron = 'm19.5 8.25-7.5 7.5-7.5-7.5';
      with nothing visible to explain it. Right-anchoring cannot overhang —
      the trigger's right edge is inside the viewport by definition. */
   .dropdown {
-    @apply invisible absolute right-0 z-50 mt-2 w-60 translate-y-1 rounded-xl bg-surface/95 p-2 opacity-0 shadow-xl ring-1 ring-line backdrop-blur-md transition-all duration-150;
+    @apply invisible absolute right-0 z-50 mt-2 w-60 translate-y-1 squircle-xl bg-surface/95 p-2 opacity-0 shadow-xl ring-1 ring-line backdrop-blur-md transition-all duration-150;
     @apply sm:right-auto sm:left-1/2 sm:-translate-x-1/2;
     @apply group-hover:visible group-hover:translate-y-0 group-hover:opacity-100;
     @apply group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100;
   }
 
   .dropdown-item {
-    @apply flex items-center gap-2 rounded-md px-3 py-2 text-sm text-fg-body transition-colors;
+    @apply flex items-center gap-2 squircle-md px-3 py-2 text-sm text-fg-body transition-colors;
     @apply hover:bg-surface-2 hover:text-accent focus:bg-surface-2 focus:text-accent;
   }
 

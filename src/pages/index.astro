@@ -129,7 +129,7 @@ const featured: CarouselItem[] = (await getFeaturedWork()).map((entry) => ({
   }
 
   .link-button {
-    @apply mt-2 inline-block rounded-lg bg-invert px-6 py-3 text-sm font-semibold text-on-invert transition-colors hover:bg-accent;
+    @apply mt-2 inline-block squircle-lg bg-invert px-6 py-3 text-sm font-semibold text-on-invert transition-colors hover:bg-accent;
   }
 
   .card-grid {
@@ -141,7 +141,7 @@ const featured: CarouselItem[] = (await getFeaturedWork()).map((entry) => ({
   }
 
   .card {
-    @apply flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface p-6 transition-all duration-300;
+    @apply flex h-full flex-col gap-2 squircle-2xl border border-line bg-surface p-6 transition-all duration-300;
     @apply hover:-translate-y-1 hover:border-accent/40 hover:shadow-lg;
   }
 

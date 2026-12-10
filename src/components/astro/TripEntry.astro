@@ -124,7 +124,7 @@ const dates = formatTripDates(data);
   }
 
   .frame {
-    @apply aspect-[16/9] w-full overflow-hidden rounded-2xl bg-surface-2;
+    @apply aspect-[16/9] w-full overflow-hidden squircle-2xl bg-surface-2;
   }
 
   .frame__image {
@@ -181,7 +181,7 @@ const dates = formatTripDates(data);
   }
 
   .chip {
-    @apply rounded bg-surface-2 px-2 py-0.5 font-mono text-[0.7rem] text-fg-muted;
+    @apply squircle-sm bg-surface-2 px-2 py-0.5 font-mono text-[0.7rem] text-fg-muted;
   }
 
   /* --------------------------------------------------------------- compact  */
@@ -203,7 +203,7 @@ const dates = formatTripDates(data);
   }
 
   :global(html.trips-compact) .frame {
-    @apply aspect-[4/3] w-24 shrink-0 rounded-xl sm:w-44;
+    @apply aspect-[4/3] w-24 shrink-0 squircle-xl sm:w-44;
   }
 
   :global(html.trips-compact) .body {

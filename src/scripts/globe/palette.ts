@@ -125,11 +125,18 @@ export function groundColour(from: HTMLElement): string {
   return '#ffffff';
 }
 
-/** Build every colour the globe uses out of the page's current theme. */
+/**
+ * Build every colour the globe uses out of the page's current theme.
+ *
+ * The tokens are read off the host, not off <html>: a custom property
+ * inherits, so on a page that sets none of its own the two are the same, and
+ * a page that scopes one to the map's section (the /preview travel page sets
+ * its own accent) is obeyed.
+ */
 export function palette(host: HTMLElement): Palette {
-  const root = getComputedStyle(document.documentElement);
-  const fg = token(root, '--color-fg', '#111827');
-  const accent = token(root, '--color-accent', '#002fa7');
+  const styles = getComputedStyle(host);
+  const fg = token(styles, '--color-fg', '#111827');
+  const accent = token(styles, '--color-accent', '#002fa7');
   const ground = groundColour(host);
   const step = (t: number): string => mix(ground, fg, t);
 

@@ -1,0 +1,230 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import WorkAgentDemo from '../../components/astro/WorkAgentDemo.astro';
+import WorkPicture from '../../components/astro/WorkPicture.astro';
+import WorkSteps from '../../components/astro/WorkSteps.astro';
+import Cover from './Cover.astro';
+import Relink from './Relink.astro';
+import { CHEVRON } from './icons';
+import { toPreview } from './links';
+
+type Data = CollectionEntry<'work'>['data'];
+
+interface Props {
+  data: Data;
+  showcase: NonNullable<Data['showcase']>;
+}
+
+const { data, showcase } = Astro.props;
+const { platform, built } = showcase;
+const hasActions = Boolean(data.repo || data.external || data.doc);
+
+// An agent with features gets a block of its own, a card per feature; the
+// rest share one grid, folded under "More agents I built". The grid is two
+// cards to a row, three from 80rem, and no row ends in a hole, as on the
+// live page (WorkShowcase.astro): where a last row of three would be short,
+// the cards left over sit two to a row, half each, and a lone last card of
+// two takes its whole row.
+const agents = showcase.agents ?? [];
+const featureAgents = agents.filter((agent) => agent.features);
+const cardAgents = agents.filter((agent) => agent.examples);
+const spanOf = (i: number, count: number) => {
+  const halves = [0, 4, 2][count % 3];
+  return { half: i >= count - halves, whole: i === count - 1 && count % 2 === 1 };
+};
+
+// "...buildings, *just by asking.*": the odd parts are the accent phrase.
+const headline = platform ? platform.headline.split(/\*([^*]+)\*/) : [];
+
+// Layers as Sheet.astro gives them, one more than the sheet before; the opening is the first layer.
+const sheets = [built && 'built', agents.length > 0 && 'agents', (platform || hasActions) && 'platform'].filter(Boolean);
+const layer = (name: string) => 2 + sheets.indexOf(name);
+---
+
+{/*
+  A showcase entry (frontmatter `showcase`) in the /preview set, in the order
+  the live page keeps (WorkShowcase.astro). The opening is the author's own
+  part: the summary, what they did (the markdown body) and, in the panel
+  beside it, the role, the product's site and the stack. Then a sheet each:
+  What I built (where the project fits, then the author's steps), Agents I
+  built (cards with example chats), and the whole team project, folded.
+
+  The pictures and chats are the live page's own components, drawn here in
+  the preview's tokens (pages.css, "The site's demo components"). Their own
+  fade-ups are off: these pages move only as inner.ts moves them. The chats
+  still play their entrance when a reader switches one.
+
+  Public facts only, as on every work page.
+*/}
+<Cover data={data}>
+  <div class="pg-did"><Relink><slot /></Relink></div>
+</Cover>
+
+{
+  built && (
+    <section class="jr-sheet jr-sec pg-sec pg-wide pg-demo" style={`z-index: ${layer('built')}`} aria-labelledby="pg-built">
+      <div class="jr-wrap">
+        <h2 class="pg-h2" id="pg-built"><span class="jr-ink">What I built</span></h2>
+        <Relink>
+          <div class="pg-block">
+            <h3 class="pg-block-name">Where it fits</h3>
+            <WorkPicture steps={built.picture} reveal={false} />
+          </div>
+          <div class="pg-block">
+            <h3 class="pg-block-name">My part</h3>
+            <WorkSteps steps={built.steps} reveal={false} />
+          </div>
+        </Relink>
+      </div>
+      <div class="jr-veil" aria-hidden="true"></div>
+    </section>
+  )
+}
+
+{
+  agents.length > 0 && (
+    <section class="jr-sheet jr-sec pg-sec pg-wide pg-demo" style={`z-index: ${layer('agents')}`} aria-labelledby="pg-agents">
+      <div class="jr-wrap">
+        <div class="pg-wide-head">
+          <h2 class="pg-h2" id="pg-agents"><span class="jr-ink">Agents I built</span></h2>
+          <p class="pg-aside">Example chats, made-up data</p>
+        </div>
+        {featureAgents.map((agent, a) => {
+          const features = agent.features ?? [];
+          return (
+            <div class="pg-block">
+              <div class="pg-block-head">
+                <h3 class="pg-block-name">{agent.name}</h3>
+                <p class="pg-block-text">{agent.text}</p>
+                {agent.link && (
+                  <a class="jr-button pg-block-link" href={toPreview(agent.link)}>{agent.linkText ?? 'See more'}</a>
+                )}
+              </div>
+              <ul class="pg-demos">
+                {features.map((feature, f) => (
+                  <WorkAgentDemo
+                    name={feature.name}
+                    text={feature.text}
+                    title={agent.name}
+                    examples={feature.examples}
+                    first={feature.channel ?? agent.channel}
+                    uid={`f${a}-${f}`}
+                    reveal={false}
+                    {...spanOf(f, features.length)}
+                  />
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+
+        {cardAgents.length > 0 && (
+          <details class="pg-block pg-fold" open={featureAgents.length === 0}>
+            <summary class="pg-fold-bar">
+              <h3 class="pg-fold-title">{featureAgents.length > 0 ? 'More agents I built' : 'The agents'}</h3>
+              <span class="pg-fold-sub">{cardAgents.map((agent) => agent.name).join(', ')}</span>
+              <span class="pg-fold-key" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </summary>
+            <ul class="pg-demos pg-fold-body">
+              {cardAgents.map((agent, c) => (
+                <WorkAgentDemo
+                  name={agent.name}
+                  text={agent.text}
+                  title={agent.name}
+                  examples={agent.examples ?? []}
+                  first={agent.channel}
+                  uid={`a${c}`}
+                  reveal={false}
+                  {...spanOf(c, cardAgents.length)}
+                />
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+      <div class="jr-veil" aria-hidden="true"></div>
+    </section>
+  )
+}
+
+{
+  (platform || hasActions) && (
+    <section class="jr-sheet jr-sec pg-sec pg-wide" style={`z-index: ${layer('platform')}`} aria-label={platform ? platform.title : 'Links'}>
+      <div class="jr-wrap">
+        {platform && (
+          <details class="pg-fold pg-platform">
+            <summary class="pg-fold-bar">
+              <h2 class="pg-fold-title pg-fold-title--big">{platform.title}{platform.tag && ' '}{platform.tag && <span class="pg-tag">{platform.tag}</span>}</h2>
+              {data.highlights.length > 0 && (
+                <span class="pg-fold-sub">
+                  {data.highlights.map((item) => (
+                    <span>
+                      <strong>{item.value}</strong> {item.label}
+                    </span>
+                  ))}
+                </span>
+              )}
+              <span class="pg-fold-key" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </summary>
+
+            <div class="pg-fold-body pg-platform-body">
+              <p class="pg-headline">{headline.map((part, i) => (i % 2 === 1 ? <em>{part}</em> : part))}</p>
+              {platform.note && <p class="pg-pnote">{platform.note}</p>}
+              <div class="pg-groups">
+                {platform.groups.map((group) => (
+                  <div class="pg-group">
+                    <h3 class="pg-group-name">{group.name}</h3>
+                    <ul class="pg-group-list">
+                      {group.items.map((item) => (
+                        <li>{item.text}{(item.mine || item.shared) && ' '}{item.mine && <span class="pg-mine">Mine</span>}{item.shared && <span class="pg-mine pg-mine--shared">Shared</span>}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              {(platform.channels?.length || platform.tech?.length) && (
+                <dl class="pg-extras">
+                  {platform.channels && platform.channels.length > 0 && (
+                    <div>
+                      <dt>Where people use it</dt>
+                      <dd>{platform.channels.join(', ')}</dd>
+                    </div>
+                  )}
+                  {platform.tech && platform.tech.length > 0 && (
+                    <div>
+                      <dt>Also in the team's stack</dt>
+                      <dd>{platform.tech.join(', ')}</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+            </div>
+          </details>
+        )}
+
+        {hasActions && (
+          <div class="pg-actions">
+            {data.external && (
+              <a class="pg-key pg-key--cobalt" href={data.external} target="_blank" rel="noopener noreferrer">View publication</a>
+            )}
+            {data.repo && (
+              <a class="pg-key pg-key--cobalt" href={data.repo} target="_blank" rel="noopener noreferrer">View on GitHub</a>
+            )}
+            {data.doc && (
+              <a class="pg-key" href={data.doc} download>Download report</a>
+            )}
+          </div>
+        )}
+      </div>
+      <div class="jr-veil" aria-hidden="true"></div>
+    </section>
+  )
+}

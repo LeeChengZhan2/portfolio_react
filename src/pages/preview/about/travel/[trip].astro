@@ -1,0 +1,167 @@
+---
+// A trip in the /preview set: the live /about/travel/<trip> page's content,
+// all of it and nothing else, from the same collection, laid out in Home's
+// system. Its opening is a work entry's (Cover.astro): the way back to
+// Travel, the title, then the summary beside one white panel holding the
+// live page's facts, each under its own name, in its order and its words.
+// The cover photo, when there is one, closes the opening across the column.
+//
+// The words follow on one sheet with hanging heads (Essay.astro), the days
+// as its subheads, in the ink rather than the accent (pages.css, "A trip").
+// The way on is the live page's: the newer trip and the older, plain keys
+// without the section's mark, which would be the same globe on every one.
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import '../../../../preview/journey/journey.css';
+import '../../../../preview/journey/pages.css';
+import interUrl from '../../../../preview/journey/inter-latin.woff2?url';
+import Menu from '../../../../preview/journey/Menu.astro';
+import SlideOptIn from '../../../../preview/journey/SlideOptIn.astro';
+import Essay from '../../../../preview/journey/Essay.astro';
+import Footer from '../../../../preview/journey/Footer.astro';
+import { SYMBOLS, SYMBOL_VIEWBOX } from '../../../../preview/journey/icons';
+import { toPreview } from '../../../../preview/journey/links';
+import { formatTripDates, getTrips, tripDays } from '../../../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const trips = await getTrips();
+  return trips.map((entry, index) => ({
+    params: { trip: entry.id },
+    props: { entry, newer: trips[index - 1], older: trips[index + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, newer, older } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const dates = formatTripDates(data);
+const days = tripDays(data);
+
+// As the live page: the facts when the summary has not been written, since a
+// page with no description is worse than one naming only where and when.
+const where = [data.title, data.country].filter(Boolean).join(', ');
+const description = data.summary ?? [where, dates].filter(Boolean).join(' · ');
+
+const ways = [
+  newer && { dir: 'Newer', trip: newer, side: 'prev' as const },
+  older && { dir: 'Older', trip: older, side: 'next' as const },
+].filter((way) => Boolean(way)) as { dir: string; trip: NonNullable<typeof newer>; side: 'prev' | 'next' }[];
+---
+
+<BaseLayout title={`${data.title} — Travel preview`} description={description} noindex>
+  {/* Inter is these pages' face, served from this site; preloaded so the title is set in it on first paint. */}
+  <link slot="head" rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+  <SlideOptIn slot="head" />
+
+  <div class="jr">
+    {/* One screen as journey.css works it out, for inner.ts to read. */}
+    <div class="jr-probe" aria-hidden="true"><div class="jr-probe-screen"></div></div>
+    <Menu current="about" within />
+
+    <section class="pg-head pg-cover" aria-labelledby="pg-title">
+      <div class="jr-wrap">
+        <p class="pg-kicker">
+          <a class="pg-back" href="/preview/about/travel"><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>Travel</a>
+        </p>
+        <h1 class="pg-title" id="pg-title">{data.title}</h1>
+        <div class="pg-cover-grid">
+          <div class="pg-cover-main">
+            {data.summary && <p class="pg-summary">{data.summary}</p>}
+          </div>
+          <div class="pg-facts">
+            {/* The live page's facts, each under its own name, in its order and its words. */}
+            <dl class="pg-tech pg-trip-facts">
+              <div>
+                <dt>Dates</dt>
+                <dd class="pg-trip-when">{dates ?? 'To confirm'}</dd>
+              </div>
+              <div>
+                <dt>Length</dt>
+                <dd>{days ? `${days} days` : '—'}</dd>
+              </div>
+              {
+                data.country && (
+                  <div>
+                    <dt>Country</dt>
+                    <dd>{data.country}</dd>
+                  </div>
+                )
+              }
+              {
+                data.highlights.length > 0 && (
+                  <div>
+                    <dt>Highlights</dt>
+                    <dd>{data.highlights.join(' · ')}</dd>
+                  </div>
+                )
+              }
+            </dl>
+          </div>
+        </div>
+        {
+          data.cover && (
+            <figure class="pg-shot">
+              <Image
+                src={data.cover}
+                alt={data.coverAlt ?? ''}
+                widths={[640, 1024, 1536, 2048]}
+                sizes="(min-width: 1280px) 1184px, calc(100vw - 40px)"
+                class="pg-shot-img"
+              />
+            </figure>
+          )
+        }
+      </div>
+    </section>
+
+    <Essay layer={2} label={data.title}>
+      <Content />
+      <Fragment slot="after">
+        {
+          data.gallery.length > 0 && (
+            <section class="pg-gallery" aria-labelledby="pg-photos">
+              <h2 class="pg-facts-head" id="pg-photos">Photos</h2>
+              <ul class="pg-photos">
+                {data.gallery.map((photo) => (
+                  <li>
+                    <figure>
+                      <Image src={photo.src} alt={photo.alt} widths={[400, 800]} sizes="(min-width: 1140px) 344px, (min-width: 721px) calc(50vw - 58px), calc(100vw - 40px)" />
+                      {/* The alt is also the caption: one description per photo, written once. */}
+                      <figcaption>{photo.alt}</figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
+          ways.length > 0 && (
+            <nav class="pg-ways" aria-label="Other trips">
+              {ways.map((way) => (
+                <a class={`pg-way pg-way--plain pg-way--${way.side}`} href={toPreview(`/about/travel/${way.trip.id}`)}>
+                  <span class="pg-way-dir">{way.dir}</span>{' '}<span class="pg-way-name">{way.trip.data.title}</span>
+                  <svg class="pg-way-chev" viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>
+                </a>
+              ))}
+            </nav>
+          )
+        }
+      </Fragment>
+    </Essay>
+
+    <Footer />
+  </div>
+</BaseLayout>
+
+<script>
+  // The menu's lists by tap and keyboard, its Contact key, and the scroll
+  // moves. The theme controls and copy keys are driven by the site's own
+  // scripts, which BaseLayout already loads.
+  import '../../../../preview/journey/menu';
+  import '../../../../preview/journey/contact';
+  import '../../../../preview/journey/inner';
+</script>

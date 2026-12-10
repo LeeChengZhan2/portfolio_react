@@ -1,0 +1,54 @@
+---
+// The live 404's words in Home's system, for when the preview replaces the
+// live pages. Until then it is only a page at /preview/404: the server sends
+// the live 404 for a missing address. Its keys go to the preview's pages.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../preview/journey/journey.css';
+import '../../preview/journey/pages.css';
+import interUrl from '../../preview/journey/inter-latin.woff2?url';
+import Menu from '../../preview/journey/Menu.astro';
+import SlideOptIn from '../../preview/journey/SlideOptIn.astro';
+import Footer from '../../preview/journey/Footer.astro';
+---
+
+<BaseLayout title="Page not found" description="That page doesn't exist." noindex>
+  {/* Inter is these pages' face, served from this site; preloaded so the title is set in it on first paint. */}
+  <link slot="head" rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+  <SlideOptIn slot="head" />
+
+  <div class="jr">
+    {/* One screen as journey.css works it out, for inner.ts to read. */}
+    <div class="jr-probe" aria-hidden="true"><div class="jr-probe-screen"></div></div>
+    <Menu />
+
+    {/*
+      The opening alone, where every page's is: the code as the eyebrow, the
+      title at the size of Home's name, the line under it at a lede's size,
+      then the two ways on as keys, the start in cobalt.
+    */}
+    <section class="pg-head pg-lost" aria-labelledby="pg-title">
+      <div class="jr-wrap">
+        <p class="jr-eyebrow">404</p>
+        <h1 class="pg-title" id="pg-title">That page doesn't exist</h1>
+        <p class="pg-summary">
+          The link may be out of date, or the page may have moved. Try the work index or head back to the start.
+        </p>
+        <div class="pg-actions">
+          <a class="pg-key pg-key--cobalt" href="/preview">Home</a>
+          <a class="pg-key" href="/preview/work">All work</a>
+        </div>
+      </div>
+    </section>
+
+    <Footer />
+  </div>
+</BaseLayout>
+
+<script>
+  // The menu's lists by tap and keyboard, its Contact key, and the scroll
+  // moves. The theme controls and copy keys are driven by the site's own
+  // scripts, which BaseLayout already loads.
+  import '../../preview/journey/menu';
+  import '../../preview/journey/contact';
+  import '../../preview/journey/inner';
+</script>

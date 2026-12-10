@@ -2,9 +2,11 @@
 // Design H's About page, in the /preview set: Home's menu, sheets and footer,
 // with one ground. Every word is the live /about page's, which writes them in
 // its template (src/pages/about/index.astro): change both, or promote this
-// page and delete one. The skills are the same words as lists, without the
-// dots between them. Career journey is the cobalt sheet with Home's line,
-// one station per stage; Read more is Home's Beyond panel.
+// page and delete one. The skills are the same words, joined by commas, as a
+// CV lists them: spaced apart with nothing between, "agentic RAG prompt
+// engineering function calling" read as one name. Career journey is the
+// cobalt sheet with Home's line, one station per stage; Read more is Home's
+// Beyond panel. Links go to the preview's own pages.
 //
 // Each paragraph is one line: Astro drops the space between a word and a
 // link that starts or ends a line.
@@ -62,7 +64,7 @@ const SKILLS: { label: string; items: string[] }[] = [
         </div>
         <div class="pg-prose">
           <p>My name is Lee Cheng Zhan. I was born in 2000, I'm Malaysian, and I live and work in Singapore on an Employment Pass. I build production AI agents and the data platforms behind them, for building automation.</p>
-          <p>I hold a degree in Mathematics with Computing from Tunku Abdul Rahman University of Management and Technology (TARUMT), graduating in 2022 with a CGPA of 3.63. The programme paired mathematics as the major with computer science as the minor — an unusual combination, and the reason I reach for the analytical framing of a problem before the code. My final year project modelled <a href="/work/school-fyp">baseball as a two-player zero-sum game</a>.</p>
+          <p>I hold a degree in Mathematics with Computing from Tunku Abdul Rahman University of Management and Technology (TARUMT), graduating in 2022 with a CGPA of 3.63. The programme paired mathematics as the major with computer science as the minor — an unusual combination, and the reason I reach for the analytical framing of a problem before the code. My final year project modelled <a href="/preview/work/school-fyp">baseball as a two-player zero-sum game</a>.</p>
         </div>
       </div>
     </section>
@@ -73,13 +75,7 @@ const SKILLS: { label: string; items: string[] }[] = [
           SKILLS.map((group) => (
             <div>
               <dt>{group.label}</dt>
-              <dd>
-                <ul class="pg-stack">
-                  {group.items.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              </dd>
+              <dd>{group.items.join(', ')}</dd>
             </div>
           ))
         }
@@ -92,8 +88,8 @@ const SKILLS: { label: string; items: string[] }[] = [
       <div class="pg-line">
         <div class="pg-run">
           <div class="jr-rail" aria-hidden="true"><span class="jr-rail-lit"></span><span class="jr-rail-head"><span class="jr-rail-streak"></span></span></div>
-          <p class="pg-stage"><span class="jr-mark" aria-hidden="true"><span class="jr-mark-dot"></span><span class="jr-mark-ring"></span></span>I started in January 2022 at AceAtt Sdn. Bhd. in Kuala Lumpur, a software house whose customers are banks. Two client projects in that time: <a href="/work/alliance-bank">Java web applications for Alliance Bank</a>, and a <a href="/work/bank-negara">regulatory reporting module</a> for Bank Negara Malaysia, the central bank. Client-facing from the start, and the first place I learned what a production issue costs when the production in question is a bank's.</p>
-          <p class="pg-stage"><span class="jr-mark" aria-hidden="true"><span class="jr-mark-dot"></span><span class="jr-mark-ring"></span></span>Since June 2023 I've been at Primustech in Singapore, in building automation. I arrived on the Java side of a <a href="/work/bms-platform">Building Management System</a>, then built the <a href="/work/cloud-data-platform">cloud data platform</a> that unified equipment and sensor data across buildings and vendors, and now design and ship the <a href="/work/ai-agent-bms">AI agents</a> that reason over it.</p>
+          <p class="pg-stage"><span class="jr-mark" aria-hidden="true"><span class="jr-mark-dot"></span><span class="jr-mark-ring"></span></span>I started in January 2022 at AceAtt Sdn. Bhd. in Kuala Lumpur, a software house whose customers are banks. Two client projects in that time: <a href="/preview/work/alliance-bank">Java web applications for Alliance Bank</a>, and a <a href="/preview/work/bank-negara">regulatory reporting module</a> for Bank Negara Malaysia, the central bank. Client-facing from the start, and the first place I learned what a production issue costs when the production in question is a bank's.</p>
+          <p class="pg-stage"><span class="jr-mark" aria-hidden="true"><span class="jr-mark-dot"></span><span class="jr-mark-ring"></span></span>Since June 2023 I've been at Primustech in Singapore, in building automation. I arrived on the Java side of a <a href="/preview/work/bms-platform">Building Management System</a>, then built the <a href="/preview/work/cloud-data-platform">cloud data platform</a> that unified equipment and sensor data across buildings and vendors, and now design and ship the <a href="/preview/work/ai-agent-bms">AI agents</a> that reason over it.</p>
         </div>
         <p class="pg-stage pg-stage--now"><span class="jr-mark" aria-hidden="true"><span class="jr-mark-dot"></span><span class="jr-mark-ring"></span></span>Three years in, the through-line is that I own what I build end to end — development, deployment and CI/CD — solo or in a small team. That is the part I want to keep doing, in AI agent and backend engineering.</p>
       </div>

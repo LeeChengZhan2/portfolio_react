@@ -79,13 +79,35 @@ direction, REBUILD §12).
 ## Routes
 
 `/`, `/about`, `/about/{personal,travel,photography,investing}`, `/about/travel/<trip>` (nine),
-`/work`, `/work/<slug>` (seven), `/404`, and `/preview`, `/preview/{about,work}`.
+`/work`, `/work/<slug>` (seven), `/404`, and each of them again under `/preview`, the redesign.
 
 - `/preview` is the redesign in progress, built from `src/preview/journey/` alone: `noindex`,
-  out of the sitemap, and it hides BaseLayout's header and footer to draw its own.
+  out of the sitemap, and it hides BaseLayout's header and footer to draw its own. It reads
+  the live pages' collections.
+- **A preview page changes the layout, never the content** (the author's call, 10 Dec 2026): the
+  live page's words, labels, counts, dates and separators, word for word, and every view and
+  fact it shows. Home is the exception, redrawn to the author's own brief. Travel and its trips
+  match their live pages but for the back link's `←`, which every preview page draws as its
+  chevron icon. The About and Work pages still differ in small ways (`·` lists set with commas,
+  the work pages' Role, Company and Year labels, hidden `↗` and `→`) until the author decides.
+- **Every link a preview page draws goes through `toPreview()`** (`src/preview/journey/links.ts`).
+  Markdown bodies are rewritten by `Relink.astro` and `Essay.astro`, which also drop the bodies'
+  HTML comments. Live components the preview reuses take an override rather than a fork:
+  `Carousel`'s item `href`, and `reveal={false}` on `WorkPicture`, `WorkSteps` and
+  `WorkAgentDemo`.
+- `pages.css` restyles those components under `.jr .pg-demo`, and `MapShowcase` as it is under
+  `.jr .pg-map`, so a change to the map shows on both travel pages. Their scoped selectors are a
+  class plus an attribute, so a rule without `.jr` in front loses.
+- The preview's travel views run on the live page's head script and `trips-view.ts`, with the
+  same `<html>` classes and storage key, so a reader's choice carries between the two pages
+  and a change to either script reaches both.
+- **Astro counts a named slot passed inside a condition as given:** `Astro.slots.has()` is true
+  even when the condition is false. `Essay.astro` renders `before` and `after` first and drops
+  them when empty.
 - `src/pages/about/[slug].astro` filters `travel` out of `getStaticPaths`, because
   `about/travel/index.astro` emits the same file and Astro would pick a winner silently.
-  `travel` stays in the list the prev/next pager reads.
+  `travel` stays in the list the prev/next pager reads. The preview's `about/[slug].astro`
+  does the same.
 
 ## Stack
 
@@ -225,6 +247,19 @@ Rules:
   `@theme static` tokens everything uses.
 - `tabular-nums` is for numbers that change or line up in columns (the map's live readouts);
   a still figure, such as a work stat tile, uses proportional digits.
+- **No scrollbar shows anywhere on the site** (the author's call, 10 Dec 2026): `scrollbar-width:
+  none` on `html` in `global.css`, and on any box that scrolls (the carousel before its loop
+  starts). A new scrolling box hides its bar too. Do not bring a bar back or restyle it unasked.
+- **A rounded rectangle has Apple's continuous corner** (the author's call, 9 Dec 2026): the
+  `squircle-*` utilities in place of `rounded-*`, or in plain CSS
+  `border-radius: calc(R * var(--corner-scale)); corner-shape: squircle;`, always both in one
+  rule. A scaled radius without the shape is an over-round circle in Chrome. Circles and pills
+  (`rounded-full`, `999px`, `50%`, `--jr-r-pill`) stay round and need nothing. `--corner-scale`
+  is 1.72 (same area cut off as the circle) only where `corner-shape` is supported, and 1
+  elsewhere, so Safari and Firefox draw exactly the old corners. A layer with
+  `border-radius: inherit` also takes `corner-shape: inherit`. Never set the shape on a broad
+  selector: `:focus-visible` gives every focused element a radius, and a squircle there would
+  reshape focused pills.
 - **`var()` does not work in an SVG presentation attribute.** `fill="var(--color-band)"` fails
   to parse and falls back to black, in both themes, with a clean build. Give the shape a class
   and colour it in CSS.
@@ -273,7 +308,7 @@ The only island, `client:visible` on `/` and `/preview`. `horizontalLoop()` is p
 `src/scripts/horizontal-loop.ts`; hover tweens the timeline's `timeScale()`. On `/` speeds
 match legacy: 120 px/s, 36 px/s hovered, eased with `power2.out` over 0.6 s. `/preview`
 passes its own through the `speed` and `hoverTimeScale` props: 90 px/s, easing to a stop
-under the mouse (the author's call).
+under the mouse (the author's call). It also gives each card an `href` to its preview page.
 
 These look like bugs and are deliberate:
 
@@ -570,6 +605,8 @@ The engine's comments have the detail. These bite hardest:
   theme and inverts in dark by itself. The ground is the canvas's first painted ancestor
   (`groundColour()`).
 - The one underived colour is `--color-accent`: visited footprints and the selected route.
+  `palette.ts` reads it and `--color-fg` off the map's own element, not `<html>`, so a page can
+  set them for the map alone (the preview gives it its cobalt).
 - Trail kinds have colours of their own, scoped to the showcase as `--mapglobe-kind-*` on `.xp`
   (light `#ad390a` / `#166534` / `#7e22ce`, dark `#fb923c` / `#4ade80` / `#c084fc`), measured
   at 3:1 on the derived land and 4.5:1 on a panel. The engine reads them in `kindPaint()` and

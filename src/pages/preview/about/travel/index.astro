@@ -1,0 +1,240 @@
+---
+// The Travel page in the /preview set: the live /about/travel page's content,
+// all of it and nothing else, from the same collections, laid out in Home's
+// system. The words, the counts, the three views and every fact on a trip are
+// the live page's (TravelContent.astro and TripEntry.astro); only the layout
+// and the look are the preview's. A page of its own, as the live one is,
+// because it is the one About section that indexes a second collection.
+//
+// The opening is an About section's (about/[slug].astro): the way back, the
+// mark and the title, the summary, then the live page's count. Where I've
+// been is a section under a rule, its name and the views switch on one line
+// over the view showing. Map is the live page's MapShowcase as it is, in a
+// white frame as wide as the footer card (pages.css restyles it in these
+// pages' face and colours, and nothing it does). Gallery and Compact are one
+// list, as on the live page, laid out in the columns every section uses: the
+// year beside the first trip of each year, the trips in the right column.
+// Then the essay with its heads hanging in the left column (Essay.astro).
+//
+// The view is a class on <html>, set before first paint by the head script
+// below and on a click by the live page's own trips-view.ts, so a reader's
+// choice is one choice on both pages. Links go to the preview's own pages,
+// the trips included (links.ts).
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import '../../../../preview/journey/journey.css';
+import '../../../../preview/journey/pages.css';
+import interUrl from '../../../../preview/journey/inter-latin.woff2?url';
+import Menu from '../../../../preview/journey/Menu.astro';
+import SlideOptIn from '../../../../preview/journey/SlideOptIn.astro';
+import Essay from '../../../../preview/journey/Essay.astro';
+import Footer from '../../../../preview/journey/Footer.astro';
+import MapShowcase, { type ShowcaseTrip } from '../../../../components/astro/MapShowcase.astro';
+import trails from '../../../../data/trails.json';
+import { SECTION_LOOK, SYMBOL_FOR_ICON } from '../../../../preview/journey/data';
+import { SYMBOLS, SYMBOL_VIEWBOX } from '../../../../preview/journey/icons';
+import { toPreview } from '../../../../preview/journey/links';
+import {
+  formatTripDates,
+  getSections,
+  getTrips,
+  tripPhotos,
+  tripYear,
+  walkedOn as walkedOnTrips,
+} from '../../../../lib/content';
+
+const entry = await getEntry('sections', 'travel');
+if (!entry) throw new Error('src/content/sections/travel.md is missing: this page renders its prose.');
+const { Content } = await render(entry);
+
+const trips = await getTrips();
+
+// As the live page works them out (src/pages/about/travel/index.astro says
+// why): the year label on the first trip of each year, and the count of
+// trips and of places.
+let previousYear: string | null | undefined;
+const rows = trips.map((trip) => {
+  const year = tripYear(trip.data);
+  const yearLabel = year === previousYear ? undefined : (year ?? 'Undated');
+  previousYear = year;
+  return { trip, yearLabel };
+});
+const places = new Set(trips.map((trip) => trip.data.country ?? trip.data.title));
+
+// What the map needs about each trip, as the live page gives it, with each
+// trip's link going to its page in the preview.
+const walkedOn: Record<string, string[]> = Object.fromEntries(
+  [...walkedOnTrips(trips, trails)].map(([id, routes]) => [id, routes.map((route) => route.id)]),
+);
+const photos = await tripPhotos(trips);
+const showcaseTrips: ShowcaseTrip[] = trips.map((trip) => ({
+  id: trip.id,
+  label: trip.data.title.split(',')[0]!.trim(),
+  country: trip.data.country ?? null,
+  when: tripYear(trip.data) ?? 'Undated',
+  dates: formatTripDates(trip.data) ?? 'Dates to confirm',
+  start: trip.data.start ?? null,
+  summary: trip.data.summary ?? null,
+  href: toPreview(`/about/travel/${trip.id}`),
+  cover: photos.get(trip.id),
+}));
+
+// The way on, as on the other About pages: the section before and the one after.
+const sections = await getSections();
+const index = sections.findIndex((section) => section.id === entry.id);
+const look = (section: (typeof sections)[number]) =>
+  SECTION_LOOK[section.id] ?? { symbol: SYMBOL_FOR_ICON[section.data.icon] ?? 'person', mark: undefined };
+const mine = look(entry);
+const ways = [
+  sections[index - 1] && { dir: 'Previous', section: sections[index - 1]!, side: 'prev' as const },
+  sections[index + 1] && { dir: 'Next', section: sections[index + 1]!, side: 'next' as const },
+].filter((way) => Boolean(way)) as { dir: string; section: (typeof sections)[number]; side: 'prev' | 'next' }[];
+---
+
+<BaseLayout title={`${entry.data.title} preview`} description={entry.data.summary} noindex>
+  {/* Inter is these pages' face, served from this site; preloaded so the title is set in it on first paint. */}
+  <link slot="head" rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+  <SlideOptIn slot="head" />
+  {/* The live page's own head script, word for word: the view is set before
+      the list is painted, Map unless the reader chose Gallery or Compact. */}
+  <Fragment slot="head">
+    <script is:inline>
+      try {
+        var view = localStorage.getItem("trips-view");
+        if (view === "compact") document.documentElement.classList.add("trips-compact");
+        else if (view !== "gallery") document.documentElement.classList.add("trips-map");
+      } catch (e) {
+        document.documentElement.classList.add("trips-map");
+      }
+    </script>
+  </Fragment>
+
+  <div class="jr">
+    {/* One screen as journey.css works it out, for inner.ts to read. */}
+    <div class="jr-probe" aria-hidden="true"><div class="jr-probe-screen"></div></div>
+    <Menu current="about" within />
+
+    <section class="pg-head pg-cover pg-cover--about" aria-labelledby="pg-title">
+      <div class="jr-wrap">
+        <p class="pg-kicker">
+          <a class="pg-back" href="/preview/about"><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>About</a>
+        </p>
+        <div class="pg-titled">
+          <span class={mine.mark ? `jr-cookie jr-mark--${mine.mark} pg-emblem` : 'jr-cookie pg-emblem'} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[mine.symbol]} /></svg></span>
+          <h1 class="pg-title" id="pg-title">{entry.data.title}</h1>
+        </div>
+        <p class="pg-summary">{entry.data.summary}</p>
+        <p class="pg-count">{trips.length} trips · {places.size} countries</p>
+      </div>
+    </section>
+
+    <section class="jr-sheet jr-sec pg-sec" style="z-index: 2" aria-labelledby="pg-trips">
+      <div class="jr-wrap">
+        <div class="pg-trips-head">
+          <h2 class="pg-h2" id="pg-trips"><span class="jr-ink">Where I've been</span></h2>
+          {/* The live page's switch: the view showing is lit by the class on
+              <html>, right on the first frame; trips-view.ts corrects
+              aria-pressed on load. Hidden without a script, which it needs. */}
+          <div class="pg-views" role="group" aria-label="Trip layout">
+            <button type="button" class="pg-view pg-view--map" data-trips-view="map" aria-pressed="true">Map</button>
+            <button type="button" class="pg-view pg-view--gallery" data-trips-view="gallery" aria-pressed="false">Gallery</button>
+            <button type="button" class="pg-view pg-view--compact" data-trips-view="compact" aria-pressed="false">Compact</button>
+          </div>
+        </div>
+
+        {/* Ordered, and it means it: the sequence is the content. Gallery and
+            Compact are this one list, told apart in pages.css. */}
+        <ol class="pg-trips">
+          {
+            rows.map(({ trip, yearLabel }) => (
+              <li class="pg-trip">
+                {yearLabel && <span class="pg-trip-year">{yearLabel}</span>}
+                <a class="pg-trip-link" href={toPreview(`/about/travel/${trip.id}`)}>
+                  <div class="pg-trip-frame">
+                    {
+                      trip.data.cover ? (
+                        <Image
+                          src={trip.data.cover}
+                          alt={trip.data.coverAlt ?? ''}
+                          widths={[400, 800, 1200]}
+                          sizes="(min-width: 1140px) 708px, (min-width: 721px) calc(100vw - 96px), calc(100vw - 40px)"
+                          class="pg-trip-img"
+                        />
+                      ) : (
+                        <div class="pg-trip-none">
+                          <span>Photo to come</span>
+                        </div>
+                      )
+                    }
+                  </div>
+                  <div class="pg-trip-body">
+                    {/* The title before the dates for a screen reader; the dates are drawn first. */}
+                    <div class="pg-trip-cap">
+                      <h3 class="pg-trip-title">{trip.data.title}{trip.data.country && <span class="pg-trip-country">, {trip.data.country}</span>}</h3>
+                      <p class="pg-trip-dates">{formatTripDates(trip.data) ?? 'Dates to confirm'}</p>
+                    </div>
+                    {trip.data.summary && <p class="pg-trip-sum">{trip.data.summary}</p>}
+                    {
+                      trip.data.highlights.length > 0 && (
+                        <ul class="pg-stack pg-trip-chips">
+                          {trip.data.highlights.map((item) => (
+                            <li>{item}</li>
+                          ))}
+                        </ul>
+                      )
+                    }
+                  </div>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      {/* The map view, under the same name and the same switch. It cannot work
+          without a script, so it shows only when the head script has chosen
+          it; the list is the content. */}
+      <div class="pg-map">
+        <MapShowcase trips={showcaseTrips} walkedOn={walkedOn} />
+      </div>
+      <div class="jr-veil" aria-hidden="true"></div>
+    </section>
+
+    <Essay layer={3} label={entry.data.title}>
+      <Content />
+      {
+        ways.length > 0 && (
+          <nav slot="after" class="pg-ways" aria-label="Other sections">
+            {ways.map((way) => {
+              const { symbol, mark } = look(way.section);
+              return (
+                <a class={`pg-way pg-way--${way.side}`} href={toPreview(`/about/${way.section.id}`)}>
+                  <span class={mark ? `jr-cookie jr-mark--${mark}` : 'jr-cookie'} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[symbol]} /></svg></span>
+                  <span class="pg-way-dir">{way.dir}</span>{' '}<span class="pg-way-name">{way.section.data.title}</span>
+                  <svg class="pg-way-chev" viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>
+                </a>
+              );
+            })}
+          </nav>
+        )
+      }
+    </Essay>
+
+    <Footer />
+  </div>
+</BaseLayout>
+
+<script>
+  // The menu's lists by tap and keyboard, its Contact key, and the scroll
+  // moves, as on every page after Home; the live page's views switch; and the
+  // map's bootstrap, the live page's own, which imports the map's app and
+  // engine once the map is a screen away and showing, so a reader on Gallery
+  // or Compact never downloads them. The theme controls and copy keys are
+  // driven by the site's own scripts, which BaseLayout already loads.
+  import '../../../../preview/journey/menu';
+  import '../../../../preview/journey/contact';
+  import '../../../../preview/journey/inner';
+  import '../../../../scripts/trips-view';
+  import '../../../../scripts/mapglobe/showcase';
+</script>

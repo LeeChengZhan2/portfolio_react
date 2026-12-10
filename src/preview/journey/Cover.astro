@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Facts from './Facts.astro';
+import { SYMBOLS, SYMBOL_VIEWBOX } from './icons';
+
+interface Props {
+  data: CollectionEntry<'work'>['data'];
+}
+
+const { data } = Astro.props;
+---
+
+{/*
+  A work entry's opening, on the ground: the way back to Work and, for work
+  still in flight, the Current pill beside it, outside the title; the title at
+  the size of Home's name; then the summary, the entry's own line from its
+  cards, beside the white panel of facts (Facts.astro). A showcase entry puts
+  what the author did under the summary (the slot), so a recruiter has the
+  role, the part and the stack on the first screen.
+*/}
+<section class="pg-head pg-cover" aria-labelledby="pg-title">
+  <div class="jr-wrap">
+    <p class="pg-kicker">
+      <a class="pg-back" href="/preview/work"><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>Work</a>
+      {data.current && <span class="pg-badge">Current</span>}
+    </p>
+    <h1 class="pg-title" id="pg-title">{data.title}</h1>
+    <div class="pg-cover-grid">
+      <div class="pg-cover-main">
+        <p class="pg-summary">{data.summary}</p>
+        <slot />
+      </div>
+      <Facts data={data} />
+    </div>
+  </div>
+</section>

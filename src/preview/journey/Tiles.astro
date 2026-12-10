@@ -2,26 +2,28 @@
 import { getSections } from '../../lib/content';
 import { SECTION_LOOK, SYMBOL_FOR_ICON } from './data';
 import { SYMBOLS, SYMBOL_VIEWBOX } from './icons';
+import { toPreview } from './links';
 
 const sections = await getSections();
 
 const look = (id: string, icon: string) =>
-  SECTION_LOOK[id] ?? { symbol: SYMBOL_FOR_ICON[icon] ?? 'person', tint: 'lavender' };
+  SECTION_LOOK[id] ?? { symbol: SYMBOL_FOR_ICON[icon] ?? 'person', mark: undefined };
 ---
 
 {/*
   The About pages as one white panel of rows: Home's Beyond the day job, and
   About's Read more. Each row's words sit in one inline span per block, so
-  the ink can light them in reading order.
+  the ink can light them in reading order. Each row goes to the preview's
+  page for its section (links.ts).
 */}
 <ul class="jr-tiles">
   {
     sections.map((section) => {
-      const { symbol, tint } = look(section.id, section.data.icon);
+      const { symbol, mark } = look(section.id, section.data.icon);
       return (
         <li>
-          <a class="jr-tile" href={`/about/${section.id}`}>
-            <span class={`jr-cookie jr-tint--${tint}`} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[symbol]} /></svg></span>
+          <a class="jr-tile" href={toPreview(`/about/${section.id}`)}>
+            <span class={mark ? `jr-cookie jr-mark--${mark}` : 'jr-cookie'} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[symbol]} /></svg></span>
             <h3 class="jr-tile-title"><span class="jr-ink">{section.data.title}</span></h3>
             <p class="jr-tile-summary"><span class="jr-ink">{section.data.summary}</span></p>
             <svg class="jr-tile-chev" viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>

@@ -62,7 +62,6 @@ body > header.navbar,
 body > footer#contact {
   display: none !important;
 }
-
 /* ---------------------------------------------------------------------------
    Tokens. Soft gray, the site's light theme, and dark are derived from the
    site's own tokens, since H drew neither. The cobalt sheet keeps H's #2b45d8
@@ -84,8 +83,6 @@ body > footer#contact {
   --jr-page: var(--color-bg);
   --jr-raised: var(--color-surface);
   --jr-ice: var(--color-band);
-  --jr-ice-2: #dfe5fd;
-  --jr-on-ice-2: #2b45d8;
   --jr-cobalt: #2b45d8;
   --jr-cobalt-2: #2238bd;
   /* Cobalt as words on the page and the ice; lighter in dark (below). */
@@ -94,12 +91,6 @@ body > footer#contact {
   --jr-ink-2: var(--color-fg-body);
   --jr-slate: var(--color-fg-muted);
   --jr-night: #0b1030;
-  --jr-lavender: #dde1ff;
-  --jr-on-lavender: #00115a;
-  --jr-mint: #b2efe7;
-  --jr-on-mint: #00201d;
-  --jr-yellow: #ffe36d;
-  --jr-on-yellow: #221b00;
   --jr-focus: #2b45d8;
 
   /* Glass. The menu is the clearest; its lists and About are frosted further. */
@@ -110,9 +101,20 @@ body > footer#contact {
   --jr-tint-hover: rgb(31 36 43 / 0.06);
   /* A hairline on a white panel: the menu's lists, and /preview/work's skills */
   --jr-hairline: color-mix(in oklab, var(--jr-ink) 9%, transparent);
-  /* Beyond's icon shapes: a shade of the ink, so one shape reads on the white
-     panel and on the ice a row sinks to, in both themes */
+  /* The rule that starts a section on the pages after Home: firmer than a
+     panel's hairline, as it lies on the ice */
+  --jr-rule: color-mix(in oklab, var(--jr-ink) 16%, transparent);
+  /* The section icons' shapes (Beyond on Home, Read more on About): a shade
+     of the ink, so one shape reads on the white panel and on the ice a row
+     sinks to, in both themes */
   --jr-tint-icon: color-mix(in oklab, var(--jr-ink) 8%, transparent);
+  /* The coloured section icons take the footer's own marks: LinkedIn's blue,
+     Instagram's magenta, eToro's green. eToro's #2ccc4b is under 2:1 on its
+     shape, so light deepens it to WhatsApp's depth; dark uses the marks'
+     light versions, as the footer does. */
+  --jr-mark-blue: #0a66c2;
+  --jr-mark-magenta: #c13584;
+  --jr-mark-green: #15893a;
   --jr-key: #ffffff;
   --jr-on-key: var(--color-fg);
   /* About's glass, tinted with the ice in every theme, so it lands on the
@@ -177,7 +179,9 @@ body > footer#contact {
   --jr-t-small: 15px;
   --jr-t-tag: 13px;
 
-  /* Shape */
+  /* Shape. Each radius is scaled where it is used, calc(… * var(--corner-scale))
+     beside corner-shape: squircle (global.css, Corners), never here: the sheet's
+     radius is also how far a sheet overlaps the one before, which stays put. */
   --jr-r-sheet: 40px;
   --jr-r-card: 24px;
   --jr-r-box: 28px;
@@ -217,8 +221,6 @@ html.dark .jr {
   --jr-page: var(--color-bg);
   --jr-raised: var(--color-surface);
   --jr-ice: var(--color-band);
-  --jr-ice-2: #262d56;
-  --jr-on-ice-2: #a3b1ff;
   /* Deep cobalt, the author's pick (9 Dec): H's cobalt one step down in
      lightness and strength, the same hue. #2b45d8 glowed on the dark page;
      white words on this are 9.7:1 (were 7.1). The hover goes lighter here. */
@@ -228,13 +230,10 @@ html.dark .jr {
   --jr-ink: var(--color-fg);
   --jr-ink-2: var(--color-fg-body);
   --jr-slate: var(--color-fg-muted);
-  --jr-lavender: #283068;
-  --jr-on-lavender: #dde1ff;
-  --jr-mint: #00504a;
-  --jr-on-mint: #b2efe7;
-  --jr-yellow: #554600;
-  --jr-on-yellow: #ffe36d;
   --jr-focus: #a3b1ff;
+  --jr-mark-blue: #71b7fb;
+  --jr-mark-magenta: #ee6fb5;
+  --jr-mark-green: #2ccc4b;
 
   --jr-glass-1: rgb(13 13 15 / 0.62);
   --jr-glass-2: rgb(13 13 15 / 0.4);
@@ -380,6 +379,7 @@ html.dark .jr {
   z-index: -1;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   -webkit-backdrop-filter: var(--jr-frost);
   backdrop-filter: var(--jr-frost);
   box-shadow: var(--jr-sh-bar);
@@ -536,7 +536,8 @@ html.js .jr-navitem .jr-navlink--menu {
   max-height: calc(var(--jr-screen) - 96px);
   overflow-y: auto;
   padding: 10px;
-  border-radius: var(--jr-r-card);
+  border-radius: calc(var(--jr-r-card) * var(--corner-scale));
+  corner-shape: squircle;
   background: var(--jr-raised);
   box-shadow: var(--jr-sh-bar);
   opacity: 0;
@@ -611,7 +612,8 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   left: 50%;
   width: 660px;
   height: var(--jr-drop-h, 0px);
-  border-radius: var(--jr-r-card);
+  border-radius: calc(var(--jr-r-card) * var(--corner-scale));
+  corner-shape: squircle;
   background: var(--jr-raised);
   box-shadow: var(--jr-sh-bar);
   pointer-events: none;
@@ -836,7 +838,8 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   row-gap: 2px;
   min-height: 44px;
   padding: 8px 14px;
-  border-radius: 16px;
+  border-radius: calc(16px * var(--corner-scale));
+  corner-shape: squircle;
   color: var(--jr-ink);
   font-size: var(--jr-t-small);
   line-height: 1.45;
@@ -1015,7 +1018,8 @@ html.dark .jr-themekey .jr-sun {
 .jr-sheet {
   position: relative;
   margin-top: calc(-1 * var(--jr-r-sheet));
-  border-radius: var(--jr-r-sheet) var(--jr-r-sheet) 0 0;
+  border-radius: calc(var(--jr-r-sheet) * var(--corner-scale)) calc(var(--jr-r-sheet) * var(--corner-scale)) 0 0;
+  corner-shape: squircle;
   box-shadow: var(--jr-sh-sheet);
 }
 
@@ -1153,6 +1157,7 @@ html.dark .jr-themekey .jr-sun {
   z-index: -1;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   background: var(--jr-glass-page);
   box-shadow: inset 0 1px 0 var(--jr-glass-edge);
 }
@@ -1394,6 +1399,7 @@ html.dark .jr-themekey .jr-sun {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   background: currentColor;
   scale: clamp(0, (var(--jr-pass) - 0.55) * 2.5, 1);
 }
@@ -1530,7 +1536,8 @@ html.dark .jr-themekey .jr-sun {
   min-height: 340px;
   padding: 28px 28px 26px;
   border: 0;
-  border-radius: var(--jr-r-card);
+  border-radius: calc(var(--jr-r-card) * var(--corner-scale));
+  corner-shape: squircle;
   background: var(--jr-raised);
   color: var(--jr-ink);
   box-shadow: none;
@@ -1647,7 +1654,8 @@ html.dark .jr-themekey .jr-sun {
   display: grid;
   gap: 4px;
   padding: 8px;
-  border-radius: var(--jr-r-box);
+  border-radius: calc(var(--jr-r-box) * var(--corner-scale));
+  corner-shape: squircle;
   background: var(--jr-raised);
 }
 
@@ -1657,7 +1665,8 @@ html.dark .jr-themekey .jr-sun {
   align-items: center;
   column-gap: 20px;
   padding: 16px 18px 16px 16px;
-  border-radius: var(--jr-r-row);
+  border-radius: calc(var(--jr-r-row) * var(--corner-scale));
+  corner-shape: squircle;
   transition: background-color 0.2s ease-out;
 }
 
@@ -1676,32 +1685,31 @@ html.dark .jr-themekey .jr-sun {
   fill: currentColor;
 }
 
-.jr-tint--lavender {
-  background: var(--jr-lavender);
-  color: var(--jr-on-lavender);
-}
-
-.jr-tint--yellow {
-  background: var(--jr-yellow);
-  color: var(--jr-on-yellow);
-}
-
-.jr-tint--mint {
-  background: var(--jr-mint);
-  color: var(--jr-on-mint);
-}
-
-.jr-tint--ice {
-  background: var(--jr-ice-2);
-  color: var(--jr-on-ice-2);
-}
-
-/* Beyond's icons have no colour (the author's call, 9 Dec): the shape is a
-   shade of the ink, the glyph the ink. About's Read more, the same panel,
-   keeps the tints. */
-.jr-else .jr-cookie {
+/* The section icons answer the footer below them (the author's ask, 9 Dec),
+   on Home's Beyond the day job and About's Read more alike: three take the
+   colour of a footer mark (data.ts says which), the glyph in the mark's
+   colour on a shape tinted with it. Personal keeps a shade of the ink, the
+   glyph the ink. */
+.jr-cookie {
   background: var(--jr-tint-icon);
   color: var(--jr-ink);
+}
+
+.jr-mark--blue {
+  --jr-mark: var(--jr-mark-blue);
+}
+
+.jr-mark--magenta {
+  --jr-mark: var(--jr-mark-magenta);
+}
+
+.jr-mark--green {
+  --jr-mark: var(--jr-mark-green);
+}
+
+.jr-cookie:is(.jr-mark--blue, .jr-mark--magenta, .jr-mark--green) {
+  background: color-mix(in oklab, var(--jr-mark) 13%, transparent);
+  color: var(--jr-mark);
 }
 
 .jr-tile .jr-cookie {
@@ -1751,16 +1759,21 @@ html.dark .jr-themekey .jr-sun {
 }
 
 /* ---------------------------------------------------------------------------
-   The footer: one card of the menu's glass at the foot of the page, so the
-   page ends the way it opens. It shares the last screen with Beyond the day
-   job, so it is compact. Its job is to let a recruiter reach me in one
-   click (the author's brief, 9 Dec), so the two ways to do that lead, as
-   the card's largest keys: WhatsApp me and Email me, each with its own
-   mark. Two tiers, with a hairline between: those and Download CV, the
-   card's one solid key; then the details, all one quiet size (the address
-   is no more important than the numbers, and its copy key is a fallback
-   for a reader whose click opens no mail app), the copyright under them,
-   and the small keys at the right.
+   The footer: one card at the foot of the page. It shares the last screen
+   with Beyond the day job, so it is compact. Its job is to let a recruiter
+   reach me in one click or take my CV, so those three are its large keys,
+   together at the right: WhatsApp me and Email me in the key face, and
+   Download CV, the card's one cobalt key (the author's call, 9 Dec). The
+   small keys to my profiles sit at the left of the same row. Under a
+   hairline, the details and the copyright share one line: the address and
+   the numbers with their copy keys (a fallback for a reader whose click
+   opens no mail app) at the left, the copyright at the right.
+
+   Ratio: the large keys are 56px tall and the small keys 36px (1 : 1.56,
+   near the golden section); the keys' words 17px, the details 15px, the
+   copyright 13px. Both rows run edge to edge of the card's padding, so the
+   small keys and the details start on one line, and the large keys and the
+   copyright end on one.
 --------------------------------------------------------------------------- */
 /* No surface of its own: the page shows round the card. It tucks under
    Beyond's foot by a sheet's corner, and lies under Beyond, whose panel
@@ -1782,27 +1795,29 @@ html.dark .jr-themekey .jr-sun {
 /* The card. A grid of named areas, so each width sets the parts in places
    of its own; the hairline is the ::after. Clipped, because the parts rise
    from below their places (motion.ts): they show only inside the card. It
-   reaches well past the page's column, up to 1440px, 128px past the
-   column's 1184px a side, and 24px from the window's sides where the window
-   is narrower than that. It stops there because the column does: run to
-   the window's sides, it was a strip 13 times as wide as tall on a 1920px
-   screen. The small keys stand centred on the details and the copyright
-   together. */
+   reaches well past the page's column, up to 1440px, and 24px from the
+   window's sides where the window is narrower than that.
+
+   Three columns, so the two rows do not take each other's room: the small
+   keys size the first and the copyright the last; the large keys span the
+   last two, and the details the first two. With two columns the large keys'
+   column would be as wide in the second row, and the details would fold
+   long before they need to. */
 .jr-foot-in {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'reach cv'
-    'rule rule'
-    'details keys'
-    'copy keys';
+    'socials acts acts'
+    'rule rule rule'
+    'details details copy';
   align-items: center;
   gap: 14px 28px;
   width: min(1440px, 100% - 48px);
   margin-inline: auto;
   padding: 22px 24px 18px;
   overflow: clip;
-  border-radius: 28px;
+  border-radius: calc(28px * var(--corner-scale));
+  corner-shape: squircle;
   background: var(--jr-glass-menu);
   box-shadow: var(--jr-sh-bar);
 }
@@ -1814,59 +1829,166 @@ html.dark .jr-themekey .jr-sun {
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
-/* The two ways to reach me: the card's largest keys, each its mark and its
-   words. Key-coloured, as the copy keys are, so the words read in both
-   themes; the marks are bright enough on either. */
-.jr-reach {
-  grid-area: reach;
+/* The three large keys, alike in all but their face and mark. */
+.jr-acts {
+  grid-area: acts;
+  justify-self: end;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-.jr-reach-key {
+.jr-act {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 0 22px 0 16px;
+  height: 56px;
+  padding: 0 24px 0 18px;
   border-radius: var(--jr-r-pill);
   background: var(--jr-key);
   color: var(--jr-on-key);
-  font-size: var(--jr-t-text);
+  font-size: 17px;
   line-height: 1;
-  letter-spacing: -0.006em;
+  letter-spacing: -0.01em;
   font-weight: 600;
   white-space: nowrap;
   box-shadow: var(--jr-sh-key);
-  transition: translate 0.2s ease-out;
+  transition: background-color 0.2s ease-out, translate 0.2s ease-out;
 }
 
-/* --s as on the small keys: both marks come out about 22px wide */
-.jr-reach-key img {
+.jr-act:hover {
+  translate: 0 -2px;
+}
+
+.jr-act--cv {
+  background: var(--jr-cobalt);
+  color: var(--jr-white);
+}
+
+.jr-act--cv:hover {
+  background: var(--jr-cobalt-2);
+}
+
+.jr-act-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* --s is the mark's width on a 52px key (data.ts): both marks come out
+   about 24px wide. */
+.jr-act-mark img {
   display: block;
-  width: calc(var(--s, 26) * 0.85px);
+  width: calc(var(--s, 26) * 0.92px);
   height: auto;
   max-width: none;
 }
 
-.jr-reach-key:hover {
-  translate: 0 -2px;
+.jr-act-mark svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
 }
 
-.jr-row {
+/* The small keys: one list in colour order (data.ts), in one line at every
+   width, so every centre is on one line. A key is a round face holding the
+   icon, the key face of each theme (white, dark grey in dark). Its name
+   comes up under it on the pointer or keyboard focus: over it, the first
+   row's names would be cut off by the card's edge. The name is also the
+   link's accessible name. */
+.jr-socials {
+  grid-area: socials;
+  justify-self: start;
+  display: flex;
+  gap: 8px;
+}
+
+.jr-soc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--jr-r-pill);
+  transition: translate 0.2s ease-out, scale 0.2s ease-out;
+}
+
+.jr-soc-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-key);
+  box-shadow: var(--jr-sh-key);
+}
+
+/* --s is the mark's width on a 52px key (data.ts), a plain number, so the
+   mark keeps its share of the key at any size the key is drawn. */
+.jr-soc-face img {
+  display: block;
+  width: calc(var(--s, 24) * 100% / 52);
+  height: auto;
+  max-width: none;
+}
+
+/* GitHub's black mark and LinkedIn's deep blue are too dark for the dark
+   key, so those two carry a light version (data.ts). A hidden lazy image is
+   never fetched, so each theme downloads only its own. */
+.jr-soc-face img.jr-for-dark,
+html.dark .jr-soc-face img.jr-for-light {
+  display: none;
+}
+
+html.dark .jr-soc-face img.jr-for-dark {
+  display: block;
+}
+
+.jr-soc::after {
+  content: attr(data-label);
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  translate: -50% -6px;
+  padding: 7px 12px;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-tip);
+  color: var(--jr-tip-ink);
+  font-size: var(--jr-t-tag);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+  white-space: nowrap;
+  box-shadow: var(--jr-tip-bar);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease-out, translate 0.2s ease-out;
+}
+
+.jr-soc:is(:hover, :focus-visible) {
+  translate: 0 -2px;
+  scale: 1.06;
+}
+
+.jr-soc:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* The details: the address and the numbers, one quiet size. They and the
+   copyright sit on one baseline, so the line reads as one line of type
+   whatever the copy keys beside the words do to its height. */
+.jr-details {
+  grid-area: details;
+  align-self: baseline;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 24px;
+  gap: 4px 28px;
   font-size: var(--jr-t-small);
   line-height: 1.45;
   font-weight: 500;
   color: var(--jr-slate);
-}
-
-.jr-details {
-  grid-area: details;
 }
 
 /* The two numbers stay together, so a row too narrow for all three breaks
@@ -1881,7 +2003,7 @@ html.dark .jr-themekey .jr-sun {
 .jr-num {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .jr-copywrap {
@@ -1890,16 +2012,16 @@ html.dark .jr-themekey .jr-sun {
   flex: none;
 }
 
+/* A copy key is a glyph, not a raised key: it is a fallback, so it stays as
+   quiet as the words beside it until it is pointed at. */
 .jr-copy {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--jr-r-pill);
-  background: var(--jr-key);
-  box-shadow: var(--jr-sh-key);
-  color: var(--jr-on-key);
+  color: var(--jr-slate);
   cursor: pointer;
   transition: background-color 0.2s ease-out, color 0.2s ease-out;
 }
@@ -1910,22 +2032,22 @@ html.dark .jr-themekey .jr-sun {
 }
 
 .jr-copy:hover {
-  background: var(--jr-cobalt);
-  color: var(--jr-white);
+  background: var(--jr-key);
+  color: var(--jr-ink);
+  box-shadow: var(--jr-sh-key);
 }
 
 /* copy.ts writes the result here, marked data-tone="ok" or "warn" for 1.8s.
    A copy that worked turns the key cobalt with a tick, and "Copied" is left
-   for screen readers alone: the lines sit too close for a pill that would
-   not cover the next one. A failure asks something of the reader ("Press
-   Ctrl+C"), so it comes up as a pill, down over the line beneath: above,
-   the first line's pill would be cut off by the card's edge. Empty is the
-   resting state; a live region removed and re-added in one frame is not
-   reliably announced, so it fades rather than going away. */
+   for screen readers alone. A failure asks something of the reader ("Press
+   Ctrl+C"), so it comes up as a pill, over the line above: below, on the
+   card's last row, the card's edge would cut it off. Empty is the resting
+   state; a live region removed and re-added in one frame is not reliably
+   announced, so it fades rather than going away. */
 .jr-copystatus {
   position: absolute;
   z-index: 1;
-  top: calc(100% + 10px);
+  bottom: calc(100% + 10px);
   left: 50%;
   translate: -50% 0;
   padding: 7px 12px;
@@ -1973,142 +2095,26 @@ html.dark .jr-themekey .jr-sun {
   }
 }
 
-.jr-cv {
-  grid-area: cv;
-  justify-self: end;
-}
-
-/* The same height and words as the two keys beside it, so the first tier
-   reads as one row of three actions. */
-.jr-download {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 22px 0 18px;
-  border-radius: var(--jr-r-pill);
-  background: var(--jr-cobalt);
-  color: var(--jr-white);
-  font-size: var(--jr-t-text);
-  line-height: 1;
-  letter-spacing: -0.006em;
-  font-weight: 600;
-  white-space: nowrap;
-  box-shadow: var(--jr-sh-key);
-  transition: background-color 0.2s ease-out, translate 0.2s ease-out;
-}
-
-.jr-download svg {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-}
-
-.jr-download:hover {
-  background: var(--jr-cobalt-2);
-  translate: 0 -2px;
-}
-
 .jr-copyright {
   grid-area: copy;
-  align-self: start;
-  margin-top: -6px;
+  justify-self: end;
+  align-self: baseline;
   font-size: var(--jr-t-tag);
   line-height: 1.45;
   color: var(--jr-slate);
 }
 
-/* The small keys, at the end of the second tier: one list in colour order
-   (data.ts), in one line at every width, so every centre is on one line. */
-.jr-socials {
-  grid-area: keys;
-  display: flex;
-  gap: 10px;
-  justify-self: end;
-}
-
-/* A key: a round face holding the icon, the large keys' face in each theme
-   (white, dark grey in dark). Its name comes up over it on the pointer or
-   keyboard focus: under it, the second tier's names would be cut off by the
-   card's edge. The name is also the link's accessible name. */
-.jr-soc {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--jr-r-pill);
-  transition: translate 0.2s ease-out, scale 0.2s ease-out;
-}
-
-.jr-soc-face {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--jr-r-pill);
-  background: var(--jr-key);
-  box-shadow: var(--jr-sh-key);
-}
-
-/* --s is the mark's width on a 52px key (data.ts), a plain number, so the
-   mark keeps its share of the key at any size the key is drawn. */
-.jr-soc-face img {
-  display: block;
-  width: calc(var(--s, 24) * 100% / 52);
-  height: auto;
-  max-width: none;
-}
-
-/* GitHub's black mark and LinkedIn's deep blue are too dark for the dark
-   key, so those two carry a light version (data.ts). A hidden lazy image is
-   never fetched, so each theme downloads only its own. */
-.jr-soc-face img.jr-for-dark,
-html.dark .jr-soc-face img.jr-for-light {
-  display: none;
-}
-
-html.dark .jr-soc-face img.jr-for-dark {
-  display: block;
-}
-
-.jr-soc::after {
-  content: attr(data-label);
-  position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  translate: -50% 6px;
-  padding: 7px 12px;
-  border-radius: var(--jr-r-pill);
-  background: var(--jr-tip);
-  color: var(--jr-tip-ink);
-  font-size: var(--jr-t-tag);
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.006em;
+/* Where the line must fold, it folds between its two sentences. */
+.jr-copyright > span {
   white-space: nowrap;
-  box-shadow: var(--jr-tip-bar);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease-out, translate 0.2s ease-out;
 }
 
-.jr-soc:is(:hover, :focus-visible) {
-  translate: 0 -3px;
-  scale: 1.06;
-}
-
-.jr-soc:is(:hover, :focus-visible)::after {
-  opacity: 1;
-  translate: -50% 0;
-}
-
-/* Each line and key rises into place (motion.ts), so each is drawn as a
+/* Each row's parts rise into place (motion.ts), so each is drawn as a
    layer of its own, in page order, and a later one covers a pill from an
-   earlier one. These come forward: the key that is named, and a line whose
-   pill is up. */
-.jr-socials > li:has(> .jr-soc:is(:hover, :focus-visible)),
-.jr-row:has([data-tone='warn']) {
+   earlier one. These come forward: the small keys while one is named, and
+   the details while a pill is up. */
+.jr-socials:has(.jr-soc:is(:hover, :focus-visible)),
+.jr-details:has([data-tone='warn']) {
   z-index: 1;
 }
 
@@ -2120,6 +2126,42 @@ html.dark .jr-soc-face img.jr-for-dark {
   .jr-foot-in {
     row-gap: 18px;
     padding: 28px 32px 24px;
+  }
+}
+
+/* Under 1100px the details and the copyright no longer fit one line: the
+   details folded to two lines beside a copyright of one. So the copyright
+   takes a line of its own under them, both on the card's left edge. */
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .jr-foot-in {
+    grid-template-areas:
+      'socials acts acts'
+      'rule rule rule'
+      'details details details'
+      'copy copy copy';
+  }
+
+  .jr-copyright {
+    justify-self: start;
+  }
+}
+
+/* Under 1024px the large keys and the small keys no longer fit one row:
+   one column, every part on the card's left edge, the large keys first. */
+@media (min-width: 721px) and (max-width: 1023px) {
+  .jr-foot-in {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'acts'
+      'socials'
+      'rule'
+      'details'
+      'copy';
+  }
+
+  .jr-acts,
+  .jr-copyright {
+    justify-self: start;
   }
 }
 
@@ -2358,10 +2400,10 @@ html.dark .jr-soc-face img.jr-for-dark {
     height: 48px;
   }
 
-  /* The footer, one column: WhatsApp me and Email me side by side across
-     the card, Download CV under them as wide, the hairline, the details a
-     line each, the keys, and the copyright. The card stands 8px from the
-     screen's edges, wider than the page's column, for the keys' room. */
+  /* The footer, one column: the three large keys, the small keys across
+     the card, the hairline, the details a line each, and the copyright.
+     The card stands 8px from the screen's edges, wider than the page's
+     column, for the keys' room. */
   .jr-foot {
     padding-bottom: 16px;
   }
@@ -2369,74 +2411,75 @@ html.dark .jr-soc-face img.jr-for-dark {
   .jr-foot-in {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      'reach'
-      'cv'
+      'acts'
+      'socials'
       'rule'
       'details'
-      'keys'
       'copy';
-    row-gap: 12px;
+    row-gap: 14px;
     width: calc(100% - 16px);
     padding: 18px 16px 20px;
-    border-radius: 24px;
+    border-radius: calc(24px * var(--corner-scale));
+    corner-shape: squircle;
   }
 
-  .jr-reach {
+  /* The three large keys stay together in one row, as on a wide screen:
+     each a tile a third of the card wide, its mark over its words. Stacked
+     as bars the width of the card, they outweighed everything else on the
+     screen. */
+  .jr-acts {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
-  }
-
-  .jr-reach-key,
-  .jr-download {
-    justify-content: center;
-    width: 100%;
-    padding: 0 10px;
-  }
-
-  .jr-reach-key {
-    gap: 8px;
-  }
-
-  .jr-cv {
     justify-self: stretch;
   }
 
-  .jr-foot-in::after {
-    margin-block: 4px;
+  .jr-act {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    min-height: 88px;
+    padding: 12px 4px 10px;
+    border-radius: calc(var(--jr-r-row) * var(--corner-scale));
+    corner-shape: squircle;
+    font-size: var(--jr-t-tag);
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
   }
 
+  /* All seven small keys in one line across the column, its edges on the
+     text's: 40px where there is room, and smaller where there is not. */
+  .jr-socials {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 40px);
+    justify-content: space-between;
+    gap: 4px;
+    justify-self: stretch;
+  }
+
+  .jr-soc {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  /* The details a line each, on the card's left edge with the copyright. */
   .jr-details {
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: 2px;
   }
 
   .jr-phones {
     display: contents;
   }
 
-  /* All seven keys in one line across the card, its edges on the text's:
-     44px where there is room, and smaller where there is not (about 35px on
-     a 320px screen). */
-  .jr-socials {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 44px);
-    justify-content: space-between;
-    gap: 5px;
-    justify-self: stretch;
-  }
-
   .jr-copyright {
-    margin-top: 2px;
-  }
-
-  .jr-soc,
-  .jr-soc-face {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
+    justify-self: start;
   }
 }
 
@@ -2482,18 +2525,9 @@ html.dark .jr-soc-face img.jr-for-dark {
   }
 }
 
-/* The footer under 360px: side by side, "WhatsApp me" no longer fits its
-   half of the card, so the two keys stand one over the other, as wide as
-   Download CV under them. */
-@media (max-width: 359px) {
-  .jr-reach {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .jr :is(.jr-button, .jr-navlink, .jr-navitem, .jr-chev, .jr-drop, .jr-drop-list, .jr-drop-row,
-      .jr-tile, .jr-tile-chev, .jr-copy, .jr-download, .jr-reach-key, .jr-soc),
+      .jr-tile, .jr-tile-chev, .jr-copy, .jr-act, .jr-soc),
   .jr .jr-soc::after {
     transition: none;
   }
@@ -2558,8 +2592,10 @@ html.dark .jr-soc-face img.jr-for-dark {
   translate: 0
     calc((var(--jr-wait) - 1) * var(--jr-beat) + var(--jr-hold) * var(--jr-beat) + var(--jr-under) * var(--jr-under-len));
   scale: calc(0.86 + 0.14 * var(--jr-grow));
-  border-radius: var(--jr-r-sheet) var(--jr-r-sheet) calc((1 - var(--jr-grow)) * var(--jr-r-sheet))
-    calc((1 - var(--jr-grow)) * var(--jr-r-sheet));
+  border-radius: calc(var(--jr-r-sheet) * var(--corner-scale)) calc(var(--jr-r-sheet) * var(--corner-scale))
+    calc((1 - var(--jr-grow)) * var(--jr-r-sheet) * var(--corner-scale))
+    calc((1 - var(--jr-grow)) * var(--jr-r-sheet) * var(--corner-scale));
+  corner-shape: squircle;
   box-shadow:
     0 calc(44px - 58px * var(--jr-grow)) calc(90px - 46px * var(--jr-grow)) calc(-40px + 14px * var(--jr-grow))
       color-mix(in srgb, var(--jr-card-drop) calc((1 - var(--jr-grow)) * 100%), var(--jr-sheet-drop)),
@@ -2680,6 +2716,7 @@ html.dark .jr-soc-face img.jr-for-dark {
   z-index: -1;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   background: var(--jr-cobalt);
   opacity: var(--jr-flood);
 }
@@ -2761,6 +2798,7 @@ html.dark .jr-soc-face img.jr-for-dark {
   z-index: 8;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   background: var(--jr-night);
   opacity: calc(var(--jr-dim) * var(--jr-veil-max));
   pointer-events: none;
@@ -2793,7 +2831,9 @@ html.dark .jr-soc-face img.jr-for-dark {
   margin-top: var(--jr-beat);
   transform-origin: 50% 0;
   scale: calc(0.9 + 0.1 * var(--jr-zoom));
-  border-radius: var(--jr-r-top) var(--jr-r-top) var(--jr-r-sheet) var(--jr-r-sheet);
+  border-radius: calc(var(--jr-r-top) * var(--corner-scale)) calc(var(--jr-r-top) * var(--corner-scale))
+    calc(var(--jr-r-sheet) * var(--corner-scale)) calc(var(--jr-r-sheet) * var(--corner-scale));
+  corner-shape: squircle;
   box-shadow: var(--jr-sh-sheet);
 }
 
@@ -2828,16 +2868,15 @@ html.dark .jr-soc-face img.jr-for-dark {
   }
 }
 
-/* Under 720px the card draws in further, its keys to 44px. */
+/* Under 720px the card draws in further, its large keys to 48px. */
 @media (min-width: 1024px) and (max-height: 719px) {
   .jr-live .jr-foot-in {
     row-gap: 8px;
     padding-block: 10px 8px;
   }
 
-  .jr-live .jr-reach-key,
-  .jr-live .jr-download {
-    min-height: 44px;
+  .jr-live .jr-act {
+    height: 48px;
   }
 }
 

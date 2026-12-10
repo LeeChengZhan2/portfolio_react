@@ -4,7 +4,8 @@
 // same collection. What is being built now is white cards on the opening
 // screen; everything before it is the rows of one white panel on the sheet
 // after. The groups say which is current, so no card carries a badge, as on
-// the live page, and an empty group drops out, as there.
+// the live page, and an empty group drops out, as there. Every card and row
+// goes to the preview's page for the entry (work/[slug].astro).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../preview/journey/journey.css';
 import '../../preview/journey/pages.css';
@@ -46,11 +47,13 @@ const who = (entry: (typeof work)[number]) => entry.data.company ?? entry.data.r
       {
         current.length > 0 && (
           <div class="jr-wrap pg-grid pg-first">
-            <h2 class="pg-h2" id="pg-current">Currently building</h2>
+            <div class="pg-side">
+              <h2 class="pg-h2" id="pg-current">Currently building</h2>
+            </div>
             <ul class="pg-cards" aria-labelledby="pg-current">
               {current.map((entry) => (
                 <li>
-                  <a class="pg-card" href={`/work/${entry.id}`}>
+                  <a class="pg-card" href={`/preview/work/${entry.id}`}>
                     <p class="pg-years">{formatYears(entry.data)}</p>
                     <h3 class="pg-card-title">{entry.data.title}</h3>
                     <p class="pg-org">{who(entry)}</p>
@@ -77,7 +80,7 @@ const who = (entry: (typeof work)[number]) => entry.data.company ?? entry.data.r
           <ul class="pg-rows" aria-labelledby="pg-past">
             {past.map((entry) => (
               <li>
-                <a class="pg-row" href={`/work/${entry.id}`}>
+                <a class="pg-row" href={`/preview/work/${entry.id}`}>
                   <p class="pg-when">{formatYears(entry.data)}</p>
                   <h3 class="pg-what">{entry.data.title}</h3>
                   <p class="pg-org">{who(entry)}</p>

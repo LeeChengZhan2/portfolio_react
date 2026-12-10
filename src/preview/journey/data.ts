@@ -90,9 +90,10 @@ export interface Social {
   external: boolean;
 }
 
-/** The footer's two large keys, the ways to reach me in one click: the
-    author's ask, so a recruiter need not copy an address and open their
-    mail. The label is the key's own words. */
+/** The footer's ways to reach me in one click, two of its three large keys
+    (Download CV, in Footer.astro, is the third): the author's ask, so a
+    recruiter need not copy an address and open their mail. The label is the
+    key's own words. */
 export const REACH: Social[] = [
   { id: 'whatsapp', label: 'WhatsApp me', href: 'https://wa.me/6581273530', icon: 'whatsapp-circle-black.png', size: 26, external: true },
   { id: 'email', label: 'Email me', href: `mailto:${EMAIL}`, icon: 'gmail-colourful.png', size: 29, external: false },
@@ -112,12 +113,21 @@ export const SOCIALS: Social[] = [
   { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/aaaaaaazhan/', icon: 'instagram-square-white.png', size: 25, external: true },
 ];
 
-/** Each About section's glyph and tint, by section id; the icon also by its schema name. */
-export const SECTION_LOOK: Record<string, { symbol: 'person' | 'globe' | 'camera' | 'chart'; tint: string }> = {
-  personal: { symbol: 'person', tint: 'lavender' },
-  travel: { symbol: 'globe', tint: 'yellow' },
-  photography: { symbol: 'camera', tint: 'mint' },
-  investing: { symbol: 'chart', tint: 'ice' },
+/**
+ * Each About section's glyph and colour, by section id; the icon also by its
+ * schema name. `mark` is the colour of the footer link the section shares a
+ * subject with (Travel the LinkedIn and phone blue, Photography Instagram,
+ * Investing eToro), on Home's Beyond the day job and About's Read more.
+ * Personal has none and stays in the ink, as GitHub's mark does.
+ */
+export const SECTION_LOOK: Record<
+  string,
+  { symbol: 'person' | 'globe' | 'camera' | 'chart'; mark?: 'blue' | 'magenta' | 'green' }
+> = {
+  personal: { symbol: 'person' },
+  travel: { symbol: 'globe', mark: 'blue' },
+  photography: { symbol: 'camera', mark: 'magenta' },
+  investing: { symbol: 'chart', mark: 'green' },
 };
 
 export const SYMBOL_FOR_ICON: Record<string, 'person' | 'globe' | 'camera' | 'chart'> = {

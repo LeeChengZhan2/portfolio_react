@@ -1,0 +1,120 @@
+---
+// A work entry in the /preview set: the live /work/<slug> page's words, from
+// the same collection, in Home's system. An entry with `showcase` gets the
+// product layout (Showcase.astro); every other entry an opening with its
+// facts (Cover.astro), then its markdown on one sheet with hanging heads
+// (Essay.astro), then its links. Links in the words go to the preview's own
+// pages.
+//
+// The optional case-study parts (highlights, chat, flow, challenges) are the
+// live page's components, in the order the live page draws them. No entry
+// uses them yet, so they are not drawn in the preview's style: give them
+// their own once one does.
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../preview/journey/journey.css';
+import '../../../preview/journey/pages.css';
+import interUrl from '../../../preview/journey/inter-latin.woff2?url';
+import Menu from '../../../preview/journey/Menu.astro';
+import SlideOptIn from '../../../preview/journey/SlideOptIn.astro';
+import Cover from '../../../preview/journey/Cover.astro';
+import Essay from '../../../preview/journey/Essay.astro';
+import Showcase from '../../../preview/journey/Showcase.astro';
+import Footer from '../../../preview/journey/Footer.astro';
+import WorkHighlights from '../../../components/astro/WorkHighlights.astro';
+import WorkChat from '../../../components/astro/WorkChat.astro';
+import WorkFlow from '../../../components/astro/WorkFlow.astro';
+import WorkChallenges from '../../../components/astro/WorkChallenges.astro';
+import { SYMBOLS, SYMBOL_VIEWBOX } from '../../../preview/journey/icons';
+import { getWork } from '../../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const work = await getWork();
+  return work.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const { showcase } = data;
+
+const hasBefore = data.highlights.length > 0 || Boolean(data.chat);
+const hasActions = Boolean(data.repo || data.external || data.doc);
+const hasAfter = Boolean(data.flow) || data.challenges.length > 0 || hasActions;
+---
+
+<BaseLayout title={`${data.title} preview`} description={data.summary} noindex>
+  {/* Inter is these pages' face, served from this site; preloaded so the title is set in it on first paint. */}
+  <link slot="head" rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+  <SlideOptIn slot="head" />
+
+  <div class="jr">
+    {/* One screen as journey.css works it out, for inner.ts to read. */}
+    <div class="jr-probe" aria-hidden="true"><div class="jr-probe-screen"></div></div>
+    <Menu current="work" within />
+
+    {
+      showcase ? (
+        <Showcase data={data} showcase={showcase}>
+          <Content />
+        </Showcase>
+      ) : (
+        <>
+          <Cover data={data} />
+          <Essay layer={2} label={`About ${data.title}`}>
+            <Content />
+            {hasBefore && (
+              <Fragment slot="before">
+                {data.highlights.length > 0 && <WorkHighlights items={data.highlights} />}
+                {data.chat && <WorkChat messages={data.chat.messages} label={data.chat.label} />}
+              </Fragment>
+            )}
+            {hasAfter && (
+              <Fragment slot="after">
+                {data.flow && <WorkFlow steps={data.flow.steps} note={data.flow.note} />}
+                {data.challenges.length > 0 && <WorkChallenges items={data.challenges} />}
+                {hasActions && (
+                  <div class="pg-actions">
+                    {data.external && (
+                      <a class="pg-key pg-key--cobalt" href={data.external} target="_blank" rel="noopener noreferrer">
+                        View publication
+                        <svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.outward} /></svg>
+                      </a>
+                    )}
+                    {data.repo && (
+                      <a class="pg-key pg-key--cobalt" href={data.repo} target="_blank" rel="noopener noreferrer">
+                        View on GitHub
+                        <svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.outward} /></svg>
+                      </a>
+                    )}
+                    {data.doc && (
+                      <a class="pg-key" href={data.doc} download>
+                        <svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.download} /></svg>
+                        Download report
+                      </a>
+                    )}
+                  </div>
+                )}
+              </Fragment>
+            )}
+          </Essay>
+        </>
+      )
+    }
+
+    <Footer />
+  </div>
+</BaseLayout>
+
+<script>
+  // The menu's lists by tap and keyboard, its Contact key, and the scroll
+  // moves. The theme controls and copy keys are driven by the site's own
+  // scripts, which BaseLayout already loads.
+  import '../../../preview/journey/menu';
+  import '../../../preview/journey/contact';
+  import '../../../preview/journey/inner';
+</script>

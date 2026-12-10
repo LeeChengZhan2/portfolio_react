@@ -1,0 +1,109 @@
+---
+// An About section in the /preview set: the live /about/<slug> page's words,
+// from the same collection, in Home's system. Its opening carries the
+// section's mark, the one its row has on About and Home, then the title and
+// its line; its markdown follows on one sheet with hanging heads
+// (Essay.astro), and the way on is the live page's: the section before and
+// the one after.
+//
+// Travel has a page of its own (about/travel/index.astro), which writes the
+// same file, so it is left out here rather than leaving Astro to pick one of
+// the two silently. It stays in the order the way on follows.
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../preview/journey/journey.css';
+import '../../../preview/journey/pages.css';
+import interUrl from '../../../preview/journey/inter-latin.woff2?url';
+import Menu from '../../../preview/journey/Menu.astro';
+import SlideOptIn from '../../../preview/journey/SlideOptIn.astro';
+import Essay from '../../../preview/journey/Essay.astro';
+import Footer from '../../../preview/journey/Footer.astro';
+import { SECTION_LOOK, SYMBOL_FOR_ICON } from '../../../preview/journey/data';
+import { SYMBOLS, SYMBOL_VIEWBOX } from '../../../preview/journey/icons';
+import { toPreview } from '../../../preview/journey/links';
+import { getSections } from '../../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const sections = await getSections();
+  return sections
+    .filter((entry) => entry.id !== 'travel')
+    .map((entry) => ({
+      params: { slug: entry.id },
+      props: { entry },
+    }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const sections = await getSections();
+const index = sections.findIndex((section) => section.id === entry.id);
+const prev = sections[index - 1];
+const next = sections[index + 1];
+
+const look = (section: (typeof sections)[number]) =>
+  SECTION_LOOK[section.id] ?? { symbol: SYMBOL_FOR_ICON[section.data.icon] ?? 'person', mark: undefined };
+const mine = look(entry);
+
+const ways = [
+  prev && { dir: 'Previous', section: prev, side: 'prev' },
+  next && { dir: 'Next', section: next, side: 'next' },
+].filter((way) => Boolean(way)) as { dir: string; section: (typeof sections)[number]; side: 'prev' | 'next' }[];
+---
+
+<BaseLayout title={`${entry.data.title} preview`} description={entry.data.summary} noindex>
+  {/* Inter is these pages' face, served from this site; preloaded so the title is set in it on first paint. */}
+  <link slot="head" rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+  <SlideOptIn slot="head" />
+
+  <div class="jr">
+    {/* One screen as journey.css works it out, for inner.ts to read. */}
+    <div class="jr-probe" aria-hidden="true"><div class="jr-probe-screen"></div></div>
+    <Menu current="about" within />
+
+    <section class="pg-head pg-cover pg-cover--about" aria-labelledby="pg-title">
+      <div class="jr-wrap">
+        <p class="pg-kicker">
+          <a class="pg-back" href="/preview/about"><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>About</a>
+        </p>
+        <div class="pg-titled">
+          <span class={mine.mark ? `jr-cookie jr-mark--${mine.mark} pg-emblem` : 'jr-cookie pg-emblem'} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[mine.symbol]} /></svg></span>
+          <h1 class="pg-title" id="pg-title">{entry.data.title}</h1>
+        </div>
+        <p class="pg-summary">{entry.data.summary}</p>
+      </div>
+    </section>
+
+    <Essay layer={2} label={entry.data.title}>
+      <Content />
+      {
+        ways.length > 0 && (
+          <nav slot="after" class="pg-ways" aria-label="Other About pages">
+            {ways.map((way) => {
+              const { symbol, mark } = look(way.section);
+              return (
+                <a class={`pg-way pg-way--${way.side}`} href={toPreview(`/about/${way.section.id}`)}>
+                  <span class={mark ? `jr-cookie jr-mark--${mark}` : 'jr-cookie'} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[symbol]} /></svg></span>
+                  <span class="pg-way-dir">{way.dir}</span>{' '}<span class="pg-way-name">{way.section.data.title}</span>
+                  <svg class="pg-way-chev" viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>
+                </a>
+              );
+            })}
+          </nav>
+        )
+      }
+    </Essay>
+
+    <Footer />
+  </div>
+</BaseLayout>
+
+<script>
+  // The menu's lists by tap and keyboard, its Contact key, and the scroll
+  // moves. The theme controls and copy keys are driven by the site's own
+  // scripts, which BaseLayout already loads.
+  import '../../../preview/journey/menu';
+  import '../../../preview/journey/contact';
+  import '../../../preview/journey/inner';
+</script>

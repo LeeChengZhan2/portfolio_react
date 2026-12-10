@@ -3,13 +3,14 @@
  * to read, so they take Home's moves (motion.ts) for the parts they share and
  * nothing that holds the scroll or waits on a beat:
  *
- * - Each sheet scrolls up over the one before at the scroll's own pace, and
- *   the one before dims a breath under it. Home's sheets also drift, moving
- *   at a fifth of the pace as the next covers them; Home holds each section a
- *   beat first, at a screen tall. These sheets are shorter and never hold:
- *   drifting, they covered their own last lines before those came up to be
- *   read, and a sheet under a screen tall sank clear of the next one's edge,
- *   leaving bare ground under the menu's night glass.
+ * - The sections scroll at the scroll's own pace. Where one still rises over
+ *   the one before (the cobalt sheet, and the one after it), the one before
+ *   dims a breath under it. Home's sheets also drift, moving at a fifth of
+ *   the pace as the next covers them; Home holds each section a beat first,
+ *   at a screen tall. These sections are shorter and never hold: drifting,
+ *   they covered their own last lines before those came up to be read, and a
+ *   sheet under a screen tall sank clear of the next one's edge, leaving bare
+ *   ground under the menu's night glass.
  * - The menu turns to night glass over the cobalt sheet.
  * - A section's name lights as it comes up to the middle of the screen, as
  *   Beyond the day job's title does on Home, and About's Read more rows light
@@ -58,7 +59,7 @@ function live(page: HTMLElement): (() => void) | undefined {
   // Markup missing: stay static rather than half-animated.
   if (!probe || !top) return undefined;
 
-  // The sheets, in page order: each lies over the one before.
+  // The sections, in page order.
   const sheets = all('.pg-sec');
 
   /* ---- measuring ------------------------------------------------------ */
@@ -150,19 +151,26 @@ function live(page: HTMLElement): (() => void) | undefined {
 
   /* ---- the sheets ----------------------------------------------------- */
 
-  // Each sheet dims a breath as the next rises over it (pages.css sets how far).
+  // A sheet dims a breath as the next rises over it (pages.css sets how far).
+  // Only a sheet laid over the one before rises over it, and its top margin
+  // is negative: the cobalt, and the sheet after it. The rest follow on below
+  // their rule and cover nothing.
   sheets.forEach((sheet, i) => {
     const next = sheets[i + 1];
     const veil = sheet.querySelector(':scope > .jr-veil');
-    if (next && veil) drive(veil, { '--jr-dim': 0 }, { '--jr-dim': 1 }, entering(next));
+    if (!next || !veil || parseFloat(getComputedStyle(next).marginTop) >= 0) return;
+    drive(veil, { '--jr-dim': 0 }, { '--jr-dim': 1 }, entering(next));
   });
 
   /* ---- the words ------------------------------------------------------ */
 
+  // A name beside its content stays in view as it is read (pages.css), and
+  // a stuck name's own place moves with the scroll: measure its cell.
   for (const name of all('.pg-sec .pg-h2')) {
     const words = name.querySelectorAll('.jr-ink');
-    if (words.length === 0 || seenAtLoad(name)) continue;
-    drive(words, { '--jr-lit': 0 }, { '--jr-lit': 1 }, () => lighting(pageTop(name), last()));
+    const place = name.closest<HTMLElement>('.pg-side') ?? name;
+    if (words.length === 0 || seenAtLoad(place)) continue;
+    drive(words, { '--jr-lit': 0 }, { '--jr-lit': 1 }, () => lighting(pageTop(place), last()));
   }
 
   // Read more's rows, as Beyond's on Home: the icon turns into shape, the
@@ -224,16 +232,16 @@ function live(page: HTMLElement): (() => void) | undefined {
 
   /* ---- the footer ----------------------------------------------------- */
 
-  // As on Home: each line rises into place inside the card as it comes on at
-  // the foot of the screen, and the keys pop up one after another; every
-  // range ends by the end of the page.
+  // As on Home: each part rises into place inside the card as it comes on at
+  // the foot of the screen, and the three keys pop up one after another;
+  // every range ends by the end of the page.
   const rising = (part: HTMLElement): Range => () => {
     const from = pageTop(part) - screen;
     const to = Math.min(from + 90, last());
     return [Math.min(from, to - 70), to];
   };
 
-  for (const part of all('.jr-foot .jr-reach, .jr-foot .jr-row, .jr-foot .jr-cv, .jr-foot .jr-copyright')) {
+  for (const part of all('.jr-foot .jr-socials, .jr-foot .jr-details, .jr-foot .jr-copyright')) {
     drive(part, { y: 24 }, { y: 0 }, rising(part), LAND);
   }
 
@@ -247,8 +255,8 @@ function live(page: HTMLElement): (() => void) | undefined {
     });
   };
 
-  const socials = one('.jr-socials');
-  if (socials) pop(all('.jr-socials > li'), rising(socials));
+  const acts = one('.jr-acts');
+  if (acts) pop(all('.jr-acts > li'), rising(acts));
 
   return () => {
     ScrollTrigger.removeEventListener('refreshInit', measure);
