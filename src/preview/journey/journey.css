@@ -488,11 +488,6 @@ html.js .jr-navitem .jr-navlink--menu {
   min-width: 0;
 }
 
-/* Below 640px, "About Me" reads "About", so the capsule fits a 360px screen */
-.jr-short {
-  display: none;
-}
-
 /* Each key with a list: the list opens on the pointer, by the chevron key,
    or (without JS) on keyboard focus. */
 .jr-navitem {
@@ -528,10 +523,8 @@ html.js .jr-navitem .jr-navlink--menu {
 }
 
 .jr-drop-list {
-  /* The gutter between two topics: 4px, a hairline, 4px */
-  --jr-drop-gap: 9px;
   display: grid;
-  gap: var(--jr-drop-gap);
+  gap: 10px;
   width: 660px;
   max-height: calc(var(--jr-screen) - 96px);
   overflow-y: auto;
@@ -764,7 +757,7 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
     animation: none;
   }
 
-  /* About Me's key is wider than Home's: both pictures of the face fill it
+  /* About's key is wider than Home's: both pictures of the face fill it
      as it grows, rather than keeping their shape and spilling out. */
   ::view-transition-old(jr-here),
   ::view-transition-new(jr-here) {
@@ -777,7 +770,7 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
    it, the solid key is Contact's, and the page's own key is a plain key
    again. contact.ts sets data-contact, and data-slide for the moment the
    face slides along, at the pace of every other slide. The words change
-   weight at once as it sets off: eased, About Me's narrowing moved the
+   weight at once as it sets off: eased, About's narrowing moved the
    keys under the moving face, which swelled as it chased them. Without
    anchor positioning the two keys trade faces instead. */
 .jr-nav[data-contact] .jr-navlink[aria-current],
@@ -830,14 +823,16 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   }
 }
 
-/* A row is a name over a quieter line: an About page's summary, or a
-   project's years, and for current work what it is as well. */
+/* Size tells one topic from the next (the author's pick, 10 Dec, "Size does
+   the work"): a name is set as a heading, far larger than the line under it,
+   so the eye steps from name to name with nothing drawn between them. It
+   replaced a hairline in each gutter, which crossed in About's grid. */
 .jr-drop-row {
   display: grid;
   align-content: start;
-  row-gap: 2px;
+  row-gap: 6px;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: 16px 18px;
   border-radius: calc(16px * var(--corner-scale));
   corner-shape: squircle;
   color: var(--jr-ink);
@@ -851,6 +846,14 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
 
 .jr-drop-row:hover {
   background: var(--jr-tint-hover);
+}
+
+.jr-drop-name {
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+  text-wrap: balance;
 }
 
 .jr-drop-sum,
@@ -867,8 +870,12 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   text-wrap: pretty;
 }
 
-/* About: its four pages two by two, each row as tall as its cell, so the
-   pointer's tint fills the space between the lines */
+.jr-drop-head {
+  padding: 8px 18px 0;
+  font-weight: 500;
+}
+
+/* About: its four pages two by two, each row as tall as its cell */
 .jr-drop--about .jr-drop-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -877,95 +884,56 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   display: grid;
 }
 
-.jr-drop--about .jr-drop-row {
-  row-gap: 4px;
-  padding: 14px 16px;
-}
-
 .jr-drop--about .jr-drop-name {
-  font-weight: 600;
   text-transform: capitalize;
 }
 
-/* Work: a column for each group, current work first */
+/* Work: current work large across the top, then the work before it as a
+   quieter block, on a well a step from the panel toward the page, each row
+   a small name with its years on the same line. */
 .jr-drop--work .jr-drop-list {
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 .jr-drop-group ul {
   display: grid;
-  gap: var(--jr-drop-gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.jr-drop-head {
-  padding: 8px 14px 6px;
+.jr-drop-group--now .jr-drop-name {
+  font-size: 19px;
+}
+
+.jr-drop-group--before {
+  padding: 6px 4px 8px;
+  border-radius: calc(16px * var(--corner-scale));
+  corner-shape: squircle;
+  background: color-mix(in oklab, var(--jr-ice) 55%, var(--jr-raised));
+}
+
+.jr-drop-group--before .jr-drop-head {
+  padding: 8px 14px 4px;
+}
+
+.jr-drop-group--before ul {
+  gap: 0 4px;
+}
+
+.jr-drop-group--before .jr-drop-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.jr-drop-group--before .jr-drop-name {
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
   font-weight: 500;
-}
-
-.jr-drop-year + .jr-drop-sum {
-  margin-top: 4px;
-}
-
-/* A hairline in each gutter tells one topic from the next (the author's ask,
-   9 Dec): by their names alone, one page's summary ran on into the next
-   page's name. A topic draws the line in the gutter before it, across; on
-   wider screens, where the lists have columns, the one beside it goes down
-   (below). */
-.jr-drop-list li,
-.jr-drop-group {
-  position: relative;
-}
-
-.jr-drop-list li::before,
-.jr-drop-list li::after,
-.jr-drop-group::before {
-  position: absolute;
-  background: var(--jr-hairline);
-}
-
-.jr-drop-list li + li::before,
-.jr-drop-group + .jr-drop-group::before {
-  content: '';
-  top: calc(var(--jr-drop-gap) / -2 - 0.5px);
-  right: 0;
-  left: 0;
-  height: 1px;
-}
-
-@media (min-width: 721px) {
-  /* About's lines cross. The line across the second row reaches over the
-     gutter between the columns, and the line down the first row over the
-     gutter between the rows, so the cross has no gap at its middle. */
-  .jr-drop--about li:nth-child(-n + 2)::before {
-    content: none;
-  }
-
-  .jr-drop--about li:nth-child(odd)::before {
-    right: calc(-1 * var(--jr-drop-gap));
-  }
-
-  .jr-drop--about li:nth-child(even)::after {
-    content: '';
-    top: 0;
-    bottom: calc(-1 * var(--jr-drop-gap));
-    left: calc(var(--jr-drop-gap) / -2 - 0.5px);
-    width: 1px;
-  }
-
-  .jr-drop--about li:nth-child(even):nth-last-child(-n + 2)::after {
-    bottom: 0;
-  }
-
-  /* Work's two groups: a line down between them, their heads included */
-  .jr-drop-group + .jr-drop-group::before {
-    top: 0;
-    right: auto;
-    bottom: 0;
-    left: calc(var(--jr-drop-gap) / -2 - 0.5px);
-    width: 1px;
-    height: auto;
-  }
 }
 
 /* The theme key: light or dark, in one press. It opened a picker of two
@@ -1598,9 +1566,10 @@ html.dark .jr-themekey .jr-sun {
   text-wrap: pretty;
 }
 
-/* The stack as plain words, spaced apart */
+/* The stack as plain words set apart by middle dots, as .pg-dots in
+   pages.css sets it on the inner pages */
 .jr-shelf [role='region'] > ul > li > a > ul {
-  gap: 4px 16px;
+  gap: 4px 0.5em;
   margin-top: auto;
   padding: 0;
 }
@@ -1614,6 +1583,13 @@ html.dark .jr-themekey .jr-sun {
   line-height: 1.45;
   font-weight: 500;
   color: var(--jr-ink-2);
+}
+
+.jr-shelf [role='region'] > ul > li > a > ul > li:not(:last-child)::after {
+  content: '·';
+  content: '·' / '';
+  margin-left: 0.5em;
+  color: var(--color-fg-faint);
 }
 
 .jr-after {
@@ -2238,12 +2214,18 @@ html.dark .jr-soc-face img.jr-for-dark {
     width: auto;
   }
 
-  .jr-drop--about .jr-drop-list {
+  .jr-drop--about .jr-drop-list,
+  .jr-drop-group ul {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .jr-drop--work .jr-drop-list {
-    grid-auto-flow: row;
+  .jr-drop-row {
+    padding: 12px 16px;
+  }
+
+  .jr-drop--about .jr-drop-name,
+  .jr-drop-group--now .jr-drop-name {
+    font-size: 18px;
   }
 
   .jr-hero-img {
@@ -2480,16 +2462,6 @@ html.dark .jr-soc-face img.jr-for-dark {
 
   .jr-copyright {
     justify-self: start;
-  }
-}
-
-@media (max-width: 639px) {
-  .jr-long {
-    display: none;
-  }
-
-  .jr-short {
-    display: inline;
   }
 }
 

@@ -1,5 +1,5 @@
 /**
- * The /preview menu's two lists, About Me and Work: opened and closed by their
+ * The /preview menu's two lists, About and Work: opened and closed by their
  * chevron keys, so a tap or a keyboard can reach them. A list that opens on
  * the pointer alone cannot be opened by touch, and tapping its key would
  * follow the link instead.

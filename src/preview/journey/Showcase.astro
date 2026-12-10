@@ -201,7 +201,7 @@ const layer = (name: string) => 2 + sheets.indexOf(name);
                   {platform.tech && platform.tech.length > 0 && (
                     <div>
                       <dt>Also in the team's stack</dt>
-                      <dd>{platform.tech.join(', ')}</dd>
+                      <dd class="pg-dots">{platform.tech.map((tech) => <span>{tech}</span>)}</dd>
                     </div>
                   )}
                 </dl>

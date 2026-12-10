@@ -107,6 +107,24 @@
   color: var(--jr-ink-2);
 }
 
+/* A stack set apart by middle dots, "Python · FastAPI · pandas" (the
+   author's call, 10 Dec 2026). The dot hangs off every item but the last,
+   so a wrapped line ends on a dot rather than opening with one, and a
+   screen reader hears the names alone. Home's shelf cards draw the same
+   dot in journey.css. */
+.pg-dots {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5em;
+}
+
+.pg-dots > :not(:last-child)::after {
+  content: '·';
+  content: '·' / '';
+  margin-left: 0.5em;
+  color: var(--color-fg-faint);
+}
+
 /* ---------------------------------------------------------------------------
    Work. What is being built now: white cards on the opening screen, Home's
    shelf card with the company added, in the order a stop of How I got here

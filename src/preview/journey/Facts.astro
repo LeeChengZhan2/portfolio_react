@@ -30,7 +30,7 @@ const hasStack = groups.length > 0 || data.stack.length > 0;
   product's own site, as the panel's one key; then the stack, under its
   name. A showcase entry groups its stack under plain words ("Databases:
   ClickHouse, FalkorDB"), so a reader who does not know a name still sees
-  what it is for. The names are joined by commas, as a CV lists them.
+  what it is for. The names are set apart by middle dots (.pg-dots).
 */}
 <div class="pg-facts">
   <p class="pg-period">{years}</p>
@@ -53,12 +53,12 @@ const hasStack = groups.length > 0 || data.stack.length > 0;
             {groups.map((row) => (
               <div>
                 <dt>{row.group}</dt>
-                <dd>{row.items.join(', ')}</dd>
+                <dd class="pg-dots">{row.items.map((item) => <span>{item}</span>)}</dd>
               </div>
             ))}
           </dl>
         ) : (
-          <p class="pg-tech-list">{data.stack.join(', ')}</p>
+          <ul class="pg-tech-list pg-dots">{data.stack.map((tech) => <li>{tech}</li>)}</ul>
         )}
       </div>
     )

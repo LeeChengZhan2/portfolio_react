@@ -59,7 +59,7 @@ const who = (entry: (typeof work)[number]) => entry.data.company ?? entry.data.r
                     <p class="pg-org">{who(entry)}</p>
                     <p class="pg-sum">{entry.data.summary}</p>
                     {entry.data.stack.length > 0 && (
-                      <ul class="pg-stack">
+                      <ul class="pg-stack pg-dots">
                         {entry.data.stack.map((tech) => (
                           <li>{tech}</li>
                         ))}
@@ -86,7 +86,7 @@ const who = (entry: (typeof work)[number]) => entry.data.company ?? entry.data.r
                   <p class="pg-org">{who(entry)}</p>
                   <p class="pg-sum">{entry.data.summary}</p>
                   {entry.data.stack.length > 0 && (
-                    <ul class="pg-stack">
+                    <ul class="pg-stack pg-dots">
                       {entry.data.stack.map((tech) => (
                         <li>{tech}</li>
                       ))}

@@ -36,7 +36,8 @@ const groups = [
 
   Each list is one panel under the whole capsule (the author's pick, 9 Dec):
   About's pages with their summaries, no icons; Work grouped as /work groups
-  it, current work with what it is. The {' '} between spans keeps the words
+  it, current work with what it is. Names are set large so the topics come
+  apart by size (10 Dec); the styles key off each group's id. The {' '} between spans keeps the words
   of a link apart for a screen reader, since the spans sit on their own lines.
 
   With menu.ts running, the two lists share one panel, the .jr-drop-bg, and
@@ -57,8 +58,8 @@ const groups = [
     <a class="jr-navlink" href="/preview" {...here('home')}>Home</a>
 
     <div class="jr-navitem jr-navitem--list" data-jr-menu>
-      <a class="jr-navlink jr-navlink--menu" href="/preview/about" {...here('about')}><span class="jr-long">About Me</span><span class="jr-short">About</span><svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
-      <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-about" aria-label="About Me pages"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+      <a class="jr-navlink jr-navlink--menu" href="/preview/about" {...here('about')}>About<svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+      <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-about" aria-label="About pages"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
       <div class="jr-drop jr-drop--about" id="jr-drop-about">
         <ul class="jr-drop-list" data-lenis-prevent>
           {
@@ -81,7 +82,7 @@ const groups = [
         <div class="jr-drop-list" data-lenis-prevent>
           {
             groups.map((group) => (
-              <div class="jr-drop-group">
+              <div class={`jr-drop-group jr-drop-group--${group.id}`}>
                 <p class="jr-drop-head" id={`jr-drop-${group.id}`}>{group.label}</p>
                 <ul aria-labelledby={`jr-drop-${group.id}`}>
                   {group.entries.map((entry) => (
