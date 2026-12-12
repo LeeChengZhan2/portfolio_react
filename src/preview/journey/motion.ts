@@ -23,6 +23,7 @@
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { arrive } from './arrival';
 import { LAND, pageTop, type Box, type Ease, type Range } from './scroll';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -442,37 +443,12 @@ function live(page: HTMLElement, narrow: boolean, touch: boolean): (() => void) 
 
   /* ---- 7. The footer -------------------------------------------------- */
 
-  // The footer's card comes up with the page, under Beyond's foot. Its parts
-  // rise into place inside it as each comes on at the foot of the screen,
-  // and its three large keys pop up one after another.
-  // Every range ends by the end of the page, so the last line, which comes
-  // on only at the very end, starts a little before it is seen. Nothing
-  // fades: the card is there whole, and only its parts move.
-  const rising = (part: HTMLElement): Range => () => {
-    const from = pageTop(part) - screen;
-    const to = Math.min(from + 90, last());
-    return [Math.min(from, to - 70), to];
-  };
-
-  for (const part of all('.jr-foot .jr-socials, .jr-foot .jr-details, .jr-foot .jr-copyright')) {
-    drive(part, { y: 24 }, { y: 0 }, rising(part), LAND);
-  }
-
-  // The keys pop in reading order, past full size and back.
-  const pop = (keys: HTMLElement[], range: Range) => {
-    const tl = scrubbed(range);
-    keys.forEach((key, k) => {
-      const at = k * 0.09;
-      tl.fromTo(key, { scale: 0.4 }, { scale: 1.06, duration: 0.7, ease: LAND }, at)
-        .fromTo(key, { scale: 1.06 }, { scale: 1, duration: 0.3, ease: LAND, immediateRender: false }, at + 0.7)
-        .fromTo(key, { y: 22 }, { y: 0, duration: 1, ease: LAND }, at);
-    });
-  };
-
-  const acts = one('.jr-acts');
-  if (acts) pop(all('.jr-acts > li'), rising(acts));
+  // The card inks in, left to right, once half of it is on the screen
+  // (arrival.ts).
+  const leave = arrive(page);
 
   return () => {
+    leave?.();
     ScrollTrigger.removeEventListener('refreshInit', measure);
     page.style.removeProperty('--jr-foot-h');
     page.style.removeProperty('--jr-lift-h');

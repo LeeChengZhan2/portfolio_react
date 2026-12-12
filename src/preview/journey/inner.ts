@@ -18,7 +18,7 @@
  *   caught half lit as the page loads.
  * - About's Career journey has Home's line: a light rides it down to today,
  *   held on the reading line, and each station bursts as the light reaches it.
- * - The footer's lines rise and its keys pop up, as on Home.
+ * - The footer card inks in as on Home (arrival.ts).
  *
  * The ranges are Home's, read from layout the same way (scroll.ts). Under
  * reduced motion none of this runs, and the page is the static one.
@@ -26,6 +26,7 @@
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { arrive } from './arrival';
 import { LAND, pageTop, type Box, type Ease, type Range } from './scroll';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -232,33 +233,11 @@ function live(page: HTMLElement): (() => void) | undefined {
 
   /* ---- the footer ----------------------------------------------------- */
 
-  // As on Home: each part rises into place inside the card as it comes on at
-  // the foot of the screen, and the three keys pop up one after another;
-  // every range ends by the end of the page.
-  const rising = (part: HTMLElement): Range => () => {
-    const from = pageTop(part) - screen;
-    const to = Math.min(from + 90, last());
-    return [Math.min(from, to - 70), to];
-  };
-
-  for (const part of all('.jr-foot .jr-socials, .jr-foot .jr-details, .jr-foot .jr-copyright')) {
-    drive(part, { y: 24 }, { y: 0 }, rising(part), LAND);
-  }
-
-  const pop = (keys: HTMLElement[], range: Range) => {
-    const tl = scrubbed(range);
-    keys.forEach((key, k) => {
-      const at = k * 0.09;
-      tl.fromTo(key, { scale: 0.4 }, { scale: 1.06, duration: 0.7, ease: LAND }, at)
-        .fromTo(key, { scale: 1.06 }, { scale: 1, duration: 0.3, ease: LAND, immediateRender: false }, at + 0.7)
-        .fromTo(key, { y: 22 }, { y: 0, duration: 1, ease: LAND }, at);
-    });
-  };
-
-  const acts = one('.jr-acts');
-  if (acts) pop(all('.jr-acts > li'), rising(acts));
+  // As on Home (arrival.ts).
+  const leave = arrive(page);
 
   return () => {
+    leave?.();
     ScrollTrigger.removeEventListener('refreshInit', measure);
     page.classList.remove('jr-live');
   };

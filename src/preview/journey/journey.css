@@ -55,6 +55,9 @@
 @property --jr-haze { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --jr-on { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --jr-off { syntax: '<number>'; inherits: false; initial-value: 0; }
+/* How much of the footer's hairline is drawn (arrival.ts): set on the card
+   and read by its ::after, so it inherits. Whole at rest. */
+@property --jr-run { syntax: '<number>'; inherits: true; initial-value: 1; }
 
 /* BaseLayout's header and footer: these pages draw H's own menu and footer
    inside <main>. This stylesheet loads on the /preview pages alone. */
@@ -1603,9 +1606,14 @@ html.dark .jr-themekey .jr-sun {
    are the mock's Material Symbols glyphs drawn as inline SVG, not the icon
    font. About's Read more (pages.css) is this panel too.
 --------------------------------------------------------------------------- */
+/* Clipped at its foot: the sheet's shadow belongs to its top edge, but the
+   blur's tail reaches about 14px below the foot, and outside the sheet it
+   starts at full strength, so it drew a hard grey line across the page
+   above the footer's card. The top and sides keep room for the shadow. */
 .jr-else {
   z-index: 4;
   background: var(--jr-ice);
+  clip-path: inset(-100px -100px 0);
 }
 
 .jr-else .jr-wrap {
@@ -1751,12 +1759,15 @@ html.dark .jr-themekey .jr-sun {
    small keys and the details start on one line, and the large keys and the
    copyright end on one.
 --------------------------------------------------------------------------- */
-/* No surface of its own: the page shows round the card. It tucks under
-   Beyond's foot by a sheet's corner, and lies under Beyond, whose panel
-   reaches down into that corner. */
+/* No surface of its own: the page shows round the card. It tucks under the
+   last section's foot by a sheet's corner, and lies over it, under the menu:
+   laid under it, the section cut the card's shadow off flat 6px above the
+   card, a faint line as wide as the card. Being clear, it lets clicks
+   through to the section's foot; only the card takes them. */
 .jr-foot {
   position: relative;
-  z-index: -1;
+  z-index: 9;
+  pointer-events: none;
   margin-top: calc(-1 * var(--jr-r-sheet));
   padding: calc(var(--jr-r-sheet) + 6px) 0 18px;
   color: var(--jr-ink);
@@ -1769,10 +1780,10 @@ html.dark .jr-themekey .jr-sun {
 }
 
 /* The card. A grid of named areas, so each width sets the parts in places
-   of its own; the hairline is the ::after. Clipped, because the parts rise
-   from below their places (motion.ts): they show only inside the card. It
-   reaches well past the page's column, up to 1440px, and 24px from the
-   window's sides where the window is narrower than that.
+   of its own; the hairline is the ::after. Clipped: a small key's name
+   that spills past the card is cut off at its edge. It reaches well past
+   the page's column, up to 1440px, and 24px from the window's sides where
+   the window is narrower than that.
 
    Three columns, so the two rows do not take each other's room: the small
    keys size the first and the copyright the last; the large keys span the
@@ -1796,13 +1807,16 @@ html.dark .jr-themekey .jr-sun {
   corner-shape: squircle;
   background: var(--jr-glass-menu);
   box-shadow: var(--jr-sh-bar);
+  pointer-events: auto;
 }
 
+/* The hairline, drawn from the left as the card arrives (arrival.ts). */
 .jr-foot-in::after {
+  --jr-hairline-c: color-mix(in srgb, currentColor 14%, transparent);
   content: '';
   grid-area: rule;
   height: 1px;
-  background: color-mix(in srgb, currentColor 14%, transparent);
+  background: linear-gradient(var(--jr-hairline-c), var(--jr-hairline-c)) 0 0 / calc(var(--jr-run) * 100%) 100% no-repeat;
 }
 
 /* The three large keys, alike in all but their face and mark. */
@@ -2085,10 +2099,10 @@ html.dark .jr-soc-face img.jr-for-dark {
   white-space: nowrap;
 }
 
-/* Each row's parts rise into place (motion.ts), so each is drawn as a
-   layer of its own, in page order, and a later one covers a pill from an
-   earlier one. These come forward: the small keys while one is named, and
-   the details while a pill is up. */
+/* While the card inks in (arrival.ts) each part is a layer of its own, in
+   page order, and a later one covers a pill from an earlier one. These come
+   forward: the small keys while one is named, and the details while a pill
+   is up. */
 .jr-socials:has(.jr-soc:is(:hover, :focus-visible)),
 .jr-details:has([data-tone='warn']) {
   z-index: 1;
