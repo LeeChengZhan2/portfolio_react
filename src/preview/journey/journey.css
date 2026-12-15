@@ -730,7 +730,9 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
     view-transition-name: jr-home;
   }
 
-  .jr-navitem > .jr-navlink[href='/preview/about'] {
+  /* By class, not by address: on a Life section the Life key goes to that
+     section, and the Work key goes to Skills and experience (Menu.astro). */
+  .jr-navitem > .jr-navlink--about {
     view-transition-name: jr-about;
   }
 
@@ -738,7 +740,7 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
     view-transition-name: jr-about-chev;
   }
 
-  .jr-navitem > .jr-navlink[href='/preview/work'] {
+  .jr-navitem > .jr-navlink--work {
     view-transition-name: jr-work;
   }
 
@@ -765,6 +767,18 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   ::view-transition-old(jr-here),
   ::view-transition-new(jr-here) {
     block-size: 100%;
+  }
+
+  /* Life's key changes its word with the section (Life, Travel,
+     Photography), and Work's with the page (Work, Skills, Projects): the two
+     words cross-fade at their own size while the key eases to its new width,
+     rather than being stretched to fit it. */
+  ::view-transition-old(jr-about),
+  ::view-transition-new(jr-about),
+  ::view-transition-old(jr-work),
+  ::view-transition-new(jr-work) {
+    block-size: 100%;
+    object-fit: none;
   }
 }
 
@@ -878,7 +892,7 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   font-weight: 500;
 }
 
-/* About: its four pages two by two, each row as tall as its cell */
+/* Life: its four pages two by two, each row as tall as its cell */
 .jr-drop--about .jr-drop-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -891,9 +905,11 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   text-transform: capitalize;
 }
 
-/* Work: current work large across the top, then the work before it as a
-   quieter block, on a well a step from the panel toward the page, each row
-   a small name with its years on the same line. */
+/* Work: its two pages at the top, all the projects and Skills and
+   experience, a row each across the panel (the author's picks, 15 Dec), then
+   current work large, two by two, then the work before it as a quieter
+   block, on a well a step from the panel toward the page, each row a small
+   name with its years on the same line. */
 .jr-drop--work .jr-drop-list {
   gap: 8px;
 }
@@ -904,6 +920,12 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   gap: 10px;
 }
 
+.jr-drop-group--lead ul {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.jr-drop-group--lead .jr-drop-name,
 .jr-drop-group--now .jr-drop-name {
   font-size: 19px;
 }
@@ -937,6 +959,12 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   line-height: inherit;
   letter-spacing: inherit;
   font-weight: 500;
+}
+
+/* Life's key on a phone, for a section whose name would not fit there:
+   the short word is shown and the full name is the one read out (Menu.astro). */
+.jr-key-short {
+  display: none;
 }
 
 /* The theme key: light or dark, in one press. It opened a picker of two
@@ -2206,6 +2234,19 @@ html.dark .jr-soc-face img.jr-for-dark {
     height: 40px;
   }
 
+  .jr-key-word:has(+ .jr-key-short) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .jr-key-short {
+    display: inline;
+  }
+
   /* A list spans the capsule, in one column */
   .jr-navitem {
     position: static;
@@ -2238,6 +2279,7 @@ html.dark .jr-soc-face img.jr-for-dark {
   }
 
   .jr-drop--about .jr-drop-name,
+  .jr-drop-group--lead .jr-drop-name,
   .jr-drop-group--now .jr-drop-name {
     font-size: 18px;
   }
@@ -2504,6 +2546,16 @@ html.dark .jr-soc-face img.jr-for-dark {
 
   .jr-chevkey {
     padding: 0 7px 0 3px;
+  }
+
+  /* Work's key saying Projects (Menu.astro) left the capsule 3px from the
+     screen's edges (314px wide); a pixel less a side leaves 8. */
+  .jr-nav--long .jr-navlink {
+    padding: 0 6px;
+  }
+
+  .jr-nav--long .jr-chevkey {
+    padding: 0 6px 0 3px;
   }
 
   .jr-themekey {

@@ -53,6 +53,13 @@ const sections = defineCollection({
     order: z.number(),
     /** Heroicon name used in the header dropdown. */
     icon: z.enum(['user', 'globe', 'camera', 'chart', 'briefcase', 'heart']),
+    /**
+     * `record` — a record drawn after the words, on the live page and on
+     * /preview. `etoro` (Investing) draws the author's eToro account from
+     * src/data/investing.json: the return each month and year, and what it
+     * holds and when each part was bought (ReturnsGrid.astro, Holdings.astro).
+     */
+    record: z.enum(['etoro']).optional(),
     /** Hidden from production builds while still being previewable in dev. */
     draft: z.boolean().default(false),
   }),

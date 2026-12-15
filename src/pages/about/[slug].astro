@@ -2,6 +2,9 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReturnsGrid from '../../components/astro/ReturnsGrid.astro';
+import Holdings from '../../components/astro/Holdings.astro';
+import { RECORD_TITLES } from '../../lib/investing';
 import { getSections } from '../../lib/content';
 
 // getStaticPaths runs at BUILD time and tells Astro every URL this template
@@ -43,6 +46,23 @@ const next = sections[index + 1];
     <div class="page__body" data-reveal="fade-up">
       <Content />
     </div>
+
+    {/* Investing's record, wider than the words so a purchase a few days from
+        another still has room beside it on the line. */}
+    {
+      entry.data.record === 'etoro' && (
+        <Fragment>
+          <section class="record" aria-labelledby="returns" data-reveal="fade-up">
+            <h2 class="record__title" id="returns">{RECORD_TITLES.returns}</h2>
+            <ReturnsGrid />
+          </section>
+          <section class="record" aria-labelledby="holdings" data-reveal="fade-up">
+            <h2 class="record__title" id="holdings">{RECORD_TITLES.holdings}</h2>
+            <Holdings />
+          </section>
+        </Fragment>
+      )
+    }
 
     <nav class="pager" aria-label="Other sections">
       {
@@ -109,6 +129,18 @@ const next = sections[index + 1];
 
   .page__body :global(a) {
     @apply text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent;
+  }
+
+  .record {
+    width: min(56rem, 100vw - 3rem);
+    margin-left: calc(50% - min(28rem, 50vw - 1.5rem));
+    margin-top: 3.5rem;
+  }
+
+  .record__title {
+    @apply text-2xl font-semibold tracking-tight;
+    margin-bottom: 1.25rem;
+    text-wrap: balance;
   }
 
   .pager {

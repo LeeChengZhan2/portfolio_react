@@ -109,7 +109,7 @@ export const SOCIALS: Social[] = [
   { id: 'phone', label: 'Phone', href: 'tel:+6581273530', icon: 'phone-blue.png', size: 23, external: false },
   { id: 'etoro', label: 'eToro', href: 'https://www.etoro.com/people/chengzhanlee', icon: 'etoro-green.png', size: 36, external: true },
   { id: 'strava', label: 'Strava', href: 'https://www.strava.com/athletes/109951375', icon: 'strava-orange.png', size: 35, external: true },
-  { id: 'moomoo', label: 'Moomoo', href: 'https://www.moomoo.com/', icon: 'moomoo-orange.png', size: 30, external: true },
+  { id: 'moomoo', label: 'Moomoo', href: 'https://www.moomoo.com/community/profile/chengzhan-lee-102551612', icon: 'moomoo-orange.png', size: 30, external: true },
   { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/aaaaaaazhan/', icon: 'instagram-square-white.png', size: 25, external: true },
 ];
 

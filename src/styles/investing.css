@@ -1,0 +1,182 @@
+/*
+ * The About › Investing figures, ReturnsGrid.astro and Holdings.astro on the
+ * live page and src/preview/journey/investing/ on /preview: the shades of
+ * gain and loss they share, and the readout any of them shows on hover or
+ * tap (src/scripts/investing-tips.ts).
+ *
+ * Gain is green and loss red, as US markets show them, and a darker shade is
+ * always a bigger move, in both themes; any move at all, a tenth of a
+ * percent included, takes its side's colour, and only nought is flat (the
+ * author's calls, 15 Dec 2026). Four steps each way, each pair at
+ * matched lightness in OKLab so neither side shouts louder, measured with the
+ * dataviz skill's validator: each side's steps get darker in order with
+ * visible gaps, every figure printed on a shade is at least 4.5:1, and the
+ * deepest pair is at least 3:1 on every ground the pages use. The palest step
+ * cannot also stand 2:1 off a white card and stay pale, so whatever is drawn
+ * in it carries its figure or an edge in its side's colour.
+ *
+ * Dark mode keeps the order rather than turning it over, which is why its
+ * paler six carry the dark page's ink and the deep pair its light one; its
+ * pale end is softer than light mode's so a small move does not glare.
+ * Red-green colour blindness merges the two hues, so the greens lean toward
+ * blue (OKLCH hue 160); pairs at one lightness still merge, so every figure
+ * is printed with its sign, and a chart that places marks either side of zero
+ * says it by position too.
+ */
+.inv {
+  --inv-flat: var(--color-surface-2);
+  --inv-g0: #e0f7e9;
+  --inv-g1: #afe4c7;
+  --inv-g2: #70ca9c;
+  --inv-g3: #027d51;
+  --inv-l0: #ffe9e5;
+  --inv-l1: #ffc5be;
+  --inv-l2: #f2988e;
+  --inv-l3: #c44039;
+  /* Figures on a shade: the page's ink on the paler six and on flat, and on
+     the deepest pair the ink a solid button uses, white in light. */
+  --inv-on: var(--color-fg);
+  --inv-on-3: var(--color-on-invert);
+  --inv-on-flat: var(--color-fg);
+  /* What the figure stands on, for the ring that keeps stacked dots apart.
+     /preview sets its sheet's colour. */
+  --inv-ground: var(--color-bg);
+  position: relative;
+  margin: 0;
+}
+
+:root.dark .inv {
+  --inv-g0: #c0dacb;
+  --inv-g1: #93c9ab;
+  --inv-g2: #56b084;
+  --inv-g3: #027d51;
+  --inv-l0: #e9cac6;
+  --inv-l1: #e4aaa2;
+  --inv-l2: #d97e74;
+  --inv-l3: #c44039;
+  --inv-on: var(--color-on-invert);
+  --inv-on-3: var(--color-fg);
+}
+
+.inv .inv--n {
+  background: var(--inv-flat);
+  color: var(--inv-on-flat);
+}
+
+.inv .inv--g0 {
+  background: var(--inv-g0);
+  color: var(--inv-on);
+}
+
+.inv .inv--g1 {
+  background: var(--inv-g1);
+  color: var(--inv-on);
+}
+
+.inv .inv--g2 {
+  background: var(--inv-g2);
+  color: var(--inv-on);
+}
+
+.inv .inv--g3 {
+  background: var(--inv-g3);
+  color: var(--inv-on-3);
+}
+
+.inv .inv--l0 {
+  background: var(--inv-l0);
+  color: var(--inv-on);
+}
+
+.inv .inv--l1 {
+  background: var(--inv-l1);
+  color: var(--inv-on);
+}
+
+.inv .inv--l2 {
+  background: var(--inv-l2);
+  color: var(--inv-on);
+}
+
+.inv .inv--l3 {
+  background: var(--inv-l3);
+  color: var(--inv-on-3);
+}
+
+/* The mark under the pointer, or the one last tapped, answers it. */
+.inv [data-tip]:hover,
+.inv .is-tipped {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 1px;
+}
+
+/* A printed page keeps the shades. */
+.inv [class*='inv--'],
+.inv [class*='hd__'] {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.inv-tip {
+  position: absolute;
+  z-index: 5;
+  translate: -50% calc(-100% - 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 11px 8px;
+  border-radius: calc(10px * var(--corner-scale));
+  corner-shape: squircle;
+  background: var(--color-invert);
+  color: var(--color-on-invert);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 20px -8px rgb(8 12 40 / 0.45);
+}
+
+.inv-tip[hidden] {
+  display: none;
+}
+
+.inv-tip strong {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A second line that lists several purchases keeps one line to each. */
+.inv-tip span {
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lines cut into cells line up as rows: the day, then figures to the right
+   (investing-tips.ts). */
+.inv-tip .inv-tip-rows {
+  display: grid;
+  grid-template-columns: repeat(var(--inv-tip-cols), auto);
+  column-gap: 12px;
+  row-gap: 1px;
+  margin-top: 3px;
+}
+
+.inv-tip-rows > span {
+  text-align: right;
+}
+
+.inv-tip-rows > .inv-tip-first {
+  text-align: left;
+}
+
+/* Under its mark, where there is no room above. */
+.inv-tip.inv-tip--under {
+  translate: -50% 8px;
+}
+
+@media (forced-colors: active) {
+  .inv-tip {
+    border: 1px solid CanvasText;
+  }
+}

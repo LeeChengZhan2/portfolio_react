@@ -1,0 +1,435 @@
+---
+/**
+ * What the account holds and when each part was bought, one row per holding,
+ * oldest purchase first: its share of the account as a bar, its return, and
+ * every purchase as a dot on a line of months from the first purchase to
+ * today, a month's purchases in one column. A dot is blue when that purchase
+ * is up and red when it is down; a ring is one since sold, and a stroke
+ * marks the month of a sale. Cash closes the list, so the shares add up to
+ * the whole account.
+ *
+ * Drawn from src/lib/investing.ts at build time. Each row is one sentence for
+ * a screen reader, and every purchase is listed in the table under the
+ * figure; the readout on hover or tap (investing-tips.ts) adds nothing the
+ * table lacks.
+ */
+import '../../styles/investing.css';
+import { dayName, ledger, percent, purchases, RECORD } from '../../lib/investing';
+
+const book = ledger();
+const all = purchases();
+const share = (value: number) => `${value.toFixed(1)}%`;
+---
+
+<figure class="inv hd" style={`--hd-months: ${book.months}`} data-inv-tips>
+  <div class="hd__row hd__row--head" aria-hidden="true">
+    <span class="hd__share">Share</span>
+    <span class="hd__gain">Return</span>
+    <span class="hd__line">
+      {book.years.map((y) => <span class="hd__year" style={`--x: ${y.x}%`}>{y.label}</span>)}
+    </span>
+  </div>
+
+  <ol class="hd__rows">
+    {
+      book.rows.map((row) => (
+        <li class="hd__row" style={`--stack: ${row.stack}`}>
+          <span class="sr-only">{row.said}</span>
+          <span class="hd__name" aria-hidden="true">{row.name}</span>
+          <span class="hd__share" aria-hidden="true">
+            <span class="hd__num">{row.share > 0 ? share(row.share) : ''}</span>
+            <span class="hd__bar" style={`--w: ${row.share / book.most}`} />
+          </span>
+          <span class="hd__gain" aria-hidden="true">{row.gain === null ? '' : percent(row.gain)}</span>
+          <span class="hd__line" aria-hidden="true">
+            {book.years.map((y) => <span class="hd__tick" style={`--x: ${y.x}%`} />)}
+            {row.sales.map((s) => <span class="hd__sale" style={`--x: ${s.x}%`} data-tip="Sold" data-tip2={s.tip2} />)}
+            {row.dots.map((d) => (
+              <span
+                class:list={['hd__dot', d.up ? 'hd__dot--up' : 'hd__dot--down', { 'hd__dot--sold': d.sold }]}
+                style={`--x: ${d.x}%; --y: ${d.y}`}
+                data-tip={d.tip}
+                data-tip2={d.tip2}
+              />
+            ))}
+          </span>
+        </li>
+      ))
+    }
+    <li class="hd__row hd__row--cash">
+      <span class="sr-only">Cash: {share(book.cash)} of the account.</span>
+      <span class="hd__name" aria-hidden="true">Cash</span>
+      <span class="hd__share" aria-hidden="true">
+        <span class="hd__num">{share(book.cash)}</span>
+        <span class="hd__bar" style={`--w: ${book.cash / book.most}`} />
+      </span>
+    </li>
+  </ol>
+
+  <div class="hd__key" aria-hidden="true">
+    <span><span class="hd__dot hd__dot--up" />Gain</span>
+    <span><span class="hd__dot hd__dot--down" />Loss</span>
+    <span><span class="hd__dot hd__dot--up hd__dot--sold" />Sold</span>
+    <span><span class="hd__sale" />When sold</span>
+  </div>
+  <figcaption class="hd__note">
+    Share and return on {dayName(RECORD.asOf, true)}. Each dot is one purchase. eToro publishes sales from the past year only, so earlier ones are missing.
+  </figcaption>
+
+  <details class="hd__all">
+    <summary>All {book.buys + book.sold} purchases</summary>
+    <table>
+      <caption class="sr-only">Every purchase shown above, oldest first</caption>
+      <thead>
+        <tr>
+          <th scope="col">Bought</th>
+          <th scope="col">Holding</th>
+          <th scope="col">Price</th>
+          <th scope="col">Return</th>
+          <th scope="col">Sold</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          all.map((p) => (
+            <tr>
+              <td>{p.on}</td>
+              <td>{p.name}</td>
+              <td>{p.price}</td>
+              <td>{p.gain}</td>
+              <td>{p.sold}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<style>
+  .hd {
+    /* The columns, and the height of one dot in a month's column. */
+    --hd-name: 8.25rem;
+    --hd-share: 9rem;
+    --hd-gain: 3.5rem;
+    --hd-gap: 0.875rem;
+    --hd-step: 8px;
+    --hd-t-name: 0.9375rem;
+    --hd-t-figure: 0.875rem;
+    --hd-t-label: 0.75rem;
+    --hd-t-note: 0.875rem;
+    --hd-ink: var(--color-fg);
+    --hd-meta: var(--color-fg-meta);
+    --hd-note: var(--color-fg-muted);
+    --hd-bar: var(--color-fg-faint);
+  }
+
+  .hd__rows {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .hd__row {
+    display: grid;
+    grid-template-columns: var(--hd-name) var(--hd-share) var(--hd-gain) minmax(0, 1fr);
+    column-gap: var(--hd-gap);
+    align-items: center;
+    min-height: max(2.25rem, calc(var(--stack, 1) * (var(--hd-step) + 1px) + 0.875rem));
+    border-top: 1px solid var(--color-line);
+  }
+
+  .hd__row--head {
+    min-height: 0;
+    padding-bottom: 0.375rem;
+    border-top: 0;
+    font-size: var(--hd-t-label);
+    line-height: 1.2;
+    color: var(--hd-meta);
+  }
+
+  .hd__row--head .hd__share {
+    grid-column: 2;
+  }
+
+  .hd__name {
+    font-size: var(--hd-t-name);
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--hd-ink);
+  }
+
+  .hd__share {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--hd-t-figure);
+    font-variant-numeric: tabular-nums;
+    color: var(--hd-ink);
+  }
+
+  .hd__num {
+    flex: none;
+    width: 2.75rem;
+    text-align: right;
+  }
+
+  /* One bar per row, from a common start: square there, rounded at its end. */
+  .hd__bar {
+    width: calc(var(--w) * (100% - 3.25rem));
+    max-width: calc(100% - 3.25rem);
+    height: 0.5rem;
+    border-radius: 0 calc(3px * var(--corner-scale)) calc(3px * var(--corner-scale)) 0;
+    corner-shape: squircle;
+    background: var(--hd-bar);
+  }
+
+  .hd__gain {
+    text-align: right;
+    font-size: var(--hd-t-figure);
+    font-variant-numeric: tabular-nums;
+    color: var(--hd-ink);
+  }
+
+  .hd__line {
+    grid-column: 4;
+    position: relative;
+    align-self: stretch;
+  }
+
+  .hd__row--head .hd__line {
+    height: 1rem;
+  }
+
+  .hd__year {
+    position: absolute;
+    left: var(--x);
+    bottom: 0;
+    padding-left: 0.25rem;
+  }
+
+  /* The new year, a hairline through every row. */
+  .hd__tick {
+    position: absolute;
+    left: var(--x);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-line);
+  }
+
+  /* As wide as a month allows, up to 8px, so a month's column never covers
+     the next; a phone's line gives about 6px. A column stacks by the dot's
+     own height. */
+  .hd__dot {
+    position: absolute;
+    left: var(--x);
+    top: 50%;
+    width: clamp(6px, calc(100% / var(--hd-months) - 1px), var(--hd-step));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% calc(-50% + var(--y) * (100% + 1px));
+    /* The ring in the ground's colour keeps a stack's dots apart. */
+    box-shadow: 0 0 0 1px var(--inv-ground);
+  }
+
+  /* A hit area wider than the dot, so a pointer need not land dead on it. */
+  .hd__dot::before,
+  .hd__sale::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+  }
+
+  .hd__dot--up {
+    background: var(--inv-g3);
+  }
+
+  .hd__dot--down {
+    background: var(--inv-l3);
+  }
+
+  .hd__dot--sold {
+    background: var(--inv-ground);
+    box-shadow:
+      inset 0 0 0 2px var(--inv-g3),
+      0 0 0 1px var(--inv-ground);
+  }
+
+  .hd__dot--down.hd__dot--sold {
+    box-shadow:
+      inset 0 0 0 2px var(--inv-l3),
+      0 0 0 1px var(--inv-ground);
+  }
+
+  .hd__sale {
+    position: absolute;
+    left: var(--x);
+    top: 50%;
+    width: 2px;
+    height: calc(var(--stack, 1) * (var(--hd-step) + 1px) + 4px);
+    border-radius: 1px;
+    translate: -50% -50%;
+    background: var(--hd-note);
+  }
+
+  .hd__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1rem;
+    font-size: var(--hd-t-label);
+    line-height: 1.2;
+    color: var(--hd-meta);
+  }
+
+  .hd__key > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .hd__key .hd__dot,
+  .hd__key .hd__sale {
+    position: relative;
+    left: auto;
+    top: auto;
+    translate: none;
+  }
+
+  .hd__key .hd__dot {
+    width: var(--hd-step);
+  }
+
+  .hd__key :is(.hd__dot, .hd__sale)::before {
+    display: none;
+  }
+
+  .hd__key .hd__sale {
+    height: 0.75rem;
+  }
+
+  .hd__note {
+    margin-top: 0.75rem;
+    font-size: var(--hd-t-note);
+    line-height: 1.5;
+    color: var(--hd-note);
+    text-wrap: pretty;
+  }
+
+  /* Every purchase, folded away under the figure. */
+  .hd__all {
+    margin-top: 1rem;
+    font-size: var(--hd-t-note);
+  }
+
+  .hd__all summary {
+    width: fit-content;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--color-accent);
+  }
+
+  .hd__all summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .hd__all table {
+    width: 100%;
+    margin-top: 0.75rem;
+    /* Spacing 0 rather than the collapsing model, whose property name is
+       also a utility's, which the shared stylesheet would then carry. */
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hd__all th {
+    padding: 0 0.75rem 0.375rem 0;
+    text-align: left;
+    font-size: var(--hd-t-label);
+    font-weight: 500;
+    color: var(--hd-meta);
+  }
+
+  .hd__all td {
+    padding: 0.375rem 0.75rem 0.375rem 0;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-fg-body);
+  }
+
+  .hd__all :is(th, td):nth-child(3),
+  .hd__all :is(th, td):nth-child(4) {
+    text-align: right;
+  }
+
+  /* A phone: the name and its figures on one line, its purchases under them
+     across the whole width. */
+  @media (max-width: 37.5rem) {
+    .hd__row {
+      grid-template-columns: minmax(0, 1fr) auto var(--hd-gain);
+      grid-template-areas:
+        'name share gain'
+        'line line line';
+      row-gap: 0.375rem;
+      padding-block: 0.5rem;
+    }
+
+    .hd__name {
+      grid-area: name;
+    }
+
+    .hd__share,
+    .hd__row--head .hd__share {
+      grid-area: share;
+    }
+
+    .hd__gain {
+      grid-area: gain;
+    }
+
+    .hd__line {
+      grid-area: line;
+      height: calc(var(--stack, 1) * 7px + 0.75rem);
+    }
+
+    .hd__row--head {
+      padding-block: 0 0.25rem;
+      row-gap: 0.25rem;
+    }
+
+    .hd__row--head .hd__line {
+      height: 1rem;
+    }
+
+    .hd__row--cash {
+      grid-template-areas: 'name share gain';
+    }
+
+    .hd__share {
+      gap: 0.375rem;
+    }
+
+    .hd__bar {
+      width: calc(var(--w) * 3rem);
+      max-width: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hd__dot,
+    .hd__sale,
+    .hd__bar {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .hd__dot--sold {
+      background: Canvas;
+      box-shadow: inset 0 0 0 2px CanvasText;
+    }
+  }
+</style>
+
+<script>
+  import '../../scripts/investing-tips';
+</script>

@@ -16,6 +16,7 @@ import Sheet from '../../preview/journey/Sheet.astro';
 import Footer from '../../preview/journey/Footer.astro';
 import { SYMBOLS, SYMBOL_VIEWBOX } from '../../preview/journey/icons';
 import { formatYears, getWork } from '../../lib/content';
+import { PROJECTS_PAGE } from '../../preview/journey/skills';
 
 const work = await getWork();
 const current = work.filter((entry) => entry.data.current);
@@ -37,12 +38,12 @@ const who = (entry: (typeof work)[number]) => entry.data.company ?? entry.data.r
   <div class="jr">
     {/* One screen as journey.css works it out, for inner.ts to read. */}
     <div class="jr-probe" aria-hidden="true"><div class="jr-probe-screen"></div></div>
-    <Menu current="work" />
+    <Menu current="work" section={PROJECTS_PAGE.id} />
 
     <section class="pg-head" aria-labelledby="pg-title">
       <div class="jr-wrap">
         <p class="jr-eyebrow">Work</p>
-        <h1 class="pg-title" id="pg-title">Projects and engineering</h1>
+        <h1 class="pg-title" id="pg-title">{PROJECTS_PAGE.title}</h1>
       </div>
       {
         current.length > 0 && (

@@ -4,11 +4,13 @@
 // section's mark, the one its row has on About and Home, then the title and
 // its line; its markdown follows on one sheet with hanging heads
 // (Essay.astro), and the way on is the live page's: the section before and
-// the one after.
+// the one after. A section with a `record` (Investing) is a page of figures
+// instead (investing/Investing.astro), which places the markdown itself.
 //
 // Travel has a page of its own (about/travel/index.astro), which writes the
 // same file, so it is left out here rather than leaving Astro to pick one of
-// the two silently. It stays in the order the way on follows.
+// the two silently. It stays in the order the way on follows. So is Personal:
+// on /preview its words are the Life page, /preview/about (about.astro).
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
@@ -19,15 +21,16 @@ import Menu from '../../../preview/journey/Menu.astro';
 import SlideOptIn from '../../../preview/journey/SlideOptIn.astro';
 import Essay from '../../../preview/journey/Essay.astro';
 import Footer from '../../../preview/journey/Footer.astro';
+import Investing from '../../../preview/journey/investing/Investing.astro';
+import { aboutWays, LIFE } from '../../../preview/journey/about-pages';
 import { SECTION_LOOK, SYMBOL_FOR_ICON } from '../../../preview/journey/data';
 import { SYMBOLS, SYMBOL_VIEWBOX } from '../../../preview/journey/icons';
-import { toPreview } from '../../../preview/journey/links';
 import { getSections } from '../../../lib/content';
 
 export const getStaticPaths = (async () => {
   const sections = await getSections();
   return sections
-    .filter((entry) => entry.id !== 'travel')
+    .filter((entry) => entry.id !== 'travel' && entry.id !== LIFE.id)
     .map((entry) => ({
       params: { slug: entry.id },
       props: { entry },
@@ -37,19 +40,10 @@ export const getStaticPaths = (async () => {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 
-const sections = await getSections();
-const index = sections.findIndex((section) => section.id === entry.id);
-const prev = sections[index - 1];
-const next = sections[index + 1];
+const mine = SECTION_LOOK[entry.id] ?? { symbol: SYMBOL_FOR_ICON[entry.data.icon] ?? 'person', mark: undefined };
 
-const look = (section: (typeof sections)[number]) =>
-  SECTION_LOOK[section.id] ?? { symbol: SYMBOL_FOR_ICON[section.data.icon] ?? 'person', mark: undefined };
-const mine = look(entry);
-
-const ways = [
-  prev && { dir: 'Previous', section: prev, side: 'prev' },
-  next && { dir: 'Next', section: next, side: 'next' },
-].filter((way) => Boolean(way)) as { dir: string; section: (typeof sections)[number]; side: 'prev' | 'next' }[];
+// In the preview's order, which Life leads (about-pages.ts).
+const ways = await aboutWays(entry.id);
 ---
 
 <BaseLayout title={`${entry.data.title} preview`} description={entry.data.summary} noindex>
@@ -60,12 +54,12 @@ const ways = [
   <div class="jr">
     {/* One screen as journey.css works it out, for inner.ts to read. */}
     <div class="jr-probe" aria-hidden="true"><div class="jr-probe-screen"></div></div>
-    <Menu current="about" within />
+    <Menu current="about" section={entry.id} />
 
     <section class="pg-head pg-cover pg-cover--about" aria-labelledby="pg-title">
       <div class="jr-wrap">
         <p class="pg-kicker">
-          <a class="pg-back" href="/preview/about"><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>About</a>
+          <a class="pg-back" href={LIFE.href}><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>{LIFE.title}</a>
         </p>
         <div class="pg-titled">
           <span class={mine.mark ? `jr-cookie jr-mark--${mine.mark} pg-emblem` : 'jr-cookie pg-emblem'} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[mine.symbol]} /></svg></span>
@@ -76,20 +70,26 @@ const ways = [
     </section>
 
     <Essay layer={2} label={entry.data.title}>
-      <Content />
+      {entry.data.record !== 'etoro' && <Content />}
+      {
+        entry.data.record === 'etoro' && (
+          <Fragment slot="parts">
+            <Investing>
+              <Content />
+            </Investing>
+          </Fragment>
+        )
+      }
       {
         ways.length > 0 && (
-          <nav slot="after" class="pg-ways" aria-label="Other About pages">
-            {ways.map((way) => {
-              const { symbol, mark } = look(way.section);
-              return (
-                <a class={`pg-way pg-way--${way.side}`} href={toPreview(`/about/${way.section.id}`)}>
-                  <span class={mark ? `jr-cookie jr-mark--${mark}` : 'jr-cookie'} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[symbol]} /></svg></span>
-                  <span class="pg-way-dir">{way.dir}</span>{' '}<span class="pg-way-name">{way.section.data.title}</span>
-                  <svg class="pg-way-chev" viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>
-                </a>
-              );
-            })}
+          <nav slot="after" class="pg-ways" aria-label="Other Life pages">
+            {ways.map(({ dir, page, side }) => (
+              <a class={`pg-way pg-way--${side}`} href={page.href}>
+                <span class={page.mark ? `jr-cookie jr-mark--${page.mark}` : 'jr-cookie'} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[page.symbol]} /></svg></span>
+                <span class="pg-way-dir">{dir}</span>{' '}<span class="pg-way-name">{page.title}</span>
+                <svg class="pg-way-chev" viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>
+              </a>
+            ))}
           </nav>
         )
       }

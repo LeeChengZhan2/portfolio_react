@@ -17,16 +17,17 @@
    in CLAUDE.md.
 
    So the docs are excluded. The consequence worth knowing: prose here and in
-   AGENTS.md, README.md and docs/ can discuss class names freely without
-   shipping bytes — which is what makes it possible to write down "do not use
-   this utility" at all. Component markup and styles are unaffected; those are
-   still scanned, as they must be.
+   .claude/rules/, AGENTS.md, README.md and docs/ can discuss class names
+   freely without shipping bytes — which is what makes it possible to write
+   down "do not use this utility" at all. Component markup and styles are
+   unaffected; those are still scanned, as they must be.
 
    Paths are relative to this file. src/content/ is deliberately NOT excluded:
    it is prose too, but it is prose the site renders, and a `@source not` there
    would silently drop a utility a content author had legitimately used.
 --------------------------------------------------------------------------- */
 @source not "../../CLAUDE.md";
+@source not "../../.claude/rules";
 @source not "../../AGENTS.md";
 @source not "../../README.md";
 @source not "../../docs";

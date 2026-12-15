@@ -16,7 +16,9 @@ import { toPreview } from './links';
  * links go to the preview's own pages and its HTML comments, private notes on
  * the live pages, are dropped (as Relink.astro does). `before` and `after`
  * hold anything that belongs in the right column above the opening or under
- * the last part.
+ * the last part. `parts` holds whole parts the page draws itself rather than
+ * the markdown (Investing's record): each a `.pg-grid.pg-part` with its own
+ * head, after the markdown's own parts.
  */
 interface Props {
   /** One more than the sheet before it. */
@@ -44,6 +46,7 @@ const parts = pieces.map((piece, i) => {
 // Astro counts such a slot as given even when its condition is false.
 const before = Astro.slots.has('before') ? (await Astro.slots.render('before')).trim() : '';
 const after = Astro.slots.has('after') ? (await Astro.slots.render('after')).trim() : '';
+const drawn = Astro.slots.has('parts') ? (await Astro.slots.render('parts')).trim() : '';
 ---
 
 <section class="jr-sheet jr-sec pg-sec pg-essay" style={`z-index: ${layer}`} aria-label={label}>
@@ -74,6 +77,7 @@ const after = Astro.slots.has('after') ? (await Astro.slots.render('after')).tri
         </section>
       ))
     }
+    {drawn && <Fragment set:html={drawn} />}
     {
       after && (
         <div class="pg-grid pg-part pg-part--after">

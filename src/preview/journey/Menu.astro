@@ -1,23 +1,36 @@
 ---
-import { formatYears, getSections, getWork } from '../../lib/content';
+import { formatYears, getWork } from '../../lib/content';
+import { getAboutPages, LIFE } from './about-pages';
 import { CHEVRON, SYMBOLS, SYMBOL_VIEWBOX } from './icons';
 import { toPreview } from './links';
+import { SKILLS_PAGE, WORK_PAGES } from './skills';
 
 interface Props {
   /** The preview page this menu is on, or the page above it: its key is the solid one.
       None on a page that is none of them (the 404): then no key is solid. */
   current?: 'home' | 'about' | 'work';
-  /** On a page under that key's page (an About section, a work entry): the key is still
+  /** On a page under that key's page (a work entry, a trip): the key is still
       solid, and says "the section you are in" rather than "this page". */
   within?: boolean;
+  /** On a page in the current key's list, or under one, that page's id: a
+      Life section (about-pages.ts), or Work's skills or projects (skills.ts).
+      The key then names that page and goes to it. */
+  section?: string;
 }
 
-const { current, within = false } = Astro.props;
+const { current, within = false, section } = Astro.props;
 const here = (page: Props['current']) =>
   page === current ? { 'aria-current': within ? ('true' as const) : ('page' as const) } : {};
 
-const sections = await getSections();
+const pages = await getAboutPages();
 const work = await getWork();
+
+const inSection = current === 'about' && section ? pages.find((page) => page.id === section) : undefined;
+const inWork = current === 'work' && section ? WORK_PAGES.find((page) => page.id === section) : undefined;
+if (section && !inSection && !inWork) throw new Error(`Menu: no page "${section}" under ${current}.`);
+// A key word longer than Travel (Projects) draws the keys in on the smallest
+// phones (journey.css); Life's long names already have short words there.
+const long = (inWork?.key.length ?? 0) > 6;
 
 // As /work groups them; an empty group drops out.
 const groups = [
@@ -35,14 +48,26 @@ const groups = [
   site's own toggle does in the header this page hides; theme.ts drives it.
 
   Each list is one panel under the whole capsule (the author's pick, 9 Dec):
-  About's pages with their summaries, no icons; Work grouped as /work groups
-  it, current work with what it is. Names are set large so the topics come
+  Life's pages with their summaries, no icons; Work's two pages, all the
+  projects and Skills and experience, side by side, then the projects grouped as
+  /work groups them, current work with what it is. Names are set large so the topics come
   apart by size (10 Dec); the styles key off each group's id. The {' '} between spans keeps the words
   of a link apart for a screen reader, since the spans sit on their own lines.
 
   With menu.ts running, the two lists share one panel, the .jr-drop-bg, and
   the .jr-highlight behind the open list's key slides along the capsule when
   the other list opens (journey.css, "Moving between the lists").
+
+  The site is for recruiters first (the author's pick, 15 Dec), so the
+  order stays Home, Life, Work, Contact, but the job is under Work: its key
+  opens Skills and experience (skills.ts), which sits under the projects
+  page at the top of its list. Life, where About stood, is what the author likes: Life
+  (Personal's words), Travel, Photography, Investing (about-pages.ts). On a
+  Life section, or a page under one, the key says which: Travel, not Life,
+  and goes to that section; the chevron key and its list are still Life's.
+  On a phone a long name gives way to a short word (about-pages.ts). The
+  Work key does the same (the author's ask, 15 Dec): Skills on Skills and
+  experience, Projects on the projects page and every work entry's.
 
   The .jr-here is the solid face of the key of the page you are on, laid over
   that key, so that it can slide to the new key when you change page
@@ -51,22 +76,22 @@ const groups = [
   face moves to Contact while that card is on screen (contact.ts).
 */}
 <header class="jr-top">
-  <nav class="jr-nav" aria-label="Main">
+  <nav class:list={['jr-nav', { 'jr-nav--long': long }]} aria-label="Main">
     <span class="jr-highlight" aria-hidden="true"></span>
     {current && <span class="jr-here" aria-hidden="true"></span>}
     <span class="jr-drop-bg" aria-hidden="true"></span>
     <a class="jr-navlink" href="/preview" {...here('home')}>Home</a>
 
     <div class="jr-navitem jr-navitem--list" data-jr-menu>
-      <a class="jr-navlink jr-navlink--menu" href="/preview/about" {...here('about')}>About<svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
-      <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-about" aria-label="About pages"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+      <a class="jr-navlink jr-navlink--menu jr-navlink--about" href={inSection?.href ?? LIFE.href} {...here('about')}>{inSection ? <span class="jr-key-word">{inSection.title}</span> : LIFE.title}{inSection?.short && <span class="jr-key-short" aria-hidden="true">{inSection.short}</span>}<svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+      <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-about" aria-label="Life pages"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
       <div class="jr-drop jr-drop--about" id="jr-drop-about">
         <ul class="jr-drop-list" data-lenis-prevent>
           {
-            sections.map((section) => (
+            pages.map((page) => (
               <li>
-                <a class="jr-drop-row" href={toPreview(`/about/${section.id}`)}>
-                  <span class="jr-drop-name">{section.data.navLabel}</span>{' '}<span class="jr-drop-sum">{section.data.summary}</span>
+                <a class="jr-drop-row" href={page.href}>
+                  <span class="jr-drop-name">{page.navLabel}</span>{' '}<span class="jr-drop-sum">{page.summary}</span>
                 </a>
               </li>
             ))
@@ -76,10 +101,23 @@ const groups = [
     </div>
 
     <div class="jr-navitem jr-navitem--list" data-jr-menu>
-      <a class="jr-navlink jr-navlink--menu" href="/preview/work" {...here('work')}>Work<svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
-      <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-work" aria-label="Work projects"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+      <a class="jr-navlink jr-navlink--menu jr-navlink--work" href={inWork?.href ?? SKILLS_PAGE.href} {...here('work')}>{inWork ? inWork.key : 'Work'}<svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+      <button type="button" class="jr-chevkey" data-jr-menu-key aria-expanded="false" aria-controls="jr-drop-work" aria-label="Work pages"><svg class="jr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
       <div class="jr-drop jr-drop--work" id="jr-drop-work">
         <div class="jr-drop-list" data-lenis-prevent>
+          <div class="jr-drop-group jr-drop-group--lead">
+            <ul>
+              {
+                WORK_PAGES.map((page) => (
+                  <li>
+                    <a class="jr-drop-row" href={page.href}>
+                      <span class="jr-drop-name">{page.title}</span>{' '}<span class="jr-drop-sum">{page.summary}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
           {
             groups.map((group) => (
               <div class={`jr-drop-group jr-drop-group--${group.id}`}>

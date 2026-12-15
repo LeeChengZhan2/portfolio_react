@@ -1,0 +1,568 @@
+---
+/**
+ * Purchase history, the whole of the record, by year, newest first, in two
+ * views under a switch. Summary, which it opens on, is a line a month, each
+ * holding bought in it once with how many times, and each sale in the month
+ * it sold. Point at one, or tap it, and its readout lists
+ * them, a row each: the day, the price paid a share, and the return since,
+ * to today, or to the sale for one since sold. Every purchase is a row a
+ * purchase with the same, and a row a sale with the price it sold at and
+ * the purchase it closed. There a holding bought again on the same day
+ * steps back, so the eye takes the day's run as one.
+ *
+ * Each year's name and count head it in either view, and from 1140px a
+ * year's rows run down two columns. It stands on the page's ice, so its
+ * chips and flat shades take the card's white. `uid` keeps its radios apart
+ * from any others on the page.
+ */
+import { RECORD, dayName } from '../../../lib/investing';
+import { ledger, summary, yearCount } from './figures';
+
+interface Props {
+  uid: string;
+}
+
+const { uid } = Astro.props;
+const byMonth = summary();
+const shown = ledger().map((y) => {
+  const months = byMonth.get(y.year);
+  if (!months) throw new Error(`investing: ${y.year} has rows but no months in the summary.`);
+  return { ...y, months };
+});
+const MODES = [
+  { value: 'summary', text: 'Summary' },
+  { value: 'each', text: 'Every purchase' },
+];
+const COLUMNS = ['Date', 'Holding', 'Price', 'Since bought'];
+const PARTS = ['lg-day', 'lg-name', 'lg-price', 'lg-change'];
+---
+
+<div class="inv lg" data-inv-tips>
+  <div class="lg-top">
+    <div class="lg-modes" role="radiogroup" aria-label="Show">
+      {
+        MODES.map((mode, i) => (
+          <label class="lg-mode">
+            <input class="lg-mode-radio" type="radio" name={`${uid}-ledger`} value={mode.value} checked={i === 0} />
+            <span>{mode.text}</span>
+          </label>
+        ))
+      }
+    </div>
+  </div>
+  <p class="lg-hint">Point at a holding, or tap it, to see each purchase’s price and return.</p>
+  {
+    shown.map((y) => (
+      <section class="lg-year" aria-labelledby={`${uid}-${y.year}-head`}>
+        <h3 class="lg-head" id={`${uid}-${y.year}-head`}>
+          <span class="lg-year-name">{y.year}</span>
+          <span class="lg-count">{yearCount(y)}</span>
+        </h3>
+
+        <ol class="lg-months">
+          {y.months.map((m) => (
+            <li class="lg-month">
+              <span class="lg-when" aria-hidden="true">
+                {m.short}
+              </span>
+              <span class="sr-only">{m.name}:</span>
+              <div class="lg-what">
+                {m.bought.length > 0 && (
+                  <ul class="lg-chips">
+                    {m.bought.map((chip) => (
+                      <li class="lg-chip" data-tip={chip.name} data-tip2={chip.tip2}>
+                        {chip.name}
+                        {chip.count > 1 && <span class="lg-times" aria-hidden="true">{` ×${chip.count}`}</span>}
+                        <span class="sr-only">, {chip.said}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {m.sold.length > 0 && (
+                  <div class="lg-sales">
+                    <span class="lg-sales-word">Sold</span>
+                    <ul class="lg-chips lg-chips--sold">
+                      {m.sold.map((chip) => (
+                        <li class="lg-chip" data-tip={chip.name} data-tip2={chip.tip2}>
+                          {chip.name}
+                          {chip.count > 1 && <span class="lg-times" aria-hidden="true">{` ×${chip.count}`}</span>}
+                          <span class="sr-only">, {chip.said}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div class="lg-each">
+          <div class="lg-cols" aria-hidden="true">
+            <p class="lg-row lg-row--cols">
+              {COLUMNS.map((c, i) => (
+                <span class={PARTS[i]}>{c}</span>
+              ))}
+            </p>
+            {y.rows.length > 1 && (
+              <p class="lg-row lg-row--cols lg-cols-2">
+                {COLUMNS.map((c, i) => (
+                  <span class={PARTS[i]}>{c}</span>
+                ))}
+              </p>
+            )}
+          </div>
+          <ol class="lg-rows">
+            {y.rows.map((r) => (
+              <li class:list={['lg-row', { 'lg-row--sale': r.sale, 'lg-row--again': r.again }]}>
+                <span class="lg-day">
+                  {r.day}
+                  <span class="sr-only">:</span>
+                </span>
+                <span class="lg-name">
+                  {r.sale && (
+                    <span class="lg-sold">
+                      Sold<span class="sr-only">: </span>
+                    </span>
+                  )}
+                  {r.name}
+                </span>
+                {r.note && (
+                  <span class="lg-note">
+                    <span class="sr-only">, </span>
+                    {r.note}
+                  </span>
+                )}
+                <span class="lg-price">
+                  <span class="sr-only">{r.sale ? ', at ' : ', bought at '}</span>
+                  {r.price}
+                </span>
+                <span class="lg-change">
+                  <span class="sr-only">, </span>
+                  <span class={`lg-pill inv--${r.tone}`}>{r.change}</span>
+                  <span class="sr-only">{r.sale || r.note ? ' to the sale' : ' since'}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    ))
+  }
+  <p class="lg-foot">
+    Each price is for one share, in the currency the holding trades in. A return runs from the purchase to {dayName(RECORD.asOf, true)}, or to the sale for one since sold. eToro publishes sales from the past year only, so earlier ones are missing.
+  </p>
+</div>
+
+<script>
+  import '../../../scripts/investing-tips';
+</script>
+
+<style>
+  /* On the ice a chip and a flat return's grey take the card's white. */
+  .lg {
+    --lg-tag: color-mix(in oklab, var(--jr-ink) 30%, transparent);
+    --lg-chip: var(--jr-raised);
+    --inv-flat: var(--jr-raised);
+  }
+
+  /* ---- The switch ------------------------------------------------------- */
+  .lg-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+
+  /* A small two-way switch, the picked side inked in, as the holdings
+     card's Stocks and Sectors are. */
+  .lg-modes {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--jr-r-pill);
+    box-shadow: inset 0 0 0 1px var(--jr-rule);
+  }
+
+  .lg-mode {
+    position: relative;
+  }
+
+  .lg-mode > span {
+    display: block;
+    padding: 6px 13px;
+    border-radius: var(--jr-r-pill);
+    font-size: var(--jr-t-small);
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--jr-slate);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease-out,
+      color 0.2s ease-out;
+  }
+
+  .lg-mode:hover > span {
+    color: var(--jr-ink);
+  }
+
+  .lg-mode-radio {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .lg-mode-radio:checked + span {
+    background: var(--jr-ink);
+    color: var(--jr-raised);
+  }
+
+  .lg-mode-radio:focus-visible + span {
+    outline: 2px solid var(--jr-focus);
+    outline-offset: 2px;
+  }
+
+  .lg-hint {
+    margin-top: 12px;
+    font-size: var(--jr-t-small);
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--jr-slate);
+  }
+
+  /* One view at a time: the summary, or every purchase. */
+  .lg-each {
+    display: none;
+  }
+
+  .lg:has(.lg-mode-radio[value='each']:checked) :is(.lg-months, .lg-hint) {
+    display: none;
+  }
+
+  .lg:has(.lg-mode-radio[value='each']:checked) .lg-each {
+    display: block;
+  }
+
+  /* ---- Years ------------------------------------------------------------ */
+  .lg-year {
+    margin-top: 44px;
+  }
+
+  .lg-year:first-of-type {
+    margin-top: 28px;
+  }
+
+  .lg-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin-bottom: 14px;
+  }
+
+  .lg-year-name {
+    font-size: var(--jr-t-h3);
+    line-height: 1.22;
+    letter-spacing: -0.017em;
+    font-weight: 600;
+    color: var(--jr-ink);
+  }
+
+  .lg-count {
+    font-size: var(--jr-t-small);
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--jr-slate);
+  }
+
+  /* ---- Summary: a line a month, a chip a holding ------------------------ */
+  .lg-months {
+    display: grid;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--jr-rule);
+  }
+
+  .lg-month {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .lg-when {
+    font-size: var(--jr-t-small);
+    line-height: 34px;
+    font-weight: 600;
+    color: var(--jr-slate);
+  }
+
+  .lg-what {
+    display: grid;
+    gap: 8px;
+  }
+
+  .lg-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .lg-chip {
+    padding: 6px 13px;
+    border-radius: var(--jr-r-pill);
+    background: var(--lg-chip);
+    font-size: var(--jr-t-small);
+    line-height: 22px;
+    font-weight: 500;
+    color: var(--jr-ink);
+    cursor: default;
+  }
+
+  .lg-times {
+    color: var(--jr-slate);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A sale is the same chip, drawn in outline after its word. */
+  .lg-sales {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  .lg-sales-word {
+    font-size: var(--jr-t-small);
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--jr-ink-2);
+  }
+
+  .lg-chips--sold > .lg-chip {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--lg-tag);
+  }
+
+  /* ---- Every purchase: a row a purchase -------------------------------- */
+  /* A row: day, holding, price, return; a note under the holding. */
+  .lg-row {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) 6.5rem 5.5rem;
+    grid-template-areas:
+      'day name price change'
+      '. note . .';
+    align-items: center;
+    column-gap: 14px;
+    padding-block: 8px;
+  }
+
+  .lg-rows > .lg-row {
+    border-top: 1px solid var(--jr-hairline);
+  }
+
+  .lg-row--cols {
+    padding-block: 0 8px;
+    font-size: var(--jr-t-tag);
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--jr-slate);
+  }
+
+  .lg-row--cols > span {
+    font: inherit;
+    color: inherit;
+  }
+
+  .lg-day {
+    grid-area: day;
+    font-size: var(--jr-t-small);
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--jr-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lg-name {
+    grid-area: name;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--jr-t-small);
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--jr-ink);
+  }
+
+  .lg-note {
+    grid-area: note;
+    margin-top: 1px;
+    font-size: var(--jr-t-tag);
+    line-height: 1.35;
+    color: var(--jr-slate);
+  }
+
+  .lg-price {
+    grid-area: price;
+    justify-self: end;
+    font-size: var(--jr-t-small);
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--jr-ink-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .lg-change {
+    grid-area: change;
+    justify-self: end;
+  }
+
+  .lg-row--cols > .lg-change {
+    white-space: nowrap;
+  }
+
+  /* A return, on its shade: investing.css's, as on the card. */
+  .lg-pill {
+    display: inline-block;
+    min-width: 4.25em;
+    padding: 3px 9px;
+    border-radius: var(--jr-r-pill);
+    font-size: var(--jr-t-tag);
+    line-height: 1.35;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A sale says so before the name, drawn in outline as its chip is. */
+  .lg-sold {
+    padding: 1px 8px;
+    border-radius: var(--jr-r-pill);
+    box-shadow: inset 0 0 0 1px var(--lg-tag);
+    font-size: 12px;
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--jr-ink-2);
+  }
+
+  /* The same holding again that day: its day and name step back. */
+  .lg-row--again > :is(.lg-day, .lg-name) {
+    color: var(--jr-slate);
+  }
+
+  .lg-row--again .lg-sold {
+    color: var(--jr-slate);
+  }
+
+  .lg-foot {
+    margin-top: 32px;
+    max-width: 44rem;
+    font-size: var(--jr-t-small);
+    line-height: 1.45;
+    color: var(--jr-slate);
+    text-wrap: pretty;
+  }
+
+  /* From 1140px each year's rows run down two columns, each under heads of
+     its own, the first filled before the second so the order reads down.
+     Each column keeps its own spacing, so a row with a note under it does
+     not open a gap beside it. */
+  .lg-cols-2 {
+    display: none;
+  }
+
+  @media (min-width: 1140px) {
+    .lg-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 56px;
+    }
+
+    .lg-cols-2 {
+      display: grid;
+    }
+
+    .lg-rows {
+      column-count: 2;
+      column-gap: 56px;
+    }
+
+    .lg-rows > .lg-row {
+      break-inside: avoid;
+    }
+  }
+
+  /* On a phone a month's name takes less room; a row's holding and return
+     lead, the day and price under them, and the columns' heads go. */
+  @media (max-width: 720px) {
+    .lg-year {
+      margin-top: 36px;
+    }
+
+    .lg-year:first-of-type {
+      margin-top: 24px;
+    }
+
+    .lg-month {
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+    }
+
+    .lg-chip {
+      padding-inline: 11px;
+    }
+
+    .lg-cols {
+      display: none;
+    }
+
+    .lg-row {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'name name change'
+        'day price change'
+        'note note note';
+      column-gap: 10px;
+      row-gap: 1px;
+      padding-block: 7px;
+    }
+
+    .lg-day,
+    .lg-price {
+      font-size: var(--jr-t-tag);
+      color: var(--jr-slate);
+    }
+
+    .lg-price {
+      justify-self: start;
+    }
+
+    .lg-note {
+      margin-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lg-mode > span {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .lg-chip {
+      border: 1px solid CanvasText;
+    }
+
+    .lg-pill,
+    .lg-sold {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+    }
+
+    .lg-mode-radio:checked + span {
+      outline: 2px solid Highlight;
+    }
+  }
+</style>

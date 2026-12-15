@@ -1,0 +1,303 @@
+---
+/**
+ * What I hold, as bubbles: a circle each holding, or each sector with `of`,
+ * placed along the return axis by its return since bought and as big as its
+ * share of the account, shaded as the map shades it. Where a circle sits
+ * says its return, so its shade is a second sign of it, never the only one.
+ * A name and figure go inside a circle where they fit, beside it where they
+ * do not, and otherwise in its readout, on hover or tap.
+ *
+ * figures.ts lays the circles out three ways and each is drawn here, the
+ * one for the width showing: across the card at 1140px and more, the middle
+ * one from 721px, and on a phone upright, return rising up the screen. Cash
+ * has no return, so it has no circle; the note says so.
+ */
+import { RECORD } from '../../../lib/investing';
+import { share, since, bubblePlots, itemsOf, TICKS, type Of } from './figures';
+
+interface Props {
+  of: Of;
+}
+
+const { of } = Astro.props;
+const plots = bubblePlots(of);
+const items = itemsOf(of);
+const pct = (n: number) => `${n.toFixed(3)}%`;
+const each = of === 'stocks' ? 'holding' : 'sector';
+const last = TICKS.length - 1;
+---
+
+<figure class="inv hb" data-inv-tips>
+  {
+    plots.map((plot) => (
+      <div class={`hb-plot hb-plot--${plot.key}`} style={`--ratio: ${plot.ratio.toFixed(4)}; --edge: ${pct(plot.edge)}`} aria-hidden="true">
+        {plot.ticks.map((t, i) => (
+          <span
+            class:list={['hb-tick', { 'hb-tick--zero': t.value === 0, 'hb-tick--minor': !t.major, 'hb-tick--first': i === 0, 'hb-tick--last': i === last }]}
+            style={`--at: ${pct(t.at)}`}
+          >
+            <span class="hb-tick-label">{t.label}</span>
+          </span>
+        ))}
+        {plot.bubbles.map((b) => (
+          <span class={`hb-dot inv--${b.tone}`} style={`left: ${pct(b.x)}; top: ${pct(b.y)}; width: ${pct(b.d)}`} data-tip={b.name} data-tip2={b.tip2}>
+            {b.inside.length > 0 && (
+              <span class="hb-in">
+                {b.inside.map((line, i) => (
+                  <span class={b.insideGain && i === b.inside.length - 1 ? 'hb-in-gain' : 'hb-in-name'}>{line}</span>
+                ))}
+              </span>
+            )}
+          </span>
+        ))}
+        {plot.labels.map((l) => (
+          <span class={`hb-label hb-label--${l.side}`} style={`left: ${pct(l.x)}; top: ${pct(l.y)}`}>
+            <span class="hb-label-name">{l.name}</span> <span class="hb-label-gain">{l.gain}</span>
+          </span>
+        ))}
+      </div>
+    ))
+  }
+  <div class="sr-only">
+    <table>
+      <caption>What I hold, {of === 'stocks' ? 'by holding' : 'by sector'}, best return first</caption>
+      <thead>
+        <tr>
+          <th scope="col">{of === 'stocks' ? 'Holding' : 'Sector'}</th>
+          <th scope="col">Return since bought</th>
+          <th scope="col">Share of the account</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          [...items]
+            .sort((a, b) => b.gain - a.gain)
+            .map((item) => (
+              <tr>
+                <th scope="row">{item.name}</th>
+                <td>{since(item.gain)}</td>
+                <td>{share(item.share)}</td>
+              </tr>
+            ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <figcaption class="hb-note">
+    Each circle is a {each}, placed by its return since bought and as big as its share of the account. Cash, {share(RECORD.cash)} of the account, has no return, so it has no circle.
+  </figcaption>
+</figure>
+
+<script>
+  import '../../../scripts/investing-tips';
+</script>
+
+<style>
+  .hb-plot {
+    display: none;
+    position: relative;
+    aspect-ratio: var(--ratio);
+  }
+
+  @media (min-width: 1140px) {
+    .hb-plot--w {
+      display: block;
+    }
+  }
+
+  @media (min-width: 721px) and (max-width: 1139px) {
+    .hb-plot--m {
+      display: block;
+    }
+  }
+
+  /* Upright, it keeps a phone's width wherever it is drawn, so it never
+     runs taller than a screen. */
+  @media (max-width: 720px) {
+    .hb-plot--p {
+      display: block;
+      max-width: 400px;
+      margin-inline: auto;
+    }
+  }
+
+  /* The axis: a line at each step, the one at zero stronger, each step's
+     figure in the band at the foot. */
+  .hb-tick {
+    position: absolute;
+    top: 0;
+    bottom: var(--edge);
+    left: var(--at);
+    width: 1px;
+    background: var(--jr-hairline);
+  }
+
+  .hb-tick--zero {
+    background: color-mix(in oklab, var(--jr-ink) 42%, transparent);
+  }
+
+  .hb-tick-label {
+    position: absolute;
+    top: calc(100% + 9px);
+    left: 0;
+    translate: -50% 0;
+    font-size: var(--jr-t-tag);
+    line-height: 1.3;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--jr-slate);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hb-tick--first .hb-tick-label {
+    translate: 0 0;
+  }
+
+  .hb-tick--last .hb-tick-label {
+    translate: -100% 0;
+  }
+
+  /* Upright: the lines run across, their figures in the gutter at the left. */
+  .hb-plot--p .hb-tick {
+    top: var(--at);
+    bottom: auto;
+    left: var(--edge);
+    right: 0;
+    width: auto;
+    height: 1px;
+  }
+
+  .hb-plot--p .hb-tick-label {
+    top: 0;
+    left: auto;
+    right: calc(100% + 7px);
+    translate: 0 -50%;
+  }
+
+  /* A circle, its edge in its side's deep shade, so a pale one still stands
+     off the card. */
+  .hb-dot {
+    --hb-edge: transparent;
+    position: absolute;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--hb-edge);
+  }
+
+  .hb-dot:is(.inv--g0, .inv--g1, .inv--g2) {
+    --hb-edge: var(--inv-g3);
+  }
+
+  .hb-dot:is(.inv--l0, .inv--l1, .inv--l2) {
+    --hb-edge: var(--inv-l3);
+  }
+
+  .hb-dot.inv--n {
+    --hb-edge: color-mix(in oklab, var(--jr-ink) 34%, transparent);
+  }
+
+  .hb-in {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: var(--jr-t-tag);
+    line-height: 17px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .hb-in-name {
+    font-weight: 600;
+  }
+
+  .hb-in-gain {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A name beside its circle: under or over it on one line, at its side on
+     two, or off a corner on one. */
+  /* The card's own white behind it, so no line of the axis runs through
+     the words. */
+  .hb-label {
+    position: absolute;
+    padding-inline: 3px;
+    border-radius: calc(4px * var(--corner-scale));
+    corner-shape: squircle;
+    background: var(--jr-raised);
+    font-size: var(--jr-t-tag);
+    line-height: 17px;
+    white-space: nowrap;
+    color: var(--jr-ink-2);
+    pointer-events: none;
+  }
+
+  .hb-label-name {
+    font-weight: 600;
+    color: var(--jr-ink);
+  }
+
+  .hb-label-gain {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hb-label--b {
+    translate: -50% 4px;
+  }
+
+  .hb-label--a {
+    translate: -50% calc(-100% - 4px);
+  }
+
+  .hb-label--r,
+  .hb-label--l {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hb-label--r {
+    translate: 6px -50%;
+  }
+
+  .hb-label--l {
+    align-items: flex-end;
+    translate: calc(-100% - 6px) -50%;
+  }
+
+  /* Off a corner, on one line, from the point of the edge at 45 degrees. */
+  .hb-label--ar {
+    translate: 3px calc(-100% - 3px);
+  }
+
+  .hb-label--br {
+    translate: 3px 3px;
+  }
+
+  .hb-label--al {
+    translate: calc(-100% - 3px) calc(-100% - 3px);
+  }
+
+  .hb-label--bl {
+    translate: calc(-100% - 3px) 3px;
+  }
+
+  .hb-note {
+    margin-top: 16px;
+    max-width: 44rem;
+    font-size: var(--jr-t-small);
+    line-height: 1.45;
+    color: var(--jr-slate);
+    text-wrap: pretty;
+  }
+
+  @media (forced-colors: active) {
+    .hb-dot {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

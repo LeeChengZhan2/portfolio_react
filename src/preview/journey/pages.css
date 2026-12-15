@@ -355,6 +355,23 @@
   text-wrap: pretty;
 }
 
+/* Skills and experience (work/skills.astro): the opening is the whole
+   introduction, the facts and the CV key in the left column and the skills
+   in the right, so a recruiter has all three on the first screen. The facts
+   are the skills' panel with a narrower label column; on a phone both set
+   each label over its words (below). */
+.pg-glance {
+  margin-top: 56px;
+}
+
+.pg-skills--facts > div {
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+
+.pg-cv {
+  margin-top: 20px;
+}
+
 /* ---------------------------------------------------------------------------
    Career journey: the cobalt sheet, with Home's line beside its three
    stages: Kuala Lumpur, Singapore, and now. The line runs down the middle of
@@ -771,6 +788,52 @@
 
 .pg-text > :is(p, ul, ol) a:hover {
   text-decoration-color: currentColor;
+}
+
+/* Investing's record (ReturnsGrid.astro, Holdings.astro) in these pages'
+   sizes. Its labels take slate, as labels on this ground do, and its flat
+   months are white, the things on the ice, where the live page's recessed
+   grey would vanish into it; in dark that grey still stands clear. */
+.jr .pg-text .inv {
+  --inv-ground: var(--jr-ice);
+  --inv-flat: var(--jr-raised);
+}
+
+:root.dark .jr .pg-text .inv {
+  --inv-flat: var(--color-surface-2);
+}
+
+.jr .pg-text .rg {
+  --rg-t-value: 13px;
+  --rg-t-label: var(--jr-t-tag);
+  --rg-t-note: var(--jr-t-small);
+  --rg-meta: var(--jr-slate);
+  --rg-note: var(--jr-slate);
+}
+
+/* Narrower columns than the live page's, which draws the record wider than
+   its words: here it keeps to the words' column. */
+.jr .pg-text .hd {
+  --hd-name: 8.5rem;
+  --hd-share: 7.5rem;
+  --hd-t-name: var(--jr-t-small);
+  --hd-t-figure: var(--jr-t-small);
+  --hd-t-label: var(--jr-t-tag);
+  --hd-t-note: var(--jr-t-small);
+  --hd-ink: var(--jr-ink);
+  --hd-meta: var(--jr-slate);
+  --hd-note: var(--jr-slate);
+}
+
+/* From 1140px, where the words take the right-hand column, to 1280px, where
+   that column reaches its full width, the record's columns close up so its
+   line of months keeps about 300px. */
+@media (min-width: 1140px) and (max-width: 1279px) {
+  .jr .pg-text .hd {
+    --hd-share: 6.25rem;
+    --hd-gain: 3.25rem;
+    --hd-gap: 0.625rem;
+  }
 }
 
 /* Under the words, the way on: the section before and the one after, as
@@ -1393,29 +1456,76 @@ html.trips-map .pg-trips {
   display: none;
 }
 
-/* Gallery: each trip in the right column, its photo over its words, and the
-   year in the left column beside the first trip of the year, where a
-   section's name stands */
+/* Gallery: the trips on one line, as the live page's timeline has them. The
+   year stands in a gutter as wide as a year, a station on the line beside it
+   (Home's How I got here a size down, filled, since every trip on it has been
+   made), and each trip hangs off the line, its photo over its words, across
+   the rest of the column. A year in the 4fr column a section's name takes
+   left that column empty beside a column of photos (the author's call,
+   15 Dec 2026). */
 .pg-trips {
+  /* As wide as a four-figure year in Inter at the year's size, so a year
+     starts on the column's edge under the section's name */
+  --pg-year-w: calc(var(--jr-t-row) * 2.55);
+  --pg-gutter: 56px;
+  /* The middle of a year's line, where its station and the line's top sit */
+  --pg-year-mid: calc(var(--jr-t-row) * 0.61);
+  position: relative;
   display: grid;
   row-gap: 72px;
   margin-top: 56px;
 }
 
+/* The line, from the newest year's station down the middle of the gutter,
+   running out under the earliest trip */
+.pg-trips::before {
+  content: '';
+  position: absolute;
+  top: var(--pg-year-mid);
+  bottom: 0;
+  left: calc(var(--pg-year-w) + var(--pg-gutter) / 2);
+  width: 2px;
+  translate: -50% 0;
+  border-radius: var(--jr-r-pill);
+  background: linear-gradient(var(--jr-rule) calc(100% - 96px), transparent);
+}
+
 .pg-trip {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  column-gap: 72px;
+  grid-template-columns: var(--pg-year-w) minmax(0, 1fr);
+  column-gap: var(--pg-gutter);
   align-items: start;
 }
 
+/* Set against the line; a label wider than the gutter runs out to the left,
+   away from the line */
 .pg-trip-year {
   grid-column: 1;
   grid-row: 1;
-  font-size: var(--jr-t-h3);
+  justify-self: end;
+  position: relative;
+  padding-top: var(--pg-year-pad, 0px);
+  white-space: nowrap;
+  font-size: var(--jr-t-row);
   line-height: 1.22;
-  letter-spacing: -0.017em;
+  letter-spacing: -0.01em;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Its station, on the line level with the year, ringed in the ground so the
+   line stops short of it */
+.pg-trip-year::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--pg-year-pad, 0px) + var(--pg-year-mid));
+  right: calc(var(--pg-gutter) / -2);
+  width: 11px;
+  height: 11px;
+  translate: 50% -50%;
+  border-radius: var(--jr-r-pill);
+  background: var(--jr-cobalt-ink);
+  box-shadow: 0 0 0 4px var(--jr-ice);
 }
 
 .pg-trip-link {
@@ -1528,9 +1638,10 @@ html.trips-compact .pg-trip + .pg-trip .pg-trip-link {
   border-top: 1px solid var(--jr-rule);
 }
 
-/* Level with the words under the hairline beside it */
+/* Level with the words under the hairline beside it, and its station with
+   it. The hairlines run across the trips only, clear of the line. */
 html.trips-compact .pg-trip + .pg-trip .pg-trip-year {
-  padding-top: 25px;
+  --pg-year-pad: 25px;
 }
 
 html.trips-compact .pg-trip-frame {
@@ -1554,23 +1665,38 @@ html.trips-compact .pg-trip-title {
   line-height: 1.25;
 }
 
-/* Below 1140px the year goes over its trip, as a section's name goes over
-   its content, and a hairline runs between whole trips. After the rules
-   above, which these would lose to from earlier in the file. */
-@media (max-width: 1139px) {
+/* On a phone the gutter would cost the trips a fifth of the screen, so the
+   year goes over its trip, as a section's name goes over its content, with
+   no line, and a hairline runs between whole trips. After the rules above,
+   which these would lose to from earlier in the file. */
+@media (max-width: 720px) {
+  .pg-count {
+    margin-top: 12px;
+  }
+
   .pg-trips {
-    max-width: 708px;
+    row-gap: 48px;
+    margin-top: 40px;
+  }
+
+  .pg-trips::before,
+  .pg-trip-year::after {
+    display: none;
   }
 
   .pg-trip {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 16px;
+    row-gap: 12px;
   }
 
   .pg-trip-year,
   .pg-trip-link {
     grid-column: 1;
     grid-row: auto;
+  }
+
+  .pg-trip-year {
+    justify-self: start;
   }
 
   html.trips-compact .pg-trip + .pg-trip {
@@ -1584,18 +1710,7 @@ html.trips-compact .pg-trip-title {
   }
 
   html.trips-compact .pg-trip + .pg-trip .pg-trip-year {
-    padding-top: 0;
-  }
-}
-
-@media (max-width: 720px) {
-  .pg-count {
-    margin-top: 12px;
-  }
-
-  .pg-trips {
-    row-gap: 48px;
-    margin-top: 40px;
+    --pg-year-pad: 0px;
   }
 
   .pg-trip-link {
@@ -1617,11 +1732,11 @@ html.trips-compact .pg-trip-title {
 
 /* ---------------------------------------------------------------------------
    The map: the live page's MapShowcase as it is, in a white frame as wide as
-   the footer card and with its corner, so the page's two objects match and
-   every word keeps the column. Its colours and words take these pages'
-   tokens, as the demos' do above; nothing it does changes. Its own styles
-   are scoped, a class and an attribute, so each rule here starts at
-   .jr .pg-map to outrank them.
+   the live page's (its own rule sets the width above 52rem, so a change
+   there reaches both pages) and with the footer card's corner. Its colours
+   and words take these pages' tokens, as the demos' do above; nothing it
+   does changes. Its own styles are scoped, a class and an attribute, so
+   each rule here starts at .jr .pg-map to outrank them.
 --------------------------------------------------------------------------- */
 .jr .pg-map .xp {
   /* The visited places, the chosen route and the reel's bar take the accent
@@ -1639,10 +1754,6 @@ html.trips-compact .pg-trip-title {
   border: 0;
   background: var(--jr-raised);
   box-shadow: none;
-}
-
-.jr .pg-map .xp-stage:not(:fullscreen) {
-  width: min(1440px, 100% - 48px);
 }
 
 /* The first frame's sphere, drawn off the white as the globe will be */
@@ -1687,15 +1798,19 @@ html.trips-compact .pg-trip-title {
 
 /* Where the map goes under the panel (52rem down), the panel lies on the
    ground, its words on the column's edge, and the map is the white frame:
-   as wide as the footer card, which is 24px in down to 720px and 8px in
-   below it. */
+   12px in, as the live page's is, down to 720px, and 8px in below it, as
+   the footer card is. */
 @media (max-width: 52rem) {
   .jr .pg-map .xp-stage {
     background: none;
   }
 
+  .jr .pg-map .xp-stage:not(:fullscreen) {
+    width: calc(100% - 24px);
+  }
+
   .jr .pg-map .xp-hero {
-    padding-inline: 24px;
+    padding-inline: 36px;
   }
 
   .jr .pg-map .xp-viewport {

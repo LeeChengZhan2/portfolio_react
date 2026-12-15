@@ -1,0 +1,339 @@
+---
+/**
+ * What I hold, under two switches that answer two questions. Beside the
+ * heading, what is counted: Stocks, each holding, or Sectors, the holdings
+ * grouped. On the right, how it is drawn: List, Map, Returns or Bubbles,
+ * each tab with a small picture of its graph. Every graph draws either, so
+ * the card holds eight views, and it shows the one the two switches pick.
+ * Both are radios and the view follows them (`:has()`), so they work
+ * without a script and arrow keys move along each.
+ *
+ * The page passes its own heading in the `head` slot, and the views sit on
+ * a white card of their own under it, on the page's ice. `uid` keeps the
+ * card's radios apart from any others on the page.
+ */
+import HoldList from './HoldList.astro';
+import HoldMap from './HoldMap.astro';
+import SectorList from './SectorList.astro';
+import ReturnBars from './ReturnBars.astro';
+import HoldBubbles from './HoldBubbles.astro';
+import { RECORD, dayName } from '../../../lib/investing';
+
+interface Props {
+  uid: string;
+}
+
+const { uid } = Astro.props;
+
+const COUNTS = [
+  { value: 'stocks', text: 'Stocks' },
+  { value: 'sectors', text: 'Sectors' },
+];
+
+// Each graph's picture, in a 24-unit box drawn with the stroke: rows; a
+// box cut into smaller boxes; bars either side of a line; circles.
+const GRAPHS = [
+  {
+    value: 'list',
+    text: 'List',
+    icon: '<path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><path d="M4.75 6.5h.01M4.75 12h.01M4.75 17.5h.01" stroke-width="2.6"/>',
+  },
+  {
+    value: 'map',
+    text: 'Map',
+    icon: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12.5 4.5v15M12.5 11.5h8M16.5 11.5v8"/>',
+  },
+  {
+    value: 'returns',
+    text: 'Returns',
+    icon: '<path d="M12 3.5v17" stroke-width="1.5"/><path d="M14 6.5h5.5M14 10.5h2.5M10 14H5.5M10 18H8" stroke-width="2.75"/>',
+  },
+  {
+    value: 'bubbles',
+    text: 'Bubbles',
+    icon: '<circle cx="8.5" cy="13.5" r="5"/><circle cx="17" cy="8.5" r="3"/><circle cx="17.75" cy="17" r="2"/>',
+  },
+];
+---
+
+<div class="hc">
+  <div class="hc-head">
+    <div class="hc-title">
+      <slot name="head" />
+      <div class="hc-counts" role="radiogroup" aria-label="Show">
+        {
+          COUNTS.map((count, i) => (
+            <label class="hc-count">
+              <input class="hc-count-radio" type="radio" name={`${uid}-count`} value={count.value} checked={i === 0} />
+              <span>{count.text}</span>
+            </label>
+          ))
+        }
+      </div>
+    </div>
+    <div class="hc-tabs" role="radiogroup" aria-label="Graph">
+      {
+        GRAPHS.map((graph, i) => (
+          <label class="hc-tab">
+            <input class="hc-radio" type="radio" name={`${uid}-view`} value={graph.value} checked={i === 0} />
+            <span class="hc-tab-face">
+              <svg
+                class="hc-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                set:html={graph.icon}
+              />
+              <span>{graph.text}</span>
+            </span>
+          </label>
+        ))
+      }
+    </div>
+  </div>
+  <div class="hc-body">
+    <div class="hc-panel hc-panel--list">
+      <div class="hc-of hc-of--stocks"><HoldList /></div>
+      <div class="hc-of hc-of--sectors"><SectorList /></div>
+    </div>
+    <div class="hc-panel hc-panel--map">
+      <div class="hc-of hc-of--stocks"><HoldMap of="stocks" /></div>
+      <div class="hc-of hc-of--sectors"><HoldMap of="sectors" /></div>
+    </div>
+    <div class="hc-panel hc-panel--returns">
+      <div class="hc-of hc-of--stocks"><ReturnBars of="stocks" /></div>
+      <div class="hc-of hc-of--sectors"><ReturnBars of="sectors" /></div>
+    </div>
+    <div class="hc-panel hc-panel--bubbles">
+      <div class="hc-of hc-of--stocks"><HoldBubbles of="stocks" /></div>
+      <div class="hc-of hc-of--sectors"><HoldBubbles of="sectors" /></div>
+    </div>
+    <p class="hc-asof">
+      Share and return on {dayName(RECORD.asOf, true)}.<span class="hc-gics"> Sectors are the standard GICS ones, not eToro's.</span>
+    </p>
+  </div>
+</div>
+
+<style>
+  .hc {
+    --hc-pad: 32px;
+    --hc-track: color-mix(in oklab, var(--jr-ink) 7%, var(--jr-ice));
+  }
+
+  .hc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+
+  .hc-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+
+  /* What is counted: a small two-way switch, the picked side inked in, so
+     it reads as part of the heading rather than one more tab. */
+  .hc-counts {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--jr-r-pill);
+    box-shadow: inset 0 0 0 1px var(--jr-rule);
+  }
+
+  .hc-count {
+    position: relative;
+  }
+
+  .hc-count > span {
+    display: block;
+    padding: 6px 13px;
+    border-radius: var(--jr-r-pill);
+    font-size: var(--jr-t-small);
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--jr-slate);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease-out,
+      color 0.2s ease-out;
+  }
+
+  .hc-count:hover > span {
+    color: var(--jr-ink);
+  }
+
+  .hc-count-radio,
+  .hc-radio {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .hc-count-radio:checked + span {
+    background: var(--jr-ink);
+    color: var(--jr-raised);
+  }
+
+  .hc-count-radio:focus-visible + span,
+  .hc-radio:focus-visible + .hc-tab-face {
+    outline: 2px solid var(--jr-focus);
+    outline-offset: 2px;
+  }
+
+  /* How it is drawn: tabs, each with its graph's picture. */
+  .hc-tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--jr-r-pill);
+    background: var(--hc-track);
+  }
+
+  .hc-tab {
+    position: relative;
+  }
+
+  .hc-tab-face {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px 8px 13px;
+    border-radius: var(--jr-r-pill);
+    font-size: var(--jr-t-small);
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--jr-slate);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease-out,
+      color 0.2s ease-out;
+  }
+
+  .hc-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  .hc-tab:hover > .hc-tab-face {
+    color: var(--jr-ink);
+  }
+
+  .hc-radio:checked + .hc-tab-face {
+    background: var(--jr-raised);
+    color: var(--jr-ink);
+    box-shadow: var(--jr-sh-key);
+  }
+
+  .hc-body {
+    margin-top: 24px;
+    padding: var(--hc-pad);
+    border-radius: calc(var(--jr-r-box) * var(--corner-scale));
+    corner-shape: squircle;
+    background: var(--jr-raised);
+  }
+
+  /* One view at a time: the graph its tab picks, counted the way the switch
+     says. It settles in as it comes. */
+  .hc-panel,
+  .hc-of--sectors,
+  .hc-gics {
+    display: none;
+  }
+
+  .hc-of {
+    animation: hc-in 0.25s ease-out;
+  }
+
+  .hc:has(.hc-radio[value='list']:checked) .hc-panel--list,
+  .hc:has(.hc-radio[value='map']:checked) .hc-panel--map,
+  .hc:has(.hc-radio[value='returns']:checked) .hc-panel--returns,
+  .hc:has(.hc-radio[value='bubbles']:checked) .hc-panel--bubbles,
+  .hc:has(.hc-count-radio[value='sectors']:checked) .hc-of--sectors {
+    display: block;
+  }
+
+  .hc:has(.hc-count-radio[value='sectors']:checked) .hc-of--stocks {
+    display: none;
+  }
+
+  .hc:has(.hc-count-radio[value='sectors']:checked) .hc-gics {
+    display: inline;
+  }
+
+  @keyframes hc-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* The map runs almost to the card's edges. */
+  .hc-panel--map {
+    --hm-bleed: calc(var(--hc-pad) - 8px);
+  }
+
+  .hc-asof {
+    margin-top: 20px;
+    font-size: var(--jr-t-small);
+    line-height: 1.45;
+    color: var(--jr-slate);
+  }
+
+  @media (max-width: 1139px) {
+    .hc {
+      --hc-pad: 28px;
+    }
+  }
+
+  /* On a phone the tabs share the width, each picture over its word. */
+  @media (max-width: 720px) {
+    .hc {
+      --hc-pad: 20px;
+    }
+
+    .hc-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      width: 100%;
+      border-radius: calc(18px * var(--corner-scale));
+      corner-shape: squircle;
+    }
+
+    .hc-tab-face {
+      flex-direction: column;
+      gap: 3px;
+      padding: 8px 4px 7px;
+      border-radius: calc(14px * var(--corner-scale));
+      corner-shape: squircle;
+      font-size: var(--jr-t-tag);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hc-count > span,
+    .hc-tab-face {
+      transition: none;
+    }
+
+    .hc-of {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hc-count-radio:checked + span,
+    .hc-radio:checked + .hc-tab-face {
+      outline: 2px solid Highlight;
+    }
+  }
+</style>

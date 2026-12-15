@@ -1,0 +1,170 @@
+---
+/**
+ * What I hold, by sector: each sector's share of the account as a bar and a
+ * figure, its return since bought, and the holdings in it, biggest first;
+ * then cash. Set out as the list of holdings is (HoldList.astro), so the two
+ * read alike. The card it sits in says where the sectors come from.
+ */
+import { RECORD } from '../../../lib/investing';
+import { share, since, SECTORS, listOf } from './figures';
+
+const most = SECTORS[0].share;
+---
+
+<div class="sl">
+  <p class="sl-row sl-cols" aria-hidden="true">
+    <span class="sl-share">Share</span>
+    <span class="sl-gain">Since bought</span>
+  </p>
+  <ol class="sl-rows">
+    {
+      SECTORS.map((s) => (
+        <li class="sl-row">
+          <span class="sl-name">{s.name}</span>
+          <span class="sl-bar" style={`--w: ${(s.share / most).toFixed(4)}`} aria-hidden="true" />
+          <span class="sl-share">
+            {share(s.share)}
+            <span class="sr-only"> of the account,</span>
+          </span>
+          <span class="sl-gain">
+            <span class={`sl-pill inv--${s.tone}`}>{since(s.gain)}</span>
+            <span class="sr-only"> since bought:</span>
+          </span>
+          <span class="sl-members">{listOf(s.members.map((h) => h.name))}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="sl-row sl-row--plain sl-cash">
+    <span class="sl-name">Cash</span>
+    <span class="sl-share">
+      {share(RECORD.cash)}
+      <span class="sr-only"> of the account</span>
+    </span>
+  </p>
+</div>
+
+<style>
+  .sl-row {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) 4rem 6.25rem;
+    grid-template-areas:
+      'name bar share gain'
+      'members members members members';
+    align-items: center;
+    column-gap: 16px;
+    padding-block: 12px;
+  }
+
+  .sl-cols,
+  .sl-row--plain {
+    grid-template-areas: 'name bar share gain';
+  }
+
+  .sl-rows > .sl-row,
+  .sl-cash {
+    border-top: 1px solid var(--jr-hairline);
+  }
+
+  .sl-cols {
+    padding-block: 0 8px;
+    font-size: var(--jr-t-tag);
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--jr-slate);
+  }
+
+  .sl-cols > :is(.sl-share, .sl-gain) {
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+  }
+
+  .sl-name {
+    grid-area: name;
+    font-size: var(--jr-t-text);
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--jr-ink);
+  }
+
+  .sl-bar {
+    grid-area: bar;
+    display: block;
+    width: calc(var(--w) * 100%);
+    height: 8px;
+    border-radius: var(--jr-r-pill);
+    background: color-mix(in oklab, var(--jr-ink) 46%, var(--jr-raised));
+  }
+
+  .sl-share {
+    grid-area: share;
+    justify-self: end;
+    font-size: var(--jr-t-text);
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--jr-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sl-gain {
+    grid-area: gain;
+    justify-self: end;
+  }
+
+  .sl-pill {
+    display: inline-block;
+    min-width: 4.5em;
+    padding: 4px 10px;
+    border-radius: var(--jr-r-pill);
+    font-size: var(--jr-t-small);
+    line-height: 1.35;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sl-members {
+    grid-area: members;
+    margin-top: 4px;
+    font-size: var(--jr-t-small);
+    line-height: 1.45;
+    color: var(--jr-slate);
+    text-wrap: pretty;
+  }
+
+  .sl-cash > .sl-name {
+    font-weight: 500;
+  }
+
+  @media (max-width: 720px) {
+    .sl-row {
+      grid-template-columns: minmax(0, 1fr) auto 5.5rem;
+      grid-template-areas:
+        'name share gain'
+        'bar bar bar'
+        'members members members';
+      row-gap: 6px;
+      column-gap: 12px;
+      padding-block: 10px 12px;
+    }
+
+    .sl-cols,
+    .sl-row--plain {
+      grid-template-areas: 'name share gain';
+      row-gap: 0;
+    }
+
+    .sl-cols {
+      padding-block: 0 6px;
+    }
+
+    .sl-bar {
+      height: 6px;
+    }
+
+    .sl-members {
+      margin-top: 0;
+    }
+  }
+</style>

@@ -1,0 +1,313 @@
+---
+/**
+ * What I hold, as a map: a box per holding, or per sector with `of`, as big
+ * as its share of the account and shaded by its return since bought; cash a
+ * hatched box of its own. figures.ts lays it out three ways, for wide,
+ * middle and phone widths.
+ */
+import { RECORD } from '../../../lib/investing';
+import { share, since, HOLD_KEY, mapTiles, itemsOf, type Of } from './figures';
+
+interface Props {
+  of?: Of;
+}
+
+const { of = 'stocks' } = Astro.props;
+const items = itemsOf(of);
+const tiles = mapTiles(items);
+const each = of === 'stocks' ? 'holding' : 'sector';
+---
+
+<figure class="inv hm" data-inv-tips>
+  <div class="hm-tiles" aria-hidden="true">
+    {
+      tiles.map((t) => {
+        const { w, m, p } = t.at;
+        const vars = [w, m, p]
+          .map((at, i) => {
+            const k = 'wmp'[i];
+            return `--x${k}:${at.x.toFixed(3)}%;--y${k}:${at.y.toFixed(3)}%;--w${k}:${at.w.toFixed(3)}%;--h${k}:${at.h.toFixed(3)}%`;
+          })
+          .join(';');
+        return (
+          <div
+            class={t.tone === 'cash' ? 'hm-tile hm-tile--cash' : `hm-tile inv--${t.tone}`}
+            style={vars}
+            data-lw={w.label}
+            data-lm={m.label}
+            data-lp={p.label}
+            data-tip={t.tip}
+            data-tip2={t.tip2}
+          >
+            <span class="hm-name">{t.name}</span>
+            {t.ticker && <span class="hm-name hm-ticker">{t.ticker}</span>}
+            <span class="hm-share">{t.share}</span>
+            {t.gain && <span class="hm-gain">{t.gain}</span>}
+          </div>
+        );
+      })
+    }
+  </div>
+  <div class="sr-only">
+    <table>
+      <caption>What I hold, {of === 'stocks' ? 'by holding' : 'by sector'}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{of === 'stocks' ? 'Holding' : 'Sector'}</th>
+          <th scope="col">Share of the account</th>
+          <th scope="col">Return since bought</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          items.map((item) => (
+            <tr>
+              <th scope="row">{item.name}</th>
+              <td>{share(item.share)}</td>
+              <td>{since(item.gain)}</td>
+            </tr>
+          ))
+        }
+        <tr>
+          <th scope="row">Cash</th>
+          <td>{share(RECORD.cash)}</td>
+          <td>None</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption class="hm-foot">
+    <span class="hm-note">Each box is a {each}, as big as its share of the account and shaded by its return since bought.</span>
+    <span class="hm-scale" aria-hidden="true">
+      {
+        HOLD_KEY.map((k) => (
+          <span class="hm-step">
+            <span class={`hm-swatch inv--${k.tone}`} />
+            {k.label && <span class="hm-edge">{k.label}</span>}
+          </span>
+        ))
+      }
+    </span>
+  </figcaption>
+</figure>
+
+<script>
+  import '../../../scripts/investing-tips';
+</script>
+
+<style>
+  /* A card holding the map may let it out past its padding (--hm-bleed). */
+  .hm-tiles {
+    --ratio: 2.3;
+    position: relative;
+    margin-inline: calc(-1 * var(--hm-bleed, 0px));
+    aspect-ratio: var(--ratio);
+  }
+
+  /* Each box a hair in from its place, so neighbours stand 2px apart. */
+  .hm-tile {
+    --tile-t: 16px;
+    position: absolute;
+    left: calc(var(--x) + 1px);
+    top: calc(var(--y) + 1px);
+    width: calc(var(--w) - 2px);
+    height: calc(var(--h) - 2px);
+    display: flex;
+    flex-direction: column;
+    padding: 8px 11px;
+    overflow: hidden;
+    border-radius: calc(8px * var(--corner-scale));
+    corner-shape: squircle;
+    font-size: var(--tile-t);
+    line-height: 1.3;
+  }
+
+  .hm-name {
+    font-weight: 600;
+  }
+
+  .hm-share,
+  .hm-gain {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* The palest shades stand off the card by an edge in their side's colour,
+     as they are too pale to by fill. */
+  :is(.hm-tile, .hm-swatch).inv--g0 {
+    box-shadow: inset 0 0 0 1px var(--inv-g2);
+  }
+
+  :is(.hm-tile, .hm-swatch).inv--l0 {
+    box-shadow: inset 0 0 0 1px var(--inv-l2);
+  }
+
+  .hm-tile--cash {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--inv-flat) 0 7px,
+      color-mix(in oklab, var(--jr-ink) 16%, var(--inv-flat)) 7px 8px
+    );
+    color: var(--jr-ink);
+  }
+
+  /* Three layouts, one for each band of widths. */
+  @media (min-width: 1140px) {
+    .hm-tile {
+      --x: var(--xw);
+      --y: var(--yw);
+      --w: var(--ww);
+      --h: var(--hw);
+    }
+
+    .hm-tile[data-lw^='n'] > .hm-ticker,
+    .hm-tile[data-lw^='t'] > .hm-name:not(.hm-ticker),
+    .hm-tile[data-lw$='0'] > *,
+    .hm-tile[data-lw$='1'] > :is(.hm-share, .hm-gain),
+    .hm-tile[data-lw$='2'] > .hm-gain {
+      display: none;
+    }
+
+    /* A small box named only with 5px of padding (labelFor's s). */
+    .hm-tile[data-lw*='s'] {
+      padding: 5px;
+    }
+  }
+
+  @media (min-width: 721px) and (max-width: 1139px) {
+    .hm-tiles {
+      --ratio: 1.55;
+    }
+
+    .hm-tile {
+      --tile-t: 15px;
+      --x: var(--xm);
+      --y: var(--ym);
+      --w: var(--wm);
+      --h: var(--hm);
+    }
+
+    .hm-tile[data-lm^='n'] > .hm-ticker,
+    .hm-tile[data-lm^='t'] > .hm-name:not(.hm-ticker),
+    .hm-tile[data-lm$='0'] > *,
+    .hm-tile[data-lm$='1'] > :is(.hm-share, .hm-gain),
+    .hm-tile[data-lm$='2'] > .hm-gain {
+      display: none;
+    }
+
+    .hm-tile[data-lm*='s'] {
+      padding: 5px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .hm-tiles {
+      --ratio: 0.8;
+    }
+
+    .hm-tile {
+      --tile-t: 14px;
+      --x: var(--xp);
+      --y: var(--yp);
+      --w: var(--wp);
+      --h: var(--hp);
+      padding: 7px 9px;
+    }
+
+    .hm-tile[data-lp^='n'] > .hm-ticker,
+    .hm-tile[data-lp^='t'] > .hm-name:not(.hm-ticker),
+    .hm-tile[data-lp$='0'] > *,
+    .hm-tile[data-lp$='1'] > :is(.hm-share, .hm-gain),
+    .hm-tile[data-lp$='2'] > .hm-gain {
+      display: none;
+    }
+
+    .hm-tile[data-lp*='s'] {
+      padding: 5px;
+    }
+  }
+
+  .hm-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 32px;
+    margin-top: 16px;
+    font-size: var(--jr-t-small);
+    line-height: 1.45;
+    color: var(--jr-slate);
+  }
+
+  .hm-note {
+    max-width: 44rem;
+    text-wrap: pretty;
+  }
+
+  /* The shades, with the edges between them under their seams. */
+  .hm-scale {
+    display: flex;
+    gap: 2px;
+    padding-bottom: 18px;
+  }
+
+  .hm-step {
+    position: relative;
+  }
+
+  .hm-swatch {
+    display: block;
+    width: 42px;
+    height: 12px;
+    border-radius: calc(3px * var(--corner-scale));
+    corner-shape: squircle;
+  }
+
+  .hm-edge {
+    position: absolute;
+    top: 15px;
+    font-size: var(--jr-t-tag);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--jr-slate);
+  }
+
+  .hm-step:nth-child(-n + 4) .hm-edge {
+    right: -1px;
+    translate: 50% 0;
+  }
+
+  .hm-step:nth-child(n + 6) .hm-edge {
+    left: -1px;
+    translate: -50% 0;
+  }
+
+  /* Under the note, the key takes the card's width, its steps sharing it, so
+     the edges keep their room. */
+  @media (max-width: 720px) {
+    .hm-foot {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hm-scale {
+      align-self: stretch;
+    }
+
+    .hm-step {
+      flex: 1;
+    }
+
+    .hm-swatch {
+      width: auto;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hm-tile,
+    .hm-swatch {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

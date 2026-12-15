@@ -1,0 +1,243 @@
+---
+/**
+ * The account's return each month and each year, as one grid: a row per year,
+ * a cell per month, and the whole year at the end of its row, each shaded by
+ * how far it rose or fell and printed with its figure. On a phone the grid
+ * turns on its side, a column per year, so every figure keeps its room.
+ *
+ * Drawn from src/lib/investing.ts at build time. The drawn grid is hidden from
+ * screen readers, who get the same figures as a table; the readout on hover
+ * or tap (investing-tips.ts) only repeats what each cell prints.
+ */
+import '../../styles/investing.css';
+import { calendar, monthName, partialMonths, percent, signed, tone, wholeOrSmall, MONTHS, MONTH_SHORT, TONE_STEPS } from '../../lib/investing';
+
+const years = calendar();
+const partial = partialMonths();
+const month = (year: number, index: number) => monthName(`${year}-${String(index + 1).padStart(2, '0')}`);
+
+// The key, loss to gain: each shade and the figure where the next begins.
+const key = ['l3', 'l2', 'l1', 'l0', 'g0', 'g1', 'g2', 'g3'] as const;
+const edges = [...TONE_STEPS].reverse().map((s) => `−${s}`).concat('0', TONE_STEPS.map((s) => `+${s}`));
+---
+
+<figure class="inv rg" data-inv-tips>
+  <div class="rg__grid" style={`--rg-years: ${years.length}`} aria-hidden="true">
+    {MONTH_SHORT.map((name, i) => <span class="rg__head" style={`--c: ${i + 2}`}>{name}</span>)}
+    <span class="rg__head rg__head--year" style="--c: 15">Year</span>
+    {
+      years.map((y, r) => (
+        <Fragment>
+          <span class="rg__year" style={`--r: ${r + 2}`}>{y.year}</span>
+          {y.months.map((value, i) =>
+            value === null ? null : (
+              <span
+                class={`rg__cell inv--${tone(value)}`}
+                style={`--r: ${r + 2}; --c: ${i + 2}`}
+                data-tip={percent(value, 2)}
+                data-tip2={month(y.year, i)}
+              >
+                {wholeOrSmall(value)}
+              </span>
+            ),
+          )}
+          <span
+            class={`rg__cell rg__cell--year inv--${tone(y.total)}`}
+            style={`--r: ${r + 2}; --c: 15`}
+            data-tip={percent(y.total, 2)}
+            data-tip2={`The whole of ${y.year}`}
+          >
+            {signed(y.total)}
+          </span>
+        </Fragment>
+      ))
+    }
+  </div>
+
+  {/* Hidden by a wrapper, not on the table itself: a table keeps the width
+      of its columns inside the 1px box and would widen the page by it. */}
+  <div class="sr-only">
+  <table>
+    <caption>Return in percent, by month and by year</caption>
+    <thead>
+      <tr>
+        <th scope="col">Year</th>
+        {MONTHS.map((name) => <th scope="col">{name}</th>)}
+        <th scope="col">Whole year</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        years.map((y) => (
+          <tr>
+            <th scope="row">{y.year}</th>
+            {y.months.map((value) => <td>{value === null ? '' : percent(value, 2)}</td>)}
+            <td>{percent(y.total, 2)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  </div>
+
+  <div class="rg__key" aria-hidden="true">
+    <span>Loss</span>
+    <span class="rg__scale">
+      {key.map((t) => <span class={`rg__swatch inv--${t}`} />)}
+      {edges.map((edge, i) => <span class="rg__edge" style={`--e: ${i + 1}`}>{edge}</span>)}
+    </span>
+    <span>Gain</span>
+  </div>
+  <figcaption class="rg__note">eToro’s figures, in percent. {partial}</figcaption>
+</figure>
+
+<style>
+  .rg {
+    --rg-row: 2rem;
+    --rg-gap: 3px;
+    --rg-t-value: 0.75rem;
+    --rg-t-label: 0.75rem;
+    --rg-t-note: 0.875rem;
+    --rg-meta: var(--color-fg-meta);
+    --rg-note: var(--color-fg-muted);
+  }
+
+  /* A row per year: its label, twelve months, a narrow gap, the year. */
+  .rg__grid {
+    display: grid;
+    grid-template-columns: 2.75rem repeat(12, minmax(0, 1fr)) 0.375rem minmax(0, 1.3fr);
+    grid-template-rows: auto;
+    grid-auto-rows: var(--rg-row);
+    gap: var(--rg-gap);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rg__head {
+    grid-row: 1;
+    grid-column: var(--c);
+    align-self: end;
+    padding-bottom: 0.25rem;
+    text-align: center;
+    font-size: var(--rg-t-label);
+    line-height: 1.2;
+    color: var(--rg-meta);
+  }
+
+  .rg__year {
+    grid-row: var(--r);
+    grid-column: 1;
+    align-self: center;
+    font-size: var(--rg-t-label);
+    line-height: 1.2;
+    color: var(--rg-meta);
+  }
+
+  .rg__cell {
+    grid-row: var(--r);
+    grid-column: var(--c);
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    border-radius: calc(5px * var(--corner-scale));
+    corner-shape: squircle;
+    font-size: var(--rg-t-value);
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .rg__cell--year {
+    font-weight: 650;
+  }
+
+  /* The key: eight shades in a row, the figure where each next one begins
+     under the seam between them. */
+  .rg__key {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    margin-top: 1rem;
+    font-size: var(--rg-t-label);
+    line-height: 1.2;
+    color: var(--rg-meta);
+  }
+
+  .rg__scale {
+    display: grid;
+    grid-template-columns: repeat(8, 1.75rem);
+    grid-template-rows: 0.75rem auto;
+    column-gap: 2px;
+    row-gap: 0.25rem;
+    padding-bottom: 0.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rg__swatch {
+    grid-row: 1;
+    border-radius: calc(3px * var(--corner-scale));
+    corner-shape: squircle;
+  }
+
+  .rg__edge {
+    grid-row: 2;
+    grid-column: var(--e) / span 2;
+    justify-self: center;
+    font-size: 0.6875rem;
+  }
+
+  .rg__note {
+    margin-top: 0.75rem;
+    font-size: var(--rg-t-note);
+    line-height: 1.5;
+    color: var(--rg-note);
+    text-wrap: pretty;
+  }
+
+  /* A phone: a column per year and a row per month, the whole year last,
+     so every figure keeps its room. */
+  @media (max-width: 37.5rem) {
+    .rg {
+      --rg-row: 1.75rem;
+    }
+
+    .rg__grid {
+      grid-template-columns: 2.25rem repeat(var(--rg-years), minmax(0, 1fr));
+      grid-template-rows: auto repeat(12, var(--rg-row)) 0.25rem var(--rg-row);
+    }
+
+    .rg__head {
+      grid-row: var(--c);
+      grid-column: 1;
+      align-self: center;
+      padding-bottom: 0;
+      text-align: left;
+    }
+
+    .rg__year {
+      grid-row: 1;
+      grid-column: var(--r);
+      align-self: end;
+      padding-bottom: 0.25rem;
+      text-align: center;
+    }
+
+    .rg__cell {
+      grid-row: var(--c);
+      grid-column: var(--r);
+    }
+
+    .rg__scale {
+      grid-template-columns: repeat(8, minmax(0, 1.5rem));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .rg__cell,
+    .rg__swatch {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>
+
+<script>
+  import '../../scripts/investing-tips';
+</script>
