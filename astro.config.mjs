@@ -11,13 +11,13 @@ export default defineConfig({
   trailingSlash: 'never',
   integrations: [
     react(),
-    // The /preview pages are noindex, and a noindex page in the sitemap is
-    // a contradiction a crawler reports back at you. Drop the entry when they
-    // are promoted or deleted. (/theme-preview went on 9 Dec 2026.)
+    // The /classic pages, the site before the redesign took the root
+    // addresses (17 Dec 2026), are a second copy of the same content: keep
+    // them out of the sitemap. Drop the entry when they are deleted.
     sitemap({
       filter: (page) => {
         const path = new URL(page).pathname;
-        return path !== '/preview' && !path.startsWith('/preview/');
+        return path !== '/classic' && !path.startsWith('/classic/');
       },
     }),
   ],

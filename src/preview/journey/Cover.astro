@@ -21,7 +21,7 @@ const { data } = Astro.props;
 <section class="pg-head pg-cover" aria-labelledby="pg-title">
   <div class="jr-wrap">
     <p class="pg-kicker">
-      <a class="pg-back" href="/preview/work"><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>Work</a>
+      <a class="pg-back" href="/work"><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>Work</a>
       {data.current && <span class="pg-badge">Current</span>}
     </p>
     <h1 class="pg-title" id="pg-title">{data.title}</h1>

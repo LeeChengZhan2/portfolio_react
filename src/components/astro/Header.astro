@@ -1,11 +1,15 @@
 ---
 import { getSections, getWork } from '../../lib/content';
 import ThemeToggle from './ThemeToggle.astro';
+import { toClassic } from '../../lib/classic';
 
 const sections = await getSections();
 const work = await getWork();
 
-const path = Astro.url.pathname;
+// The classic pages' header: the redesign's pages hide it and draw their own
+// menu. Its links go to the classic pages (toClassic), and a page is matched
+// by its address without the /classic in front.
+const path = Astro.url.pathname.replace(/^\/classic(?=[/.]|$)/, '') || '/';
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
 
@@ -28,11 +32,11 @@ const chevron = 'm19.5 8.25-7.5 7.5-7.5-7.5';
 
 <header class="navbar">
   <nav class="nav-container" aria-label="Main">
-    <a href="/" class:list={['nav-link', { 'is-active': isActive('/') }]}>Home</a>
+    <a href={toClassic('/')} class:list={['nav-link', { 'is-active': isActive('/') }]}>Home</a>
 
     <div class="group relative inline-block">
       <a
-        href="/about"
+        href={toClassic('/about')}
         class:list={['nav-link inline-flex items-center gap-1', { 'is-active': isActive('/about') }]}
         aria-haspopup="true"
       >
@@ -46,7 +50,7 @@ const chevron = 'm19.5 8.25-7.5 7.5-7.5-7.5';
         <div class="flex flex-col gap-1">
           {
             sections.map((section) => (
-              <a href={`/about/${section.id}`} class="dropdown-item">
+              <a href={toClassic(`/about/${section.id}`)} class="dropdown-item">
                 <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                   <path d={ICONS[section.data.icon]} stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -60,7 +64,7 @@ const chevron = 'm19.5 8.25-7.5 7.5-7.5-7.5';
 
     <div class="group relative inline-block">
       <a
-        href="/work"
+        href={toClassic('/work')}
         class:list={['nav-link inline-flex items-center gap-1', { 'is-active': isActive('/work') }]}
         aria-haspopup="true"
       >
@@ -74,7 +78,7 @@ const chevron = 'm19.5 8.25-7.5 7.5-7.5-7.5';
         <div class="flex flex-col gap-1">
           {
             work.map((entry) => (
-              <a href={`/work/${entry.id}`} class="dropdown-item">
+              <a href={toClassic(`/work/${entry.id}`)} class="dropdown-item">
                 <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                   <path d={ICONS.briefcase} stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -86,9 +90,9 @@ const chevron = 'm19.5 8.25-7.5 7.5-7.5-7.5';
       </div>
     </div>
 
-    <a href="/#contact" class="nav-link">Contact</a>
+    <a href={toClassic('/#contact')} class="nav-link">Contact</a>
 
-    <a href="/preview" class:list={['nav-link', { 'is-active': isActive('/preview') }]}>Preview</a>
+    <a href="/" class="nav-link">Preview</a>
 
     <ThemeToggle />
   </nav>

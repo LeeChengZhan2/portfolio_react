@@ -1,0 +1,14 @@
+---
+import { toClassic } from '../../lib/classic';
+
+/**
+ * Renders what it wraps with every page link moved under /classic
+ * (src/lib/classic.ts), at build time: for the markdown a classic page
+ * renders, whose links name root addresses. HTML in, HTML out, so nothing
+ * with a script or an island goes through it.
+ */
+const html = await Astro.slots.render('default');
+const out = html.replace(/href="(\/[^"]*)"/g, (_, href: string) => `href="${toClassic(href)}"`);
+---
+
+<Fragment set:html={out} />

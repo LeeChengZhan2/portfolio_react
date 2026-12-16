@@ -42,14 +42,14 @@ layouts on two work pages.
 **Responsive work comes before phase 5 content**, on purpose: layout changes reflow prose, so
 case studies written first would need rewriting. In order:
 
-1. **Mobile nav, the one real breakage.** `Header.astro` dropdowns open on
+1. **Mobile nav, the one real breakage.** `Header.astro` (the classic pages') dropdowns open on
    `group-hover`/`group-focus-within`: keyboard works, touch does not (tapping "About Me"
    follows the link). Below `sm` it needs a real toggle with `aria-expanded`/`aria-controls`,
    Escape to close, and focus handling.
    - **Not a React island.** The header is on every page, and one island there puts the React
      runtime on all of them. Write a delegated script in `src/scripts/`, as `copy.ts` and
      `theme.ts` are.
-   - **Copy the `/preview` menu lists' pattern (`src/preview/journey/menu.ts`):** click-driven,
+   - **Copy the redesign menu lists' pattern (`src/preview/journey/menu.ts`):** click-driven,
      delegated, `aria-expanded`/`aria-controls`, Escape returns focus, outside click and
      focus-out dismiss, hidden behind `html.js`.
    - Keep `ThemeToggle` (in `.nav-container`) reachable when the nav collapses, outside the
@@ -58,7 +58,7 @@ case studies written first would need rewriting. In order:
      390px viewport, scrolling it sideways while invisible.
 2. **Watch the hero parallax scroll on a real phone** (never done); decide the optional
    `scale: 1.08 → 1` (REBUILD §12) then.
-3. **Audit every page at 390px.** `/about/[slug]` and `/work/[slug]` were never looked at
+3. **Audit every page at 390px.** `/classic/about/[slug]` and `/classic/work/[slug]` were never looked at
    narrow: check legacy's hard two-column `about-flex-container` was not ported. The travel
    pages were, except the cover frame and gallery grid, which need real photos.
 
@@ -74,47 +74,60 @@ carousel pause button for WCAG 2.2.2 (new UI, so it waits on design direction, R
 
 ## Routes
 
-`/`, `/about`, `/about/{personal,travel,photography,investing}`, `/about/travel/<trip>` (nine),
-`/work`, `/work/<slug>` (seven), `/404`, and each again under `/preview`, the redesign.
+The redesign, built at `/preview` and moved to the root on 17 Dec 2026: `/`, `/about` (Life),
+`/about/{travel,photography,investing}`, `/about/travel/<trip>` (nine), `/work`, `/work/skills`,
+`/work/<slug>` (seven), `/404`. The site before it is under `/classic`: `/classic`,
+`/classic/about`, `/classic/about/{personal,travel,photography,investing}`, its trips and work
+pages, `/classic/404`.
 
-- `/preview` (redesign in progress) is built from `src/preview/journey/` alone: `noindex`, out
-  of the sitemap, and it hides BaseLayout's header and footer to draw its own. It reads the live
-  pages' collections.
-- **A preview page changes the layout, never the content** (the author's call, 10 Dec 2026): the
-  live page's words, labels, counts, dates and separators, word for word, and every view and
-  fact it shows. Home and Investing are the exceptions, each redrawn to the author's own brief.
-  Travel and its trips match their live pages but for the back link's `←`, which every preview
-  page draws as its chevron icon. The About and Work pages still differ in small ways (`·` lists
-  set with commas, the work pages' Role, Company and Year labels, hidden `↗` and `→`) until the
-  author decides.
-- **On `/preview` the site is for recruiters first** (the author's pick, 15 Dec 2026). The menu
-  order stays Home, Life, Work, Contact. Do not move Work. The live `/about` page's job words
-  are `/preview/work/skills` ("Skills and experience", preview only, data in `skills.ts`). The
+- **The swap moved addresses only** (the author's instruction, 17 Dec 2026): the redesign's
+  pages still carry `noindex`, titles ending in "preview" and Home's "A preview of…"
+  description, the classic pages none of that, until the author says otherwise.
+- The redesign is built from `src/preview/journey/` alone (the folder kept its name), and it
+  hides BaseLayout's header and footer to draw its own. It reads the classic pages'
+  collections.
+- `/classic` is out of the sitemap (`astro.config.mjs`). Its pages are in `src/pages/classic/`,
+  and BaseLayout's `Header.astro` is its header. **Every link a classic page draws goes through
+  `toClassic()`** (`src/lib/classic.ts`), its markdown bodies through `ClassicRelink.astro`:
+  content and templates name root addresses, which are the redesign's. The header's "Preview"
+  link goes to `/`.
+- **A redesign page changes the layout, never the content** (the author's call, 10 Dec 2026):
+  the classic page's words, labels, counts, dates and separators, word for word, and every view
+  and fact it shows. Home and Investing are the exceptions, each redrawn to the author's own
+  brief. Travel and its trips match their classic pages but for the back link's `←`, which
+  every redesign page draws as its chevron icon. The About and Work pages still differ in small
+  ways (`·` lists set with commas, the work pages' Role, Company and Year labels, hidden `↗` and
+  `→`) until the author decides.
+- **The redesign is for recruiters first** (the author's pick, 15 Dec 2026). The menu
+  order stays Home, Life, Work, Contact. Do not move Work. The classic `/about` page's job words
+  are `/work/skills` ("Skills and experience", redesign only, data in `skills.ts`). The
   Work key and Home's About button open it. Work's list starts with the projects page and it,
   side by side, projects first. Like the Life key, the Work key names the page it is on: Skills, or Projects on
   the projects page and every project page. Life, in About's place, is Life, Travel,
   Photography, Investing (`about-pages.ts`, read by the menu, Home's rows and every way-on
-  pager). Life is Personal's words at `/preview/about`, under the live page's intro, so there is
-  no `/preview/about/personal`, and `toPreview()` sends `/about/personal` to Life. On a Life
+  pager). Life is Personal's words at `/about`, under the classic About page's intro, so there
+  is no `/about/personal` (only `/classic/about/personal`), and `toPreview()` sends
+  `/about/personal` to Life. On a Life
   section, or a trip, the key names the section (`section` on `Menu.astro`). On a phone it shows
   Photo or Invest.
-- **Every link a preview page draws goes through `toPreview()`**
-  (`src/preview/journey/links.ts`); markdown bodies are rewritten by `Relink.astro` and
-  `Essay.astro`, which also drop the bodies' HTML comments. Reused live components take an
+- **Every content link a redesign page draws goes through `toPreview()`**
+  (`src/preview/journey/links.ts`; it only moves `/about/personal` now); markdown bodies are
+  rewritten by `Relink.astro` and `Essay.astro`, which also drop the bodies' HTML comments.
+  Reused classic components take an
   override, not a fork: `Carousel`'s item `href`; `reveal={false}` on `WorkPicture`,
   `WorkSteps`, `WorkAgentDemo`.
 - `pages.css` restyles those under `.jr .pg-demo`, and the unforked `MapShowcase` under
   `.jr .pg-map` (a map change shows on both travel pages; read the map's rules before restyling
   it). Their scoped selectors are class plus attribute: a rule without `.jr` in front loses.
-- The preview's travel views run on the live page's head script and `trips-view.ts`, with the
+- The redesign's travel views run on the classic page's head script and `trips-view.ts`, with the
   same `<html>` classes and storage key, so a reader's choice carries between the two pages and
   a change to either script reaches both.
 - **Astro counts a named slot passed inside a condition as given** (`Astro.slots.has()` is true
   even when the condition is false). `Essay.astro` renders `before`/`after` first and drops them
   when empty.
-- `src/pages/about/[slug].astro` filters `travel` out of `getStaticPaths`, because
+- `src/pages/classic/about/[slug].astro` filters `travel` out of `getStaticPaths`, because
   `about/travel/index.astro` emits the same file and Astro would pick a winner silently.
-  `travel` stays in the list the prev/next pager reads. The preview's `about/[slug].astro` does
+  `travel` stays in the list the prev/next pager reads. The redesign's `about/[slug].astro` does
   the same.
 
 ## Stack
@@ -155,7 +168,7 @@ Framework `astro` 7 (Vite 8); islands `react`/`react-dom` 19; styling `tailwindc
   reached through static imports between chunks). Re-chunking moves totals by tenths of a KB:
   compare only within one session, building before and after.
 - Rough gzipped figures: ~52 KB eager JS on every page; the carousel island ~58 KB, fetched only
-  on `/` and `/preview`, when it scrolls into view; on `/about/travel`, the map app (10 KB) and
+  on `/` and `/classic`, when it scrolls into view; on either travel page, the map app (10 KB) and
   MapLibre (256 KB plus its worker), only in the Map view, though MapLibre's 10 KB stylesheet is
   render-blocking there.
 
@@ -229,7 +242,7 @@ Rules:
 - **One storage key:** `theme` (`dark`/`light`); the old picker's `light-theme` key is ignored.
 - `BaseLayout.astro`'s `is:inline` head script applies `.dark` before first paint.
   `src/scripts/theme.ts`, a delegated listener (not an island), handles clicks on any
-  `[data-theme-toggle]` (the header's `ThemeToggle.astro`, the `/preview` menu's key). A toggle
+  `[data-theme-toggle]` (the header's `ThemeToggle.astro`, the redesign menu's key). A toggle
   ships light's `aria-pressed` and label; `theme.ts` corrects them on load. The browser
   `theme-color` is read off the resolved page with `getComputedStyle`, not from a table.
 - Every failure lands on light: no JS (no class; toggles hide behind `html.js`), `localStorage`
@@ -296,18 +309,19 @@ Rules:
 - Honour `prefers-reduced-motion` in `reveal.ts`, the carousel and anything new.
 - GSAP is fully free, ScrollTrigger, SplitText, Draggable and MorphSVG included.
 - **A cross-document view transition's opt-in goes in an inline `<style>` in the head**
-  (BaseLayout's `head` slot), as `src/preview/journey/SlideOptIn.astro` does for the `/preview`
+  (BaseLayout's `head` slot), as `src/preview/journey/SlideOptIn.astro` does for the redesign's
   menu. Chrome reads it once, as the parser reaches `<body>`; an `@view-transition` in a linked
   stylesheet loses that race whenever the page comes from cache, and the transition is skipped
   with only an unhandled `InvalidStateError` in the console.
 
 ## Carousel (`src/components/react/Carousel.tsx`)
 
-The only island, `client:visible` on `/` and `/preview`. `horizontalLoop()` is ported into
-`src/scripts/horizontal-loop.ts`; hover tweens the timeline's `timeScale()`. `/` keeps legacy's
-speeds: 120 px/s, 36 px/s hovered, eased `power2.out` over 0.6 s. `/preview` passes its own via
-the `speed` and `hoverTimeScale` props: 90 px/s, easing to a stop under the mouse (the author's
-call). It also gives each card an `href` to its preview page.
+The only island, `client:visible` on `/` and `/classic`. `horizontalLoop()` is ported into
+`src/scripts/horizontal-loop.ts`; hover tweens the timeline's `timeScale()`. `/classic` keeps
+legacy's speeds: 120 px/s, 36 px/s hovered, eased `power2.out` over 0.6 s. `/` passes its own
+via the `speed` and `hoverTimeScale` props: 90 px/s, easing to a stop under the mouse (the
+author's call). Both give each card its `href`: the island re-renders the cards in the browser,
+so an address rewritten in the server HTML alone would not last.
 
 Deliberate, though they look like bugs:
 
@@ -498,12 +512,12 @@ say so.
 - **No Moomoo price, quantity, amount of money, cash or account number in the repo or on a
   page:** dates and percentages only. eToro publishes its purchase prices, so that history shows
   them.
-- The live page draws eToro alone. `/preview` draws both (`src/preview/journey/investing/`): a
+- The classic page draws eToro alone. The redesign's draws both (`src/preview/journey/investing/`): a
   pill a year, then a card an account, which opens what is held there.
 - Both accounts go through the same parts, so a change to a graph reaches both. eToro's graphs
   and purchase history are settled (the author's call, 16 Dec 2026): leave them as they are when
   working on Moomoo's.
-- On `/preview` no words say what the figures show, such as "14 holdings, +7%" (the author's
+- On the redesign no words say what the figures show, such as "14 holdings, +7%" (the author's
   call): each platform says only since when.
 
 ### Refreshing the eToro record
@@ -518,7 +532,7 @@ With moomoo OpenD open and logged in on this machine:
 ~/.venvs/moomoo/Scripts/python scripts/fetch-moomoo.py
 ```
 
-Then `npm run build && npm run links`, and look at `/preview/about/investing`.
+Then `npm run build && npm run links`, and look at `/about/investing`.
 
 - **Read only.** Never add a call to `unlock_trade`, or one that places, changes or cancels an
   order, and never ask for the trading password.

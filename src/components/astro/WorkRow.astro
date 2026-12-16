@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { formatYears } from '../../lib/content';
+import { toClassic } from '../../lib/classic';
 
 interface Props {
   entry: CollectionEntry<'work'>;
@@ -12,7 +13,7 @@ const { entry } = Astro.props;
 {/* One row on /work. Extracted so the "Currently building" and "Previously"
     groups render identical markup — two copies of this would eventually drift.
     Heading level is h3: the page h1 is the title, each group heading is an h2. */}
-<a href={`/work/${entry.id}`} class="row">
+<a href={toClassic(`/work/${entry.id}`)} class="row">
   <div class="row__main">
     <h3 class="row__title">{entry.data.title}</h3>
     <p class="row__summary">{entry.data.summary}</p>

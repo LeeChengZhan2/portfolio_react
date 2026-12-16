@@ -12,19 +12,19 @@
 // template (src/pages/about/index.astro): change both. Each paragraph is one
 // line: Astro drops the space between a word and a link at a line break.
 import { getEntry, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import '../../preview/journey/journey.css';
-import '../../preview/journey/pages.css';
-import interUrl from '../../preview/journey/inter-latin.woff2?url';
-import Menu from '../../preview/journey/Menu.astro';
-import SlideOptIn from '../../preview/journey/SlideOptIn.astro';
-import Essay from '../../preview/journey/Essay.astro';
-import Sheet from '../../preview/journey/Sheet.astro';
-import Tiles from '../../preview/journey/Tiles.astro';
-import Footer from '../../preview/journey/Footer.astro';
-import { LIFE } from '../../preview/journey/about-pages';
-import { SECTION_LOOK } from '../../preview/journey/data';
-import { SYMBOLS, SYMBOL_VIEWBOX } from '../../preview/journey/icons';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../preview/journey/journey.css';
+import '../preview/journey/pages.css';
+import interUrl from '../preview/journey/inter-latin.woff2?url';
+import Menu from '../preview/journey/Menu.astro';
+import SlideOptIn from '../preview/journey/SlideOptIn.astro';
+import Essay from '../preview/journey/Essay.astro';
+import Sheet from '../preview/journey/Sheet.astro';
+import Tiles from '../preview/journey/Tiles.astro';
+import Footer from '../preview/journey/Footer.astro';
+import { LIFE } from '../preview/journey/about-pages';
+import { SECTION_LOOK } from '../preview/journey/data';
+import { SYMBOLS, SYMBOL_VIEWBOX } from '../preview/journey/icons';
 
 const entry = await getEntry('sections', LIFE.id);
 if (!entry) throw new Error(`Life: no section "${LIFE.id}".`);
@@ -69,7 +69,7 @@ const mine = SECTION_LOOK[LIFE.id] ?? { symbol: 'person' as const, mark: undefin
   // The menu's lists by tap and keyboard, its Contact key, and the scroll
   // moves. The theme controls and copy keys are driven by the site's own
   // scripts, which BaseLayout already loads.
-  import '../../preview/journey/menu';
-  import '../../preview/journey/contact';
-  import '../../preview/journey/inner';
+  import '../preview/journey/menu';
+  import '../preview/journey/contact';
+  import '../preview/journey/inner';
 </script>

@@ -8,7 +8,7 @@ paths:
   - "src/scripts/globe/**/*"
   - "src/scripts/trips-view.ts"
   - "src/pages/about/travel/index.astro"
-  - "src/pages/preview/about/travel/index.astro"
+  - "src/pages/classic/about/travel/index.astro"
   - "src/content/sections/travel.md"
   - "src/data/trails.json"
   - "public/globe/**/*"
@@ -19,7 +19,7 @@ paths:
   - "scripts/save-strava-trail.mjs"
 ---
 
-# The travel map (`/about/travel`)
+# The travel map (`/about/travel` and `/classic/about/travel`)
 
 ## Views
 

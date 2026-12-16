@@ -80,7 +80,7 @@ const groups = [
     <span class="jr-highlight" aria-hidden="true"></span>
     {current && <span class="jr-here" aria-hidden="true"></span>}
     <span class="jr-drop-bg" aria-hidden="true"></span>
-    <a class="jr-navlink" href="/preview" {...here('home')}>Home</a>
+    <a class="jr-navlink" href="/" {...here('home')}>Home</a>
 
     <div class="jr-navitem jr-navitem--list" data-jr-menu>
       <a class="jr-navlink jr-navlink--menu jr-navlink--about" href={inSection?.href ?? LIFE.href} {...here('about')}>{inSection ? <span class="jr-key-word">{inSection.title}</span> : LIFE.title}{inSection?.short && <span class="jr-key-short" aria-hidden="true">{inSection.short}</span>}<svg class="jr-chev jr-chev--drawn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round"></path></svg></a>

@@ -15,7 +15,7 @@ import { horizontalLoop } from "../../scripts/horizontal-loop";
  *
  * Behaviour is carried over from the legacy Embla implementation:
  * a seamless loop that eases down to a crawl on hover and back up on exit,
- * never a hard stop. Those are the defaults, which `/` uses; `/preview`
+ * never a hard stop. Those are the defaults, which `/classic` uses; `/`
  * passes its own `speed` and `hoverTimeScale`.
  */
 
@@ -28,7 +28,7 @@ export interface CarouselItem {
   stack: string[];
   /** Work in flight — draws an accent border and a "Current" badge. */
   current: boolean;
-  /** Where the card goes; `/work/<slug>` when left out. `/preview` passes its own copies. */
+  /** Where the card goes; `/work/<slug>` when left out. `/classic` passes its own copies. */
   href?: string;
 }
 

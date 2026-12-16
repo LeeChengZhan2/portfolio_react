@@ -4,6 +4,7 @@ import WorkAgentDemo from './WorkAgentDemo.astro';
 import WorkPicture from './WorkPicture.astro';
 import WorkSteps from './WorkSteps.astro';
 import { formatYears } from '../../lib/content';
+import { toClassic } from '../../lib/classic';
 
 type Data = CollectionEntry<'work'>['data'];
 
@@ -69,7 +70,7 @@ const CHEVRON_DOWN = 'm19.5 8.25-7.5 7.5-7.5-7.5';
   <section class="sc-hero">
     <div class="sc-wrap">
       <div class="sc-kicker">
-        <a href="/work" class="sc-back">&larr; Work</a>
+        <a href={toClassic('/work')} class="sc-back">&larr; Work</a>
         {data.current && <span class="sc-badge">Current</span>}
       </div>
 
@@ -143,7 +144,7 @@ const CHEVRON_DOWN = 'm19.5 8.25-7.5 7.5-7.5-7.5';
             <div class="sc-sub__head">
               <h3 class="sc-sub__title">Where it fits</h3>
             </div>
-            <WorkPicture steps={built.picture} />
+            <WorkPicture steps={built.picture.map((step) => (step.link ? { ...step, link: toClassic(step.link) } : step))} />
           </div>
           <div class="sc-sub">
             <div class="sc-sub__head">
@@ -173,7 +174,7 @@ const CHEVRON_DOWN = 'm19.5 8.25-7.5 7.5-7.5-7.5';
                   <p class="sc-sub__text">{agent.text}</p>
                   {agent.link && (
                     <p class="sc-sub__more">
-                      <a href={agent.link}>{agent.linkText ?? 'See more'} <span aria-hidden="true">&rarr;</span></a>
+                      <a href={toClassic(agent.link)}>{agent.linkText ?? 'See more'} <span aria-hidden="true">&rarr;</span></a>
                     </p>
                   )}
                 </div>

@@ -1,0 +1,167 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ReturnsGrid from '../../../components/astro/ReturnsGrid.astro';
+import Holdings from '../../../components/astro/Holdings.astro';
+import { RECORD_TITLES } from '../../../lib/investing';
+import { getSections } from '../../../lib/content';
+import { toClassic } from '../../../lib/classic';
+import ClassicRelink from '../../../components/astro/ClassicRelink.astro';
+
+// getStaticPaths runs at BUILD time and tells Astro every URL this template
+// should produce. One file generates /about/personal, /about/photography, and
+// so on.
+//
+// `travel` is the exception: it indexes the `trips` collection under its prose,
+// so it has its own template at about/travel/index.astro. Both would emit
+// `about/travel.html`, and Astro's static-beats-dynamic rule would quietly pick
+// the winner — excluding it here makes the split visible instead. It stays in
+// the pager below, which is a different list for a reason.
+export const getStaticPaths = (async () => {
+  const sections = await getSections();
+  return sections
+    .filter((entry) => entry.id !== 'travel')
+    .map((entry) => ({
+      params: { slug: entry.id },
+      props: { entry },
+    }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const sections = await getSections();
+const index = sections.findIndex((s) => s.id === entry.id);
+const prev = sections[index - 1];
+const next = sections[index + 1];
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.summary}>
+  <article class="page">
+    <header class="page__header">
+      <a href={toClassic('/about')} class="back">&larr; About</a>
+      <h1 class="page__title" data-reveal="split-lines">{entry.data.title}</h1>
+      <p class="page__summary" data-reveal="fade-up">{entry.data.summary}</p>
+    </header>
+
+    <div class="page__body" data-reveal="fade-up">
+      <ClassicRelink><Content /></ClassicRelink>
+    </div>
+
+    {/* Investing's record, wider than the words so a purchase a few days from
+        another still has room beside it on the line. */}
+    {
+      entry.data.record === 'etoro' && (
+        <Fragment>
+          <section class="record" aria-labelledby="returns" data-reveal="fade-up">
+            <h2 class="record__title" id="returns">{RECORD_TITLES.returns}</h2>
+            <ReturnsGrid />
+          </section>
+          <section class="record" aria-labelledby="holdings" data-reveal="fade-up">
+            <h2 class="record__title" id="holdings">{RECORD_TITLES.holdings}</h2>
+            <Holdings />
+          </section>
+        </Fragment>
+      )
+    }
+
+    <nav class="pager" aria-label="Other sections">
+      {
+        prev ? (
+          <a href={toClassic(`/about/${prev.id}`)} class="pager__link">
+            <span class="pager__dir">Previous</span>
+            <span class="pager__title">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a href={toClassic(`/about/${next.id}`)} class="pager__link pager__link--next">
+            <span class="pager__dir">Next</span>
+            <span class="pager__title">{next.data.title}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  @reference "#styles";
+
+  .page {
+    @apply mx-auto max-w-2xl px-6 py-20 lg:py-28;
+  }
+
+  .page__header {
+    @apply mb-10 flex flex-col gap-3;
+  }
+
+  .back {
+    @apply font-mono text-xs uppercase tracking-[0.12em] text-fg-meta transition-colors hover:text-accent;
+  }
+
+  .page__title {
+    @apply text-4xl font-bold tracking-tight lg:text-5xl;
+  }
+
+  .page__summary {
+    @apply text-lg leading-relaxed text-fg-muted;
+  }
+
+  /* Markdown output lands here, so descendant selectors are the right tool. */
+  .page__body :global(p) {
+    @apply mb-4 leading-relaxed text-fg-body;
+  }
+
+  .page__body :global(h2) {
+    @apply mt-10 mb-3 text-2xl font-semibold tracking-tight;
+  }
+
+  .page__body :global(h3) {
+    @apply mt-8 mb-2 text-lg font-semibold;
+  }
+
+  .page__body :global(ul) {
+    @apply mb-4 flex list-disc flex-col gap-1 pl-6 text-fg-body;
+  }
+
+  .page__body :global(a) {
+    @apply text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent;
+  }
+
+  .record {
+    width: min(56rem, 100vw - 3rem);
+    margin-left: calc(50% - min(28rem, 50vw - 1.5rem));
+    margin-top: 3.5rem;
+  }
+
+  .record__title {
+    @apply text-2xl font-semibold tracking-tight;
+    margin-bottom: 1.25rem;
+    text-wrap: balance;
+  }
+
+  .pager {
+    @apply mt-20 grid grid-cols-2 gap-4 border-t border-line pt-8;
+  }
+
+  .pager__link {
+    @apply flex flex-col gap-1 squircle-xl border border-line p-4 transition-colors hover:border-accent/40;
+  }
+
+  .pager__link--next {
+    @apply text-right;
+  }
+
+  .pager__dir {
+    @apply font-mono text-xs uppercase tracking-[0.12em] text-fg-meta;
+  }
+
+  .pager__title {
+    @apply font-semibold text-fg;
+  }
+</style>

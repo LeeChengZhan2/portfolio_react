@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { formatTripDates } from '../../lib/content';
+import { toClassic } from '../../lib/classic';
 
 interface Props {
   entry: CollectionEntry<'trips'>;
@@ -44,7 +45,7 @@ const dates = formatTripDates(data);
     )
   }
 
-  <a href={`/about/travel/${entry.id}`} class="row">
+  <a href={toClassic(`/about/travel/${entry.id}`)} class="row">
     <div class="frame">
       {
         data.cover ? (

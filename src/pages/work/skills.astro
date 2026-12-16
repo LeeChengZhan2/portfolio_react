@@ -15,18 +15,18 @@
 //
 // Each paragraph is one line: Astro drops the space between a word and a
 // link that starts or ends a line.
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import '../../../preview/journey/journey.css';
-import '../../../preview/journey/pages.css';
-import interUrl from '../../../preview/journey/inter-latin.woff2?url';
-import Menu from '../../../preview/journey/Menu.astro';
-import SlideOptIn from '../../../preview/journey/SlideOptIn.astro';
-import Sheet from '../../../preview/journey/Sheet.astro';
-import Essay from '../../../preview/journey/Essay.astro';
-import Footer from '../../../preview/journey/Footer.astro';
-import { CV_HREF } from '../../../preview/journey/data';
-import { FACTS, PROJECTS_PAGE, SKILLS, SKILLS_PAGE } from '../../../preview/journey/skills';
-import { SYMBOLS, SYMBOL_VIEWBOX } from '../../../preview/journey/icons';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../preview/journey/journey.css';
+import '../../preview/journey/pages.css';
+import interUrl from '../../preview/journey/inter-latin.woff2?url';
+import Menu from '../../preview/journey/Menu.astro';
+import SlideOptIn from '../../preview/journey/SlideOptIn.astro';
+import Sheet from '../../preview/journey/Sheet.astro';
+import Essay from '../../preview/journey/Essay.astro';
+import Footer from '../../preview/journey/Footer.astro';
+import { CV_HREF } from '../../preview/journey/data';
+import { FACTS, PROJECTS_PAGE, SKILLS, SKILLS_PAGE } from '../../preview/journey/skills';
+import { SYMBOLS, SYMBOL_VIEWBOX } from '../../preview/journey/icons';
 ---
 
 <BaseLayout
@@ -83,8 +83,8 @@ import { SYMBOLS, SYMBOL_VIEWBOX } from '../../../preview/journey/icons';
       <div class="pg-line">
         <div class="pg-run">
           <div class="jr-rail" aria-hidden="true"><span class="jr-rail-lit"></span><span class="jr-rail-head"><span class="jr-rail-streak"></span></span></div>
-          <p class="pg-stage"><span class="jr-mark" aria-hidden="true"><span class="jr-mark-dot"></span><span class="jr-mark-ring"></span></span>I started in January 2022 at AceAtt Sdn. Bhd. in Kuala Lumpur, a software house whose customers are banks. Two client projects in that time: <a href="/preview/work/alliance-bank">Java web applications for Alliance Bank</a>, and a <a href="/preview/work/bank-negara">regulatory reporting module</a> for Bank Negara Malaysia, the central bank. Client-facing from the start, and the first place I learned what a production issue costs when the production in question is a bank's.</p>
-          <p class="pg-stage"><span class="jr-mark" aria-hidden="true"><span class="jr-mark-dot"></span><span class="jr-mark-ring"></span></span>Since June 2023 I've been at Primustech in Singapore, in building automation. I arrived on the Java side of a <a href="/preview/work/bms-platform">Building Management System</a>, then built the <a href="/preview/work/cloud-data-platform">cloud data platform</a> that unified equipment and sensor data across buildings and vendors, and now design and ship the <a href="/preview/work/ai-agent-bms">AI agents</a> that reason over it.</p>
+          <p class="pg-stage"><span class="jr-mark" aria-hidden="true"><span class="jr-mark-dot"></span><span class="jr-mark-ring"></span></span>I started in January 2022 at AceAtt Sdn. Bhd. in Kuala Lumpur, a software house whose customers are banks. Two client projects in that time: <a href="/work/alliance-bank">Java web applications for Alliance Bank</a>, and a <a href="/work/bank-negara">regulatory reporting module</a> for Bank Negara Malaysia, the central bank. Client-facing from the start, and the first place I learned what a production issue costs when the production in question is a bank's.</p>
+          <p class="pg-stage"><span class="jr-mark" aria-hidden="true"><span class="jr-mark-dot"></span><span class="jr-mark-ring"></span></span>Since June 2023 I've been at Primustech in Singapore, in building automation. I arrived on the Java side of a <a href="/work/bms-platform">Building Management System</a>, then built the <a href="/work/cloud-data-platform">cloud data platform</a> that unified equipment and sensor data across buildings and vendors, and now design and ship the <a href="/work/ai-agent-bms">AI agents</a> that reason over it.</p>
         </div>
         <p class="pg-stage pg-stage--now"><span class="jr-mark" aria-hidden="true"><span class="jr-mark-dot"></span><span class="jr-mark-ring"></span></span>Three years in, the through-line is that I own what I build end to end — development, deployment and CI/CD — solo or in a small team. That is the part I want to keep doing, in AI agent and backend engineering.</p>
       </div>
@@ -110,7 +110,7 @@ import { SYMBOLS, SYMBOL_VIEWBOX } from '../../../preview/journey/icons';
   // The menu's lists by tap and keyboard, its Contact key, and the scroll
   // moves. The theme controls and copy keys are driven by the site's own
   // scripts, which BaseLayout already loads.
-  import '../../../preview/journey/menu';
-  import '../../../preview/journey/contact';
-  import '../../../preview/journey/inner';
+  import '../../preview/journey/menu';
+  import '../../preview/journey/contact';
+  import '../../preview/journey/inner';
 </script>

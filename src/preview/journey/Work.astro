@@ -12,7 +12,7 @@ const featured: CarouselItem[] = (await getFeaturedWork()).map((entry) => ({
   year: formatYears(entry.data),
   stack: entry.data.stack,
   current: entry.data.current,
-  href: `/preview/work/${entry.id}`,
+  href: `/work/${entry.id}`,
 }));
 ---
 
@@ -30,7 +30,7 @@ const featured: CarouselItem[] = (await getFeaturedWork()).map((entry) => ({
     <div class="jr-shelf">
       <Carousel client:visible items={featured} label="Featured work" speed={0.9} hoverTimeScale={0} />
     </div>
-    <div class="jr-wrap jr-after"><a class="jr-button" href="/preview/work">See all work</a></div>
+    <div class="jr-wrap jr-after"><a class="jr-button" href="/work">See all work</a></div>
   </div>
   <div class="jr-veil" aria-hidden="true"></div>
 </section>

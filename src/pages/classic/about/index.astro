@@ -1,6 +1,7 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getSections } from '../../lib/content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getSections } from '../../../lib/content';
+import { toClassic } from '../../../lib/classic';
 
 const sections = await getSections();
 ---
@@ -29,7 +30,7 @@ const sections = await getSections();
           a CGPA of 3.63. The programme paired mathematics as the major with
           computer science as the minor — an unusual combination, and the reason I
           reach for the analytical framing of a problem before the code. My final
-          year project modelled <a href="/work/school-fyp">baseball as a two-player
+          year project modelled <a href={toClassic('/work/school-fyp')}>baseball as a two-player
           zero-sum game</a>.
         </p>
       </section>
@@ -77,8 +78,8 @@ const sections = await getSections();
         <p>
           I started in January 2022 at AceAtt Sdn. Bhd. in Kuala Lumpur, a software
           house whose customers are banks. Two client projects in that time:
-          <a href="/work/alliance-bank">Java web applications for Alliance Bank</a>,
-          and a <a href="/work/bank-negara">regulatory reporting module</a> for Bank
+          <a href={toClassic('/work/alliance-bank')}>Java web applications for Alliance Bank</a>,
+          and a <a href={toClassic('/work/bank-negara')}>regulatory reporting module</a> for Bank
           Negara Malaysia, the central bank. Client-facing from the start, and the
           first place I learned what a production issue costs when the production in
           question is a bank's.
@@ -86,10 +87,10 @@ const sections = await getSections();
         <p>
           Since June 2023 I've been at Primustech in Singapore, in building
           automation. I arrived on the Java side of a
-          <a href="/work/bms-platform">Building Management System</a>, then built
-          the <a href="/work/cloud-data-platform">cloud data platform</a> that
+          <a href={toClassic('/work/bms-platform')}>Building Management System</a>, then built
+          the <a href={toClassic('/work/cloud-data-platform')}>cloud data platform</a> that
           unified equipment and sensor data across buildings and vendors, and now
-          design and ship the <a href="/work/ai-agent-bms">AI agents</a> that reason
+          design and ship the <a href={toClassic('/work/ai-agent-bms')}>AI agents</a> that reason
           over it.
         </p>
         <p>
@@ -133,7 +134,7 @@ const sections = await getSections();
         {
           sections.map((section, i) => (
             <li data-reveal="fade-up" data-reveal-delay={String(i * 0.06)}>
-              <a href={`/about/${section.id}`} class="subnav__card">
+              <a href={toClassic(`/about/${section.id}`)} class="subnav__card">
                 <h3>{section.data.title}</h3>
                 <p>{section.data.summary}</p>
               </a>

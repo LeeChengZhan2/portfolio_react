@@ -16,7 +16,7 @@
 const MARK = '[data-inv-tips] [data-tip]';
 /** The readout's gap from its mark, as investing.css sets it. */
 const GAP = 8;
-/** Room kept clear at the window's top, where /preview's menu floats. */
+/** Room kept clear at the window's top, where the redesign's menu floats. */
 const TOP_CLEAR = 88;
 /** And between a readout and what it stands beside. */
 const BESIDE = 14;

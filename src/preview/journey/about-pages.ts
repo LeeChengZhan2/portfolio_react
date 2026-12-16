@@ -30,8 +30,8 @@ export interface AboutPage {
   mark?: 'blue' | 'magenta' | 'green';
 }
 
-/** Personal's section, which the preview names Life and puts at /preview/about. */
-export const LIFE = { id: 'personal', title: 'Life', navLabel: 'life', href: '/preview/about' } as const;
+/** Personal's section, which the preview names Life and puts at /about. */
+export const LIFE = { id: 'personal', title: 'Life', navLabel: 'life', href: '/about' } as const;
 
 // On a phone the capsule has no room for Photography or Investing in the
 // Life key (411px wide on a 390px screen): there it says Photo and Invest,

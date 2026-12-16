@@ -726,7 +726,7 @@ html.js .jr-navitem:is([data-open], [data-hover]:not([data-shut])) .jr-chev {
   /* The words of every key the face can pass, and of Contact, where it is
      while the contact card is on screen ("At the contact card"). Each name
      is used once on a page, or the browser skips the whole transition. */
-  .jr-nav > .jr-navlink[href='/preview'] {
+  .jr-nav > .jr-navlink[href='/'] {
     view-transition-name: jr-home;
   }
 

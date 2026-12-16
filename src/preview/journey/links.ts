@@ -1,26 +1,18 @@
 /**
- * Where a link on a /preview page goes.
+ * Where a link on one of the redesign's pages goes.
  *
- * Every page of the site has a copy under /preview: Home, About and its
- * sections, Travel and its trips, Work and every work entry. A link to a live
- * page goes to its copy, so a reader moving through the preview stays in it.
- * Anything this does not know (a file, another site) goes on as it is.
- *
- * Promoting the preview means deleting this and Relink.astro: the live paths
- * are the right ones then.
+ * The redesign was built at /preview and has been the site at the root since
+ * 17 Dec 2026; the pages before it are at /classic. The content's links name
+ * root addresses, and the redesign has a page at every one but Personal,
+ * whose words are its Life page, /about (about-pages.ts). Anything else (a
+ * page, a file, another site) goes on as it is.
  */
 
-/** /about, /work, a page under either, or a trip under /about/travel, with an optional fragment. */
-const LIVE = /^\/(?:about(?:\/travel)?|work)(?:\/[a-z0-9-]+)?(?:#[\w-]*)?$/;
-
-/** Live pages whose words the preview puts on another page: Personal's are
-    its Life page, /preview/about (about-pages.ts). */
+/** Pages whose words the redesign puts on another page. */
 const MOVED: Record<string, string> = { '/about/personal': '/about' };
 
 export function toPreview(href: string): string {
-  if (href === '/') return '/preview';
   const at = href.indexOf('#');
   const moved = MOVED[at < 0 ? href : href.slice(0, at)];
-  if (moved) href = moved + (at < 0 ? '' : href.slice(at));
-  return LIVE.test(href) ? `/preview${href}` : href;
+  return moved ? moved + (at < 0 ? '' : href.slice(at)) : href;
 }

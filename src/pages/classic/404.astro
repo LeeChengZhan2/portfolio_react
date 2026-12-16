@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { toClassic } from '../../lib/classic';
+---
+
+<BaseLayout title="Page not found" description="That page doesn't exist." noindex>
+  <div class="page">
+    <p class="code">404</p>
+    <h1 class="title">That page doesn't exist</h1>
+    <p class="body">
+      The link may be out of date, or the page may have moved. Try the work index
+      or head back to the start.
+    </p>
+    <div class="actions">
+      <a href={toClassic('/')} class="action">Home</a>
+      <a href={toClassic('/work')} class="action action--ghost">All work</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  @reference "#styles";
+
+  .page {
+    @apply mx-auto flex min-h-[60svh] max-w-xl flex-col items-start justify-center gap-4 px-6 py-24;
+  }
+
+  .code {
+    @apply font-mono text-sm tracking-[0.2em] text-fg-meta;
+  }
+
+  .title {
+    @apply text-4xl font-bold tracking-tight;
+  }
+
+  .body {
+    @apply leading-relaxed text-fg-muted;
+  }
+
+  .actions {
+    @apply mt-4 flex flex-wrap gap-3;
+  }
+
+  .action {
+    @apply inline-block squircle-lg bg-invert px-5 py-2.5 text-sm font-semibold text-on-invert transition-colors hover:bg-accent;
+  }
+
+  .action--ghost {
+    @apply border border-line-strong bg-transparent text-fg hover:border-accent hover:bg-transparent hover:text-accent;
+  }
+</style>

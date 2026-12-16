@@ -6,17 +6,17 @@
 // after. The groups say which is current, so no card carries a badge, as on
 // the live page, and an empty group drops out, as there. Every card and row
 // goes to the preview's page for the entry (work/[slug].astro).
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import '../../preview/journey/journey.css';
-import '../../preview/journey/pages.css';
-import interUrl from '../../preview/journey/inter-latin.woff2?url';
-import Menu from '../../preview/journey/Menu.astro';
-import SlideOptIn from '../../preview/journey/SlideOptIn.astro';
-import Sheet from '../../preview/journey/Sheet.astro';
-import Footer from '../../preview/journey/Footer.astro';
-import { SYMBOLS, SYMBOL_VIEWBOX } from '../../preview/journey/icons';
-import { formatYears, getWork } from '../../lib/content';
-import { PROJECTS_PAGE } from '../../preview/journey/skills';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../preview/journey/journey.css';
+import '../preview/journey/pages.css';
+import interUrl from '../preview/journey/inter-latin.woff2?url';
+import Menu from '../preview/journey/Menu.astro';
+import SlideOptIn from '../preview/journey/SlideOptIn.astro';
+import Sheet from '../preview/journey/Sheet.astro';
+import Footer from '../preview/journey/Footer.astro';
+import { SYMBOLS, SYMBOL_VIEWBOX } from '../preview/journey/icons';
+import { formatYears, getWork } from '../lib/content';
+import { PROJECTS_PAGE } from '../preview/journey/skills';
 
 const work = await getWork();
 const current = work.filter((entry) => entry.data.current);
@@ -54,7 +54,7 @@ const who = (entry: (typeof work)[number]) => entry.data.company ?? entry.data.r
             <ul class="pg-cards" aria-labelledby="pg-current">
               {current.map((entry) => (
                 <li>
-                  <a class="pg-card" href={`/preview/work/${entry.id}`}>
+                  <a class="pg-card" href={`/work/${entry.id}`}>
                     <p class="pg-years">{formatYears(entry.data)}</p>
                     <h3 class="pg-card-title">{entry.data.title}</h3>
                     <p class="pg-org">{who(entry)}</p>
@@ -81,7 +81,7 @@ const who = (entry: (typeof work)[number]) => entry.data.company ?? entry.data.r
           <ul class="pg-rows" aria-labelledby="pg-past">
             {past.map((entry) => (
               <li>
-                <a class="pg-row" href={`/preview/work/${entry.id}`}>
+                <a class="pg-row" href={`/work/${entry.id}`}>
                   <p class="pg-when">{formatYears(entry.data)}</p>
                   <h3 class="pg-what">{entry.data.title}</h3>
                   <p class="pg-org">{who(entry)}</p>
@@ -110,7 +110,7 @@ const who = (entry: (typeof work)[number]) => entry.data.company ?? entry.data.r
   // The menu's lists by tap and keyboard, its Contact key, and the scroll
   // moves. The theme controls and copy keys are driven by the site's own
   // scripts, which BaseLayout already loads.
-  import '../../preview/journey/menu';
-  import '../../preview/journey/contact';
-  import '../../preview/journey/inner';
+  import '../preview/journey/menu';
+  import '../preview/journey/contact';
+  import '../preview/journey/inner';
 </script>

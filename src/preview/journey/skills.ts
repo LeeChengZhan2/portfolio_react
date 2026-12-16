@@ -16,7 +16,7 @@ export const SKILLS_PAGE = {
   /** The Work key's word on this page (Menu.astro), as Travel is the Life key's. */
   key: 'Skills',
   summary: "What I work with, where I've worked, my degree and the languages I speak.",
-  href: '/preview/work/skills',
+  href: '/work/skills',
 } as const;
 
 /** The page of all the work (work.astro), beside Skills and experience at the
@@ -29,7 +29,7 @@ export const PROJECTS_PAGE = {
   /** The Work key's word here and on every work entry's page (Menu.astro). */
   key: 'Projects',
   summary: 'AI agents for building operations, the data platform behind them, Java banking applications, and a game-theory final year project.',
-  href: '/preview/work',
+  href: '/work',
 } as const;
 
 /** Work's two pages, in the Work list's order. */
