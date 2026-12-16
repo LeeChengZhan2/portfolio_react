@@ -5,16 +5,17 @@
  * hatched box of its own. figures.ts lays it out three ways, for wide,
  * middle and phone widths.
  */
-import { RECORD } from '../../../lib/investing';
-import { share, since, HOLD_KEY, mapTiles, itemsOf, type Of } from './figures';
+import { share, since, HOLD_KEY, type Card, type Of } from './card';
 
 interface Props {
+  card: Card;
   of?: Of;
 }
 
-const { of = 'stocks' } = Astro.props;
-const items = itemsOf(of);
-const tiles = mapTiles(items);
+const { card, of = 'stocks' } = Astro.props;
+const { cash, whole } = card.source;
+const items = card.itemsOf(of);
+const tiles = card.mapTiles(items);
 const each = of === 'stocks' ? 'holding' : 'sector';
 ---
 
@@ -54,7 +55,7 @@ const each = of === 'stocks' ? 'holding' : 'sector';
       <thead>
         <tr>
           <th scope="col">{of === 'stocks' ? 'Holding' : 'Sector'}</th>
-          <th scope="col">Share of the account</th>
+          <th scope="col">Share of {whole}</th>
           <th scope="col">Return since bought</th>
         </tr>
       </thead>
@@ -68,16 +69,20 @@ const each = of === 'stocks' ? 'holding' : 'sector';
             </tr>
           ))
         }
-        <tr>
-          <th scope="row">Cash</th>
-          <td>{share(RECORD.cash)}</td>
-          <td>None</td>
-        </tr>
+        {
+          cash !== null && (
+            <tr>
+              <th scope="row">Cash</th>
+              <td>{share(cash)}</td>
+              <td>None</td>
+            </tr>
+          )
+        }
       </tbody>
     </table>
   </div>
   <figcaption class="hm-foot">
-    <span class="hm-note">Each box is a {each}, as big as its share of the account and shaded by its return since bought.</span>
+    <span class="hm-note">Each box is a {each}, as big as its share of {whole} and shaded by its return since bought.</span>
     <span class="hm-scale" aria-hidden="true">
       {
         HOLD_KEY.map((k) => (

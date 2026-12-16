@@ -9,21 +9,25 @@
  * without a script and arrow keys move along each.
  *
  * The page passes its own heading in the `head` slot, and the views sit on
- * a white card of their own under it, on the page's ice. `uid` keeps the
- * card's radios apart from any others on the page.
+ * a white card of their own under it, on the page's ice. `card` is the
+ * account it draws (card.ts). `uid` keeps the card's radios apart from any
+ * others on the page.
  */
 import HoldList from './HoldList.astro';
 import HoldMap from './HoldMap.astro';
 import SectorList from './SectorList.astro';
 import ReturnBars from './ReturnBars.astro';
 import HoldBubbles from './HoldBubbles.astro';
-import { RECORD, dayName } from '../../../lib/investing';
+import { dayName } from '../../../lib/investing';
+import type { Card } from './card';
 
 interface Props {
   uid: string;
+  card: Card;
 }
 
-const { uid } = Astro.props;
+const { uid, card } = Astro.props;
+const { asOf, note, sectorNote } = card.source;
 
 const COUNTS = [
   { value: 'stocks', text: 'Stocks' },
@@ -95,25 +99,25 @@ const GRAPHS = [
       }
     </div>
   </div>
-  <div class="hc-body">
+  <div class="hc-body" data-swaps>
     <div class="hc-panel hc-panel--list">
-      <div class="hc-of hc-of--stocks"><HoldList /></div>
-      <div class="hc-of hc-of--sectors"><SectorList /></div>
+      <div class="hc-of hc-of--stocks"><HoldList card={card} /></div>
+      <div class="hc-of hc-of--sectors"><SectorList card={card} /></div>
     </div>
     <div class="hc-panel hc-panel--map">
-      <div class="hc-of hc-of--stocks"><HoldMap of="stocks" /></div>
-      <div class="hc-of hc-of--sectors"><HoldMap of="sectors" /></div>
+      <div class="hc-of hc-of--stocks"><HoldMap card={card} of="stocks" /></div>
+      <div class="hc-of hc-of--sectors"><HoldMap card={card} of="sectors" /></div>
     </div>
     <div class="hc-panel hc-panel--returns">
-      <div class="hc-of hc-of--stocks"><ReturnBars of="stocks" /></div>
-      <div class="hc-of hc-of--sectors"><ReturnBars of="sectors" /></div>
+      <div class="hc-of hc-of--stocks"><ReturnBars card={card} of="stocks" /></div>
+      <div class="hc-of hc-of--sectors"><ReturnBars card={card} of="sectors" /></div>
     </div>
     <div class="hc-panel hc-panel--bubbles">
-      <div class="hc-of hc-of--stocks"><HoldBubbles of="stocks" /></div>
-      <div class="hc-of hc-of--sectors"><HoldBubbles of="sectors" /></div>
+      <div class="hc-of hc-of--stocks"><HoldBubbles card={card} of="stocks" /></div>
+      <div class="hc-of hc-of--sectors"><HoldBubbles card={card} of="sectors" /></div>
     </div>
     <p class="hc-asof">
-      Share and return on {dayName(RECORD.asOf, true)}.<span class="hc-gics"> Sectors are the standard GICS ones, not eToro's.</span>
+      Share and return on {dayName(asOf, true)}.{note && ` ${note}`}<span class="hc-gics">{` ${sectorNote}`}</span>
     </p>
   </div>
 </div>

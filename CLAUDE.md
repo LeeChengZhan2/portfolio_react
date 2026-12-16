@@ -82,10 +82,11 @@ carousel pause button for WCAG 2.2.2 (new UI, so it waits on design direction, R
   pages' collections.
 - **A preview page changes the layout, never the content** (the author's call, 10 Dec 2026): the
   live page's words, labels, counts, dates and separators, word for word, and every view and
-  fact it shows. Home is the exception, redrawn to the author's own brief. Travel and its trips
-  match their live pages but for the back link's `←`, which every preview page draws as its
-  chevron icon. The About and Work pages still differ in small ways (`·` lists set with commas,
-  the work pages' Role, Company and Year labels, hidden `↗` and `→`) until the author decides.
+  fact it shows. Home and Investing are the exceptions, each redrawn to the author's own brief.
+  Travel and its trips match their live pages but for the back link's `←`, which every preview
+  page draws as its chevron icon. The About and Work pages still differ in small ways (`·` lists
+  set with commas, the work pages' Role, Company and Year labels, hidden `↗` and `→`) until the
+  author decides.
 - **On `/preview` the site is for recruiters first** (the author's pick, 15 Dec 2026). The menu
   order stays Home, Life, Work, Contact. Do not move Work. The live `/about` page's job words
   are `/preview/work/skills` ("Skills and experience", preview only, data in `skills.ts`). The
@@ -488,6 +489,45 @@ say so.
   with two known-wrong rules: moving time undercounts a steep climb, and the clock is estimated
   from longitude (an hour early in Malaysia and Sichuan).
 - Keep the per-point seconds: phone photos are meant to find their place on a route by time.
+
+## Content: investing (`src/data/investing.json`, `src/data/moomoo.json`)
+
+- The author's eToro and Moomoo accounts, each written by a script run by hand, **only when the
+  author asks**; never edit either file. Nothing in the build or on the page talks to eToro or
+  Moomoo.
+- **No Moomoo price, quantity, amount of money, cash or account number in the repo or on a
+  page:** dates and percentages only. eToro publishes its purchase prices, so that history shows
+  them.
+- The live page draws eToro alone. `/preview` draws both (`src/preview/journey/investing/`): a
+  pill a year, then a card an account, which opens what is held there.
+- Both accounts go through the same parts, so a change to a graph reaches both. eToro's graphs
+  and purchase history are settled (the author's call, 16 Dec 2026): leave them as they are when
+  working on Moomoo's.
+- On `/preview` no words say what the figures show, such as "14 holdings, +7%" (the author's
+  call): each platform says only since when.
+
+### Refreshing the eToro record
+
+`node scripts/fetch-etoro.mjs`; the profile is public, so there is no login.
+
+### Refreshing the Moomoo portfolio
+
+With moomoo OpenD open and logged in on this machine:
+
+```bash
+~/.venvs/moomoo/Scripts/python scripts/fetch-moomoo.py
+```
+
+Then `npm run build && npm run links`, and look at `/preview/about/investing`.
+
+- **Read only.** Never add a call to `unlock_trade`, or one that places, changes or cancels an
+  order, and never ask for the trading password.
+- The whole answers stay outside the repo, in `~/Downloads/moomoo/`. Keep the newest: without
+  it the next run asks for two years of cash flows again, a day at a time.
+- It stops rather than guess, and says what to do. A new holding needs a short name in the
+  script's `NAMES` and a sector in `SECTOR_OF` (`moomoo.ts`).
+- Moomoo gives no yearly returns: the script works them out from the trades and cash flows,
+  time-weighted as eToro's are. A holding's return is against the average price paid.
 
 ## The travel map (`/about/travel`)
 

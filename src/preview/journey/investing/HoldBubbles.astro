@@ -12,19 +12,20 @@
  * one from 721px, and on a phone upright, return rising up the screen. Cash
  * has no return, so it has no circle; the note says so.
  */
-import { RECORD } from '../../../lib/investing';
-import { share, since, bubblePlots, itemsOf, TICKS, type Of } from './figures';
+import { share, since, type Card, type Of } from './card';
 
 interface Props {
+  card: Card;
   of: Of;
 }
 
-const { of } = Astro.props;
-const plots = bubblePlots(of);
-const items = itemsOf(of);
+const { card, of } = Astro.props;
+const { cash, whole } = card.source;
+const plots = card.bubblePlots(of);
+const items = card.itemsOf(of);
 const pct = (n: number) => `${n.toFixed(3)}%`;
 const each = of === 'stocks' ? 'holding' : 'sector';
-const last = TICKS.length - 1;
+const last = card.ticks.length - 1;
 ---
 
 <figure class="inv hb" data-inv-tips>
@@ -65,7 +66,7 @@ const last = TICKS.length - 1;
         <tr>
           <th scope="col">{of === 'stocks' ? 'Holding' : 'Sector'}</th>
           <th scope="col">Return since bought</th>
-          <th scope="col">Share of the account</th>
+          <th scope="col">Share of {whole}</th>
         </tr>
       </thead>
       <tbody>
@@ -84,7 +85,7 @@ const last = TICKS.length - 1;
     </table>
   </div>
   <figcaption class="hb-note">
-    Each circle is a {each}, placed by its return since bought and as big as its share of the account. Cash, {share(RECORD.cash)} of the account, has no return, so it has no circle.
+    Each circle is a {each}, placed by its return since bought and as big as its share of {whole}.{cash !== null && ` Cash, ${share(cash)} of ${whole}, has no return, so it has no circle.`}
   </figcaption>
 </figure>
 

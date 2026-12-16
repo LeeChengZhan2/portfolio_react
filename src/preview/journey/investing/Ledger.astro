@@ -15,16 +15,17 @@
  * chips and flat shades take the card's white. `uid` keeps its radios apart
  * from any others on the page.
  */
-import { RECORD, dayName } from '../../../lib/investing';
-import { ledger, summary, yearCount } from './figures';
+import { yearCount } from './figures';
+import type { History } from './history';
 
 interface Props {
   uid: string;
+  history: History;
 }
 
-const { uid } = Astro.props;
-const byMonth = summary();
-const shown = ledger().map((y) => {
+const { uid, history } = Astro.props;
+const { months: byMonth, priced } = history;
+const shown = history.years.map((y) => {
   const months = byMonth.get(y.year);
   if (!months) throw new Error(`investing: ${y.year} has rows but no months in the summary.`);
   return { ...y, months };
@@ -33,11 +34,11 @@ const MODES = [
   { value: 'summary', text: 'Summary' },
   { value: 'each', text: 'Every purchase' },
 ];
-const COLUMNS = ['Date', 'Holding', 'Price', 'Since bought'];
-const PARTS = ['lg-day', 'lg-name', 'lg-price', 'lg-change'];
+const COLUMNS = ['Date', 'Holding', ...(priced ? ['Price'] : []), 'Since bought'];
+const PARTS = ['lg-day', 'lg-name', ...(priced ? ['lg-price'] : []), 'lg-change'];
 ---
 
-<div class="inv lg" data-inv-tips>
+<div class:list={['inv lg', { 'lg--bare': !priced }]} data-inv-tips>
   <div class="lg-top">
     <div class="lg-modes" role="radiogroup" aria-label="Show">
       {
@@ -50,7 +51,7 @@ const PARTS = ['lg-day', 'lg-name', 'lg-price', 'lg-change'];
       }
     </div>
   </div>
-  <p class="lg-hint">Point at a holding, or tap it, to see each purchase’s price and return.</p>
+  <p class="lg-hint">{history.hint}</p>
   {
     shown.map((y) => (
       <section class="lg-year" aria-labelledby={`${uid}-${y.year}-head`}>
@@ -133,10 +134,12 @@ const PARTS = ['lg-day', 'lg-name', 'lg-price', 'lg-change'];
                     {r.note}
                   </span>
                 )}
-                <span class="lg-price">
-                  <span class="sr-only">{r.sale ? ', at ' : ', bought at '}</span>
-                  {r.price}
-                </span>
+                {priced && (
+                  <span class="lg-price">
+                    <span class="sr-only">{r.sale ? ', at ' : ', bought at '}</span>
+                    {r.price}
+                  </span>
+                )}
                 <span class="lg-change">
                   <span class="sr-only">, </span>
                   <span class={`lg-pill inv--${r.tone}`}>{r.change}</span>
@@ -150,7 +153,7 @@ const PARTS = ['lg-day', 'lg-name', 'lg-price', 'lg-change'];
     ))
   }
   <p class="lg-foot">
-    Each price is for one share, in the currency the holding trades in. A return runs from the purchase to {dayName(RECORD.asOf, true)}, or to the sale for one since sold. eToro publishes sales from the past year only, so earlier ones are missing.
+    {history.foot}
   </p>
 </div>
 
@@ -359,6 +362,14 @@ const PARTS = ['lg-day', 'lg-name', 'lg-price', 'lg-change'];
     padding-block: 8px;
   }
 
+  /* A history that gives no prices drops their column. */
+  .lg--bare .lg-row {
+    grid-template-columns: 4rem minmax(0, 1fr) 5.5rem;
+    grid-template-areas:
+      'day name change'
+      '. note .';
+  }
+
   .lg-rows > .lg-row {
     border-top: 1px solid var(--jr-hairline);
   }
@@ -527,6 +538,13 @@ const PARTS = ['lg-day', 'lg-name', 'lg-price', 'lg-change'];
       column-gap: 10px;
       row-gap: 1px;
       padding-block: 7px;
+    }
+
+    .lg--bare .lg-row {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'name name change'
+        'day note change';
     }
 
     .lg-day,

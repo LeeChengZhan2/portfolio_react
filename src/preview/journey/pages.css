@@ -704,6 +704,48 @@
 }
 
 /* ---------------------------------------------------------------------------
+   A page of figures (Investing). Its opening is shorter than the others', so
+   that both accounts stand on a laptop's first screen: the title stays where
+   every inner page has it, its line moves up beside it, and the space round
+   the rule under the two comes in.
+--------------------------------------------------------------------------- */
+.pg-head--figures.pg-cover {
+  padding-bottom: 40px;
+}
+
+.pg-head--figures.pg-cover + .pg-essay.pg-sec > .jr-wrap {
+  padding-top: 40px;
+}
+
+@media (min-width: 901px) {
+  .pg-head--figures > .jr-wrap {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 48px;
+  }
+
+  .pg-head--figures .pg-kicker {
+    grid-column: 1 / -1;
+  }
+
+  .pg-head--figures.pg-cover--about .pg-summary {
+    align-self: end;
+    justify-self: end;
+    margin: 0 0 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .pg-head--figures.pg-cover {
+    padding-bottom: 32px;
+  }
+
+  .pg-head--figures.pg-cover + .pg-essay.pg-sec > .jr-wrap {
+    padding-top: 32px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    The words (Essay.astro): one sheet, each part's head hanging in the left
    column at the size of Home's sayings, its words in the right, at the
    measure of About's paragraphs.

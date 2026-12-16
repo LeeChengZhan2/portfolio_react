@@ -5,9 +5,14 @@
  * then cash. Set out as the list of holdings is (HoldList.astro), so the two
  * read alike. The card it sits in says where the sectors come from.
  */
-import { RECORD } from '../../../lib/investing';
-import { share, since, SECTORS, listOf } from './figures';
+import { share, since, listOf, type Card } from './card';
 
+interface Props {
+  card: Card;
+}
+
+const { sectors: SECTORS, source } = Astro.props.card;
+const { cash, whole } = source;
 const most = SECTORS[0].share;
 ---
 
@@ -24,7 +29,7 @@ const most = SECTORS[0].share;
           <span class="sl-bar" style={`--w: ${(s.share / most).toFixed(4)}`} aria-hidden="true" />
           <span class="sl-share">
             {share(s.share)}
-            <span class="sr-only"> of the account,</span>
+            <span class="sr-only"> of {whole},</span>
           </span>
           <span class="sl-gain">
             <span class={`sl-pill inv--${s.tone}`}>{since(s.gain)}</span>
@@ -35,13 +40,17 @@ const most = SECTORS[0].share;
       ))
     }
   </ol>
-  <p class="sl-row sl-row--plain sl-cash">
-    <span class="sl-name">Cash</span>
-    <span class="sl-share">
-      {share(RECORD.cash)}
-      <span class="sr-only"> of the account</span>
-    </span>
-  </p>
+  {
+    cash !== null && (
+      <p class="sl-row sl-row--plain sl-cash">
+        <span class="sl-name">Cash</span>
+        <span class="sl-share">
+          {share(cash)}
+          <span class="sr-only"> of {whole}</span>
+        </span>
+      </p>
+    )
+  }
 </div>
 
 <style>

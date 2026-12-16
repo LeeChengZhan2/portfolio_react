@@ -1,0 +1,591 @@
+---
+/**
+ * The two accounts as two cards to choose between. Each card's picture is
+ * what that account holds, a box a holding as big as its share, in the
+ * brand's own colour, so the pair reads as two platforms before a word is
+ * read. Point at a card and it takes the room: it widens, the colour wipes
+ * off its boxes to show how each holding has done, and what I hold there
+ * opens under the pair (Account.astro). Scroll down to that, or click, and
+ * both cards fold to their heads over it until the page is back at its top
+ * (accounts.ts). On a phone the card nearest the middle of the screen wipes
+ * by itself, and a tap opens it.
+ *
+ * mosaic.ts works out the boxes and what each can say at every width a card
+ * takes; its bands and heights are the ones in the styles here.
+ */
+import Account from './Account.astro';
+import { PLATFORMS } from './platforms';
+import { mosaicOf } from './mosaic';
+import { CHEVRON } from '../icons';
+
+const cards = PLATFORMS.map((platform) => ({ platform, boxes: mosaicOf(platform.card) }));
+---
+
+<div class="ac" data-accounts>
+  <div class="ac-stage" data-stage>
+    <div class="ac-pair" data-pair>
+      {
+        cards.map(({ platform, boxes }) => (
+          <section class={`ac-card ac-card--${platform.id} inv`} data-card={platform.id}>
+            <h2>
+              <button class="ac-key" type="button" aria-expanded="false" aria-controls={`ac-${platform.id}`}>
+                <img class="ac-mark" src={platform.mark} alt="" width={platform.markSize} height={platform.markSize} style={`--mark: ${platform.markSize}px`} />
+                <span class="ac-name" data-tips-beside>{platform.name}</span>
+                <span class="ac-chev" aria-hidden="true" data-tips-beside>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </button>
+            </h2>
+            <div class="ac-art" aria-hidden="true">
+              <div class="ac-plate">
+                {boxes.map((box) => (
+                  <div class="ac-place" style={box.style}>
+                    <div class={`ac-box inv--${box.tone}`} data-tip={box.item.name} data-tip2={box.item.tip2}>
+                      <span class="ac-skin" />
+                      {box.words.map((words) => (
+                        <span class:list={['ac-words', { 'ac-words--tight': words.tight }]} data-on={words.on}>
+                          {words.lines.map((line) => (
+                            <span class="ac-line">{line}</span>
+                          ))}
+                          {words.gainOn && (
+                            <span class="ac-line ac-gain" data-on={words.gainOn}>
+                              {box.gain}
+                            </span>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <ul class="sr-only">
+              {boxes.map((box) => (
+                <li>{box.said}</li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+  <div class="ac-details" data-details>
+    <div class="ac-room">
+      {
+        PLATFORMS.map((platform) => (
+          <div id={`ac-${platform.id}`} data-account={platform.id}>
+            <Account platform={platform} uid={`ac-${platform.id}`} />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  import './accounts';
+</script>
+
+<style>
+  /* A card folding, or an account swapping for the other, never makes the
+     browser shift the page to keep its place. */
+  .ac {
+    overflow-anchor: none;
+  }
+
+  /* ---- The pair ------------------------------------------------------------ */
+  .ac-pair {
+    --a: 1fr;
+    --b: 1fr;
+    --grow: 1.75fr;
+    display: grid;
+    grid-template-columns: var(--a) var(--b);
+    gap: 16px;
+    transition: grid-template-columns 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .ac-pair[data-big='etoro'] {
+    --a: var(--grow);
+  }
+
+  .ac-pair[data-big='moomoo'] {
+    --b: var(--grow);
+  }
+
+  .ac-card {
+    /* The smaller the holding, the nearer its box is to this. */
+    --pale: var(--jr-raised);
+    position: relative;
+    display: flow-root;
+    min-width: 0;
+    border-radius: calc(var(--jr-r-box) * var(--corner-scale));
+    corner-shape: squircle;
+    background: var(--jr-raised);
+    overflow: hidden;
+    cursor: pointer;
+    transition: background-color 0.3s ease-out;
+  }
+
+  :global(:root.dark) .ac-card {
+    --pale: #c4c7cd;
+  }
+
+  /* Each brand's own colour, as its mark has it. */
+  .ac-card--etoro {
+    --brand: #2acc48;
+  }
+
+  .ac-card--moomoo {
+    --brand: #fc6600;
+  }
+
+  .ac-key {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    height: 76px;
+    padding: 0 20px 0 26px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--jr-ink);
+  }
+
+  .ac-key:focus-visible {
+    outline: none;
+  }
+
+  .ac-card:has(.ac-key:focus-visible) {
+    outline: 2px solid var(--jr-focus);
+    outline-offset: 3px;
+  }
+
+  /* One box for both marks, so the two names start in line. */
+  .ac-mark {
+    flex: none;
+    box-sizing: border-box;
+    width: 38px;
+    height: 38px;
+    padding: calc((38px - var(--mark)) / 2);
+    object-fit: contain;
+  }
+
+  .ac-name {
+    font-size: 28px;
+    line-height: 1.12;
+    letter-spacing: -0.022em;
+    font-weight: 600;
+  }
+
+  .ac-chev {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    border-radius: var(--jr-r-pill);
+    background: var(--jr-ice);
+    transition: rotate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .ac-chev svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .is-open .ac-chev {
+    rotate: 180deg;
+  }
+
+  /* With a mouse the cards fold on their own and the account stays, so the
+     arrow goes by the card: folded, it points the way it would open. */
+  @media (hover: hover) and (min-width: 720.02px) {
+    .ac:is([data-folded], [data-rolled]) .is-open .ac-chev {
+      rotate: 0deg;
+    }
+  }
+
+  /* ---- The picture --------------------------------------------------------- */
+  .ac {
+    --art: 252px;
+  }
+
+  .ac-plate {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100%;
+  }
+
+  .ac-art {
+    position: relative;
+    height: var(--art);
+    margin: 0 6px 6px;
+    border-radius: calc((var(--jr-r-box) - 6px) * var(--corner-scale));
+    corner-shape: squircle;
+    overflow: hidden;
+    transition:
+      height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+      margin 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.3s ease-out;
+  }
+
+  .ac-place {
+    position: absolute;
+    left: var(--wx);
+    top: var(--wy);
+    width: var(--ww);
+    height: var(--wh);
+    padding: 1px;
+    transition: opacity 0.25s ease-out;
+  }
+
+  .ac-box {
+    position: relative;
+    height: 100%;
+    border-radius: 5px;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  /* The readout marks its box (investing-tips.ts), and only once the cards
+     stand still; inside its edge, since the picture's own edge cuts off
+     what is outside it. */
+  .ac-box[data-tip]:not(.is-tipped) {
+    outline: none;
+  }
+
+  .ac-box.is-tipped {
+    outline-offset: -2px;
+  }
+
+  .ac-skin {
+    position: absolute;
+    inset: -1px;
+    background: color-mix(in oklab, var(--brand) var(--s), var(--pale));
+    transform-origin: 100% 50%;
+  }
+
+  .ac-words {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+  }
+
+  .ac-words--tight {
+    left: 5px;
+    top: 4px;
+  }
+
+  .ac-line {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .ac-gain {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Under the brand's colour the words are dark in both themes; the shades
+     bring their own. */
+  .ac-card:not(.is-big, .is-near) .ac-words {
+    color: var(--inv-on);
+  }
+
+  .ac-card:is(.is-big, .is-near) .ac-skin {
+    scale: 0 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ac-skin {
+      transition: scale 0.42s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--at) * 220ms);
+    }
+
+    /* Words a box had no room for come once it has it, and go at once.
+       Their ink changes as the colour's edge passes them: early as it wipes
+       off, from the left, and late as it comes back. */
+    .ac-words {
+      --ink: 210ms;
+      transition:
+        opacity var(--fade) ease-out var(--wait),
+        color 0.12s linear calc(var(--at) * 220ms + var(--ink));
+    }
+
+    .ac-card:is(.is-big, .is-near) .ac-words {
+      --ink: 80ms;
+    }
+
+    .ac-gain {
+      transition: opacity var(--fade) ease-out var(--wait);
+    }
+  }
+
+  /* ---- What each box says, per band of widths and how its card stands ------- */
+  .ac-words,
+  .ac-gain {
+    --fade: 0.12s;
+    --wait: 0s;
+    opacity: 0;
+  }
+
+  @media (min-width: 1280px) {
+    .ac-card:not(.is-big, .is-small) .ac-words[data-on~='x-rest'],
+    .ac-card.is-big .ac-words[data-on~='x-big'],
+    .ac-card.is-small .ac-words[data-on~='x-small'],
+    .ac-card.is-near .ac-gain[data-on~='x-near'],
+    .ac-card.is-big .ac-gain[data-on~='x-big'] {
+      --fade: 0.2s;
+      --wait: calc(var(--at) * 220ms + 200ms);
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 1140px) and (max-width: 1279.98px) {
+    .ac-card:not(.is-big, .is-small) .ac-words[data-on~='w-rest'],
+    .ac-card.is-big .ac-words[data-on~='w-big'],
+    .ac-card.is-small .ac-words[data-on~='w-small'],
+    .ac-card.is-near .ac-gain[data-on~='w-near'],
+    .ac-card.is-big .ac-gain[data-on~='w-big'] {
+      --fade: 0.2s;
+      --wait: calc(var(--at) * 220ms + 200ms);
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 1139.98px) {
+    .ac-pair {
+      --grow: 1.5fr;
+    }
+
+    .ac {
+      --art: 196px;
+    }
+
+    .ac-place {
+      left: var(--mx);
+      top: var(--my);
+      width: var(--mw);
+      height: var(--mh);
+    }
+
+    .ac-box {
+      font-size: 13px;
+    }
+  }
+
+  @media (min-width: 900px) and (max-width: 1139.98px) {
+    .ac-card:not(.is-big, .is-small) .ac-words[data-on~='n-rest'],
+    .ac-card.is-big .ac-words[data-on~='n-big'],
+    .ac-card.is-small .ac-words[data-on~='n-small'],
+    .ac-card.is-near .ac-gain[data-on~='n-near'],
+    .ac-card.is-big .ac-gain[data-on~='n-big'] {
+      --fade: 0.2s;
+      --wait: calc(var(--at) * 220ms + 200ms);
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 720.02px) and (max-width: 899.98px) {
+    .ac-card:not(.is-big, .is-small) .ac-words[data-on~='m-rest'],
+    .ac-card.is-big .ac-words[data-on~='m-big'],
+    .ac-card.is-small .ac-words[data-on~='m-small'],
+    .ac-card.is-near .ac-gain[data-on~='m-near'],
+    .ac-card.is-big .ac-gain[data-on~='m-big'] {
+      --fade: 0.2s;
+      --wait: calc(var(--at) * 220ms + 200ms);
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .ac-pair {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      transition: none;
+    }
+
+    .ac {
+      --art: 176px;
+    }
+
+    .ac-place {
+      left: var(--px);
+      top: var(--py);
+      width: var(--pw);
+      height: var(--ph);
+    }
+
+    .ac-key {
+      height: 72px;
+      padding: 0 16px 0 20px;
+    }
+
+    .ac-mark {
+      scale: 0.9;
+    }
+
+    .ac-name {
+      font-size: var(--jr-t-h3);
+    }
+  }
+
+  @media (min-width: 390px) and (max-width: 720px) {
+    .ac-words[data-on~='p-rest'],
+    .ac-card:is(.is-near, .is-big) .ac-gain[data-on~='p-near'] {
+      --fade: 0.2s;
+      --wait: calc(var(--at) * 220ms + 200ms);
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 360px) and (max-width: 389.98px) {
+    .ac-words[data-on~='q-rest'],
+    .ac-card:is(.is-near, .is-big) .ac-gain[data-on~='q-near'] {
+      --fade: 0.2s;
+      --wait: calc(var(--at) * 220ms + 200ms);
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 359.98px) {
+    .ac-words[data-on~='s-rest'],
+    .ac-card:is(.is-near, .is-big) .ac-gain[data-on~='s-near'] {
+      --fade: 0.2s;
+      --wait: calc(var(--at) * 220ms + 200ms);
+      opacity: 1;
+    }
+  }
+
+  /* ---- Clicked: both fold to their heads, the open one white over its colour - */
+  .ac[data-folded] .ac-place {
+    opacity: 0;
+  }
+
+  .ac[data-folded] .ac-art {
+    height: 8px;
+    margin: 0;
+    border-radius: 0;
+    background: var(--brand);
+  }
+
+  .ac[data-folded] .ac-card:not(.is-open) {
+    background: color-mix(in oklab, var(--jr-raised) 42%, var(--jr-ice));
+  }
+
+  .ac[data-folded] .ac-card:not(.is-open):hover {
+    background: var(--jr-raised);
+  }
+
+  .ac[data-folded] .ac-card:not(.is-open, :hover) .ac-art {
+    opacity: 0.3;
+  }
+
+  /* ---- Scrolled past: the cards roll up into their heads --------------------- */
+  /* The pair waits under the menu while the account comes up and pushes its
+     foot up, and goes on with the page once only the heads are left. Its
+     stage keeps its whole height, so nothing under it moves. --roll is how
+     far it is up, in pixels, and --late the last of that, 0 to 1, over which
+     the boxes go and the colour under them is left (accounts.ts). */
+  .ac-stage[data-rolls] {
+    --foot: calc(6px * (1 - var(--late)));
+    height: calc(76px + var(--art) + 6px);
+  }
+
+  .ac-stage[data-rolls] .ac-pair {
+    position: sticky;
+    top: 96px;
+  }
+
+  .ac-stage[data-rolls] .ac-art {
+    height: calc(var(--art) + 6px - var(--roll) * 1px - var(--foot));
+    margin: 0 var(--foot) var(--foot);
+    border-radius: calc((var(--jr-r-box) - 6px) * (1 - var(--late)) * var(--corner-scale));
+    background: color-mix(in oklab, var(--brand) calc(100% * var(--late)), transparent);
+    transition: opacity 0.3s ease-out;
+  }
+
+  .ac-stage[data-rolls] .ac-plate {
+    height: var(--art);
+  }
+
+  .ac-stage[data-rolls] .ac-place {
+    opacity: calc(1 - var(--late));
+    transition: none;
+  }
+
+  .ac-stage[data-rolls] .ac-card:not(.is-open) {
+    background: color-mix(in oklab, var(--jr-raised) calc(100% - 58% * var(--late)), var(--jr-ice));
+  }
+
+  .ac-stage[data-rolls] .ac-card:not(.is-open) .ac-art {
+    opacity: calc(1 - 0.7 * var(--late));
+  }
+
+  .ac[data-rolled] .ac-card:not(.is-open):hover {
+    background: var(--jr-raised);
+  }
+
+  .ac[data-rolled] .ac-card:not(.is-open):hover .ac-art {
+    opacity: 1;
+  }
+
+  /* Turned back up with the cards part of the way there, they fold down onto
+     the account: their stage is as low as it will be at once, so nothing
+     under it moves, and they stand on its foot. */
+  .ac-stage[data-keeps] {
+    position: relative;
+    height: 84px;
+  }
+
+  .ac-stage[data-keeps] .ac-pair {
+    position: absolute;
+    inset: auto 0 0;
+  }
+
+  .ac-stage[data-keeps] .ac-plate {
+    height: var(--art);
+  }
+
+  /* ---- The account in full -------------------------------------------------- */
+  .ac-details[hidden],
+  [data-account][hidden] {
+    display: none;
+  }
+
+  .ac-details.is-moving {
+    overflow: hidden;
+  }
+
+  .ac-room {
+    padding-top: 40px;
+  }
+
+  @media (max-width: 720px) {
+    .ac-room {
+      padding-top: 36px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ac-pair,
+    .ac-card,
+    .ac-art,
+    .ac-place,
+    .ac-chev {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ac-box {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

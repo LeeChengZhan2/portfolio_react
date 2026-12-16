@@ -1,0 +1,83 @@
+---
+/**
+ * One account in full: what is held, on one card of four graphs by stock or
+ * by sector (HoldCard.astro), and its purchase history folded under it
+ * (Ledger.astro). Both accounts are drawn alike, as the author settled it
+ * for eToro on 15 Dec 2026.
+ *
+ * The heading names no platform (the author's call): the list under it
+ * changes with the card pointed at, which says whose it is. What changes is
+ * marked `data-swaps`, so the heading and its switches hold still over it
+ * (accounts.ts).
+ */
+import HoldCard from './HoldCard.astro';
+import Ledger from './Ledger.astro';
+import { CHEVRON } from '../icons';
+import type { Platform } from './platforms';
+
+interface Props {
+  platform: Platform;
+  /** Keeps its radios and ids apart from the other account's. */
+  uid: string;
+}
+
+const { platform, uid } = Astro.props;
+---
+
+<div class="at inv">
+  <section aria-labelledby={`${uid}-hold-head`}>
+    <HoldCard uid={uid} card={platform.card}>
+      <h2 slot="head" class="at-h2" id={`${uid}-hold-head`}>My holdings<span class="at-on"> on {platform.name}</span></h2>
+    </HoldCard>
+  </section>
+
+  <details class="pg-fold at-fold" data-history data-swaps>
+    <summary class="pg-fold-bar">
+      <span class="pg-fold-title">Purchase history</span>
+      <span class="pg-fold-sub">{platform.history.line}</span>
+      <span class="pg-fold-key" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d={CHEVRON} stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+    </summary>
+    <div class="pg-fold-body at-history">
+      <Ledger uid={uid} history={platform.history} />
+    </div>
+  </details>
+</div>
+
+<style>
+  .at-h2 {
+    font-size: var(--jr-t-say);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: var(--jr-ink);
+    text-wrap: balance;
+  }
+
+  /* Heard, not seen; and seen where the script has not made one list of the two. */
+  :global(html.js) .at-on {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .at-fold {
+    margin-top: var(--jr-x-gap);
+  }
+
+  .at-fold > .at-history {
+    margin-top: 48px;
+  }
+
+  @media (max-width: 720px) {
+    .at-fold > .at-history {
+      margin-top: 36px;
+    }
+  }
+</style>

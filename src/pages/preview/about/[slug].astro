@@ -5,7 +5,9 @@
 // its line; its markdown follows on one sheet with hanging heads
 // (Essay.astro), and the way on is the live page's: the section before and
 // the one after. A section with a `record` (Investing) is a page of figures
-// instead (investing/Investing.astro), which places the markdown itself.
+// instead (investing/Investing.astro): none of the markdown, its own line in
+// the title block, and a shorter block, so that both accounts are on a
+// laptop's first screen (pages.css, "A page of figures").
 //
 // Travel has a page of its own (about/travel/index.astro), which writes the
 // same file, so it is left out here rather than leaving Astro to pick one of
@@ -40,13 +42,16 @@ export const getStaticPaths = (async () => {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 
+const figures = entry.data.record === 'etoro';
+const summary = figures ? 'I invest on two platforms, eToro and Moomoo.' : entry.data.summary;
+
 const mine = SECTION_LOOK[entry.id] ?? { symbol: SYMBOL_FOR_ICON[entry.data.icon] ?? 'person', mark: undefined };
 
 // In the preview's order, which Life leads (about-pages.ts).
 const ways = await aboutWays(entry.id);
 ---
 
-<BaseLayout title={`${entry.data.title} preview`} description={entry.data.summary} noindex>
+<BaseLayout title={`${entry.data.title} preview`} description={summary} noindex>
   {/* Inter is these pages' face, served from this site; preloaded so the title is set in it on first paint. */}
   <link slot="head" rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
   <SlideOptIn slot="head" />
@@ -56,7 +61,7 @@ const ways = await aboutWays(entry.id);
     <div class="jr-probe" aria-hidden="true"><div class="jr-probe-screen"></div></div>
     <Menu current="about" section={entry.id} />
 
-    <section class="pg-head pg-cover pg-cover--about" aria-labelledby="pg-title">
+    <section class:list={['pg-head pg-cover pg-cover--about', { 'pg-head--figures': figures }]} aria-labelledby="pg-title">
       <div class="jr-wrap">
         <p class="pg-kicker">
           <a class="pg-back" href={LIFE.href}><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>{LIFE.title}</a>
@@ -65,18 +70,16 @@ const ways = await aboutWays(entry.id);
           <span class={mine.mark ? `jr-cookie jr-mark--${mine.mark} pg-emblem` : 'jr-cookie pg-emblem'} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[mine.symbol]} /></svg></span>
           <h1 class="pg-title" id="pg-title">{entry.data.title}</h1>
         </div>
-        <p class="pg-summary">{entry.data.summary}</p>
+        <p class="pg-summary">{summary}</p>
       </div>
     </section>
 
     <Essay layer={2} label={entry.data.title}>
-      {entry.data.record !== 'etoro' && <Content />}
+      {!figures && <Content />}
       {
-        entry.data.record === 'etoro' && (
+        figures && (
           <Fragment slot="parts">
-            <Investing>
-              <Content />
-            </Investing>
+            <Investing />
           </Fragment>
         )
       }

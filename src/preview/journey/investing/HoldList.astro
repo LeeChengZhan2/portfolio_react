@@ -9,10 +9,15 @@
  * rows; the row that opens and cash run across both, so the card keeps one
  * shape, shut or open.
  */
-import { RECORD } from '../../../lib/investing';
-import { share, since, holdTone, TOP, MORE, MORE_SHARE, listOf } from './figures';
+import { share, since, holdTone, listOf, type Card } from './card';
 import { CHEVRON } from '../icons';
 
+interface Props {
+  card: Card;
+}
+
+const { top: TOP, more: MORE, moreShare: MORE_SHARE, source } = Astro.props.card;
+const { cash, whole } = source;
 const most = TOP[0].share;
 // Rows per column when they run in two.
 const half = (n: number) => `--hl-n: ${Math.ceil(n / 2)}`;
@@ -37,10 +42,10 @@ const half = (n: number) => `--hl-n: ${Math.ceil(n / 2)}`;
           <span class="hl-bar" style={`--w: ${(h.share / most).toFixed(4)}`} aria-hidden="true" />
           <span class="hl-share">
             {share(h.share)}
-            <span class="sr-only"> of the account,</span>
+            <span class="sr-only"> of {whole},</span>
           </span>
           <span class="hl-gain">
-            <span class={`hl-pill inv--${holdTone(h.gain ?? 0)}`}>{since(h.gain ?? 0)}</span>
+            <span class={`hl-pill inv--${holdTone(h.gain)}`}>{since(h.gain)}</span>
             <span class="sr-only"> since bought</span>
           </span>
         </li>
@@ -53,7 +58,7 @@ const half = (n: number) => `--hl-n: ${Math.ceil(n / 2)}`;
       <span class="hl-name">{MORE.length} more holdings</span>
       <span class="hl-share">
         {share(MORE_SHARE)}
-        <span class="sr-only"> of the account</span>
+        <span class="sr-only"> of {whole}</span>
       </span>
       <span class="hl-key" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -69,10 +74,10 @@ const half = (n: number) => `--hl-n: ${Math.ceil(n / 2)}`;
             <span class="hl-name">{h.name}</span>
             <span class="hl-share">
               {share(h.share)}
-              <span class="sr-only"> of the account,</span>
+              <span class="sr-only"> of {whole},</span>
             </span>
             <span class="hl-gain">
-              <span class={`hl-pill inv--${holdTone(h.gain ?? 0)}`}>{since(h.gain ?? 0)}</span>
+              <span class={`hl-pill inv--${holdTone(h.gain)}`}>{since(h.gain)}</span>
               <span class="sr-only"> since bought</span>
             </span>
           </li>
@@ -80,13 +85,17 @@ const half = (n: number) => `--hl-n: ${Math.ceil(n / 2)}`;
       }
     </ol>
   </details>
-  <p class="hl-row hl-row--plain hl-cash">
-    <span class="hl-name">Cash</span>
-    <span class="hl-share">
-      {share(RECORD.cash)}
-      <span class="sr-only"> of the account</span>
-    </span>
-  </p>
+  {
+    cash !== null && (
+      <p class="hl-row hl-row--plain hl-cash">
+        <span class="hl-name">Cash</span>
+        <span class="hl-share">
+          {share(cash)}
+          <span class="sr-only"> of {whole}</span>
+        </span>
+      </p>
+    )
+  }
 </div>
 
 <style>

@@ -11,19 +11,21 @@
  * of the axis. On a phone a row is its name, share and figure, the bar under
  * them, with the zero line alone.
  */
-import { RECORD } from '../../../lib/investing';
-import { share, since, itemsOf, TICKS, axisAt, type Of } from './figures';
+import { share, since, type Card, type Of } from './card';
 
 interface Props {
+  card: Card;
   of: Of;
 }
 
-const { of } = Astro.props;
+const { card, of } = Astro.props;
+const { axisAt, ticks: TICKS } = card;
+const { cash, whole } = card.source;
 const each = of === 'stocks' ? 'holding' : 'sector';
 const zero = axisAt(0);
 const side = (gain: number) => (gain > 0 ? 'up' : gain < 0 ? 'down' : 'flat');
 
-const rows = [...itemsOf(of)]
+const rows = [...card.itemsOf(of)]
   .sort((a, b) => b.gain - a.gain)
   .map((item) => ({
     name: item.name,
@@ -39,7 +41,7 @@ const rows = [...itemsOf(of)]
 const pct = (n: number) => `${n.toFixed(3)}%`;
 ---
 
-<figure class="inv rb" data-inv-tips style={`--zero: ${pct(zero)}`}>
+<figure class:list={['inv rb', { 'rb--long': TICKS.length > 8 }]} data-inv-tips style={`--zero: ${pct(zero)}`}>
   <div class="rb-plot">
     <span class="rb-head rb-head--share" aria-hidden="true">Share</span>
     <span class="rb-head rb-head--value" aria-hidden="true">Since bought</span>
@@ -66,7 +68,7 @@ const pct = (n: number) => `${n.toFixed(3)}%`;
             <span class="rb-share">
               <span class="sr-only">, </span>
               {share(row.share)}
-              <span class="sr-only"> of the account,</span>
+              <span class="sr-only"> of {whole},</span>
             </span>
             <span class="rb-track" aria-hidden="true">
               <span
@@ -86,7 +88,7 @@ const pct = (n: number) => `${n.toFixed(3)}%`;
     </ol>
   </div>
   <figcaption class="rb-note">
-    {`Each bar is a ${each}'s return since bought, gains to the right of zero and losses to the left. Cash, ${share(RECORD.cash)} of the account, has no return.`}
+    {`Each bar is a ${each}'s return since bought, gains to the right of zero and losses to the left.${cash === null ? '' : ` Cash, ${share(cash)} of ${whole}, has no return.`}`}
   </figcaption>
 </figure>
 
@@ -256,6 +258,14 @@ const pct = (n: number) => `${n.toFixed(3)}%`;
     line-height: 1.45;
     color: var(--jr-slate);
     text-wrap: pretty;
+  }
+
+  /* Moomoo's axis is longer than eToro's, so between a phone and 1140px its
+     labels would meet: there it keeps every hundred. */
+  @media (min-width: 721px) and (max-width: 1139px) {
+    .rb--long .rb-tick--minor {
+      display: none;
+    }
   }
 
   /* On a phone each row is a line of words over its bar: the figures'

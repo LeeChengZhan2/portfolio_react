@@ -1,0 +1,196 @@
+---
+/**
+ * Every year on both accounts at a glance: a lane an account, its mark, name
+ * and when it started at the head, then a pill a year under the same years,
+ * shaded as every return on the page is. A lane is blank until its account
+ * opened.
+ */
+import { percent } from '../../../lib/investing';
+import { holdTone } from './card';
+import { PLATFORMS, YEARS } from './platforms';
+---
+
+<section class="inv" aria-labelledby="yr-head" data-years style={`--years: ${YEARS.length}`}>
+  <div class="yr-lane yr-top">
+    <h2 class="yr-head" id="yr-head">Year by year</h2>
+    <p class="yr-years" aria-hidden="true">{YEARS.map((y) => <span class="yr-label">{y}</span>)}</p>
+  </div>
+  {
+    PLATFORMS.map((p) => (
+      <div class="yr-lane">
+        <div class="yr-who">
+          <img class="yr-mark" src={p.mark} alt="" width={p.markSize} height={p.markSize} style={`--mark: ${p.markSize}px`} />
+          <div>
+            <h3 class="yr-name">{p.name}</h3>
+            <p class="yr-since">Since {p.since}</p>
+          </div>
+        </div>
+        <ol class="yr-years">
+          {YEARS.map((y, i) => {
+            const r = p.years.get(y);
+            return (
+              r !== undefined && (
+                <li class="yr-year" style={`grid-column: ${i + 1}`}>
+                  <span class="yr-label">{y}</span>
+                  <span class={`yr-pill inv--${holdTone(r)}`}>{percent(r)}</span>
+                </li>
+              )
+            );
+          })}
+        </ol>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .yr-head {
+    font-size: var(--jr-t-row);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+    color: var(--jr-ink);
+  }
+
+  .yr-lane {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: end;
+    margin-top: 16px;
+  }
+
+  .yr-top {
+    margin-top: 0;
+    align-items: baseline;
+  }
+
+  .yr-top + .yr-lane {
+    margin-top: 12px;
+  }
+
+  .yr-who {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+    min-height: 48px;
+  }
+
+  .yr-mark {
+    justify-self: center;
+    width: var(--mark);
+    height: var(--mark);
+    object-fit: contain;
+  }
+
+  .yr-name {
+    font-size: var(--jr-t-h3);
+    line-height: 1.15;
+    letter-spacing: -0.017em;
+    font-weight: 600;
+    color: var(--jr-ink);
+  }
+
+  .yr-since {
+    font-size: var(--jr-t-small);
+    line-height: 1.35;
+    color: var(--jr-slate);
+  }
+
+  .yr-years {
+    display: grid;
+    grid-template-columns: repeat(var(--years), minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .yr-year {
+    display: grid;
+  }
+
+  .yr-label {
+    font-size: var(--jr-t-small);
+    line-height: 1.3;
+    font-weight: 600;
+    text-align: center;
+    color: var(--jr-ink-2);
+  }
+
+  .yr-year > .yr-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .yr-pill {
+    display: grid;
+    place-items: center;
+    height: 48px;
+    border-radius: var(--jr-r-pill);
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The palest shades keep an edge on the ice. */
+  .yr-pill.inv--g0 {
+    box-shadow: inset 0 0 0 1px var(--inv-g2);
+  }
+
+  .yr-pill.inv--l0 {
+    box-shadow: inset 0 0 0 1px var(--inv-l2);
+  }
+
+  @media (max-width: 1139px) {
+    .yr-lane {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 10px;
+      margin-top: 22px;
+    }
+
+    .yr-top > .yr-years {
+      display: none;
+    }
+
+    .yr-lane + .yr-lane {
+      margin-top: 22px;
+    }
+
+    .yr-year > .yr-label {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+
+    .yr-year {
+      gap: 6px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .yr-years {
+      gap: 4px;
+    }
+
+    .yr-label {
+      font-size: var(--jr-t-tag);
+    }
+
+    /* As large as a year's share of the screen leaves room for "−74%". */
+    .yr-pill {
+      height: 38px;
+      font-size: clamp(11px, calc(((100vw - 40px) / var(--years) - 10px) / 2.9), 14px);
+      letter-spacing: -0.02em;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .yr-pill {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+    }
+  }
+</style>
