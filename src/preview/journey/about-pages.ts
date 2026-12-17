@@ -9,8 +9,8 @@
  * /preview/about, where the old About page stood. The live site keeps its
  * About and Personal; promoting the preview means deciding both.
  *
- * The menu's Life list, Home's Beyond the day job, the Life page's Read more
- * and each section's way on (previous, next) all read this one list.
+ * The menu's Life list, Home's Beyond the day job and every Life page's Read
+ * more (Tiles.astro) all read this one list.
  */
 import { getSections } from '../../lib/content';
 import { SECTION_LOOK, SYMBOL_FOR_ICON } from './data';
@@ -50,15 +50,4 @@ export async function getAboutPages(): Promise<AboutPage[]> {
     ...(SECTION_LOOK[section.id] ?? { symbol: SYMBOL_FOR_ICON[section.data.icon] ?? 'person' }),
     ...(section.id === LIFE.id ? { title: LIFE.title, navLabel: LIFE.navLabel, href: LIFE.href } : {}),
   }));
-}
-
-/** The pages either side of one, for its way on. */
-export async function aboutWays(id: string): Promise<{ dir: string; page: AboutPage; side: 'prev' | 'next' }[]> {
-  const pages = await getAboutPages();
-  const index = pages.findIndex((page) => page.id === id);
-  if (index < 0) throw new Error(`about-pages: no Life page "${id}".`);
-  return [
-    pages[index - 1] && { dir: 'Previous', page: pages[index - 1]!, side: 'prev' as const },
-    pages[index + 1] && { dir: 'Next', page: pages[index + 1]!, side: 'next' as const },
-  ].filter((way) => Boolean(way)) as { dir: string; page: AboutPage; side: 'prev' | 'next' }[];
 }

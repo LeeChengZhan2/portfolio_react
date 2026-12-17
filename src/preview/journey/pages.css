@@ -359,17 +359,42 @@
    introduction, the facts and the CV key in the left column and the skills
    in the right, so a recruiter has all three on the first screen. The facts
    are the skills' panel with a narrower label column; on a phone both set
-   each label over its words (below). */
+   each label over its words (below). Under the facts, the footer's WhatsApp
+   and Email keys, then the CV key last, each as wide as the panel (the
+   author's picks, 17 Dec 2026). */
 .pg-glance {
   margin-top: 56px;
+}
+
+.pg-glance-side {
+  display: flex;
+  flex-direction: column;
 }
 
 .pg-skills--facts > div {
   grid-template-columns: 112px minmax(0, 1fr);
 }
 
+.pg-reach {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
 .pg-cv {
-  margin-top: 20px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.pg-reach .pg-key {
+  display: flex;
+  justify-content: center;
+}
+
+.pg-reach img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
 /* ---------------------------------------------------------------------------
@@ -445,9 +470,10 @@
 /* ===========================================================================
    The pages under Work and About: a work entry (work/[slug].astro) and an
    About section (about/[slug].astro). The opening is on the ground, where
-   the index pages' is: the way back where their eyebrow is, the title where
-   theirs is, so it does not move as you go in. Then the words on one sheet,
-   with their heads hanging in the left column (Essay.astro).
+   the index pages' is: a work entry's or a trip's way back where their
+   eyebrow is (an About section has none), the title where theirs is, so it
+   does not move as you go in. Then the words on one sheet, with their heads
+   hanging in the left column (Essay.astro).
    ======================================================================== */
 
 /* ---------------------------------------------------------------------------
@@ -704,19 +730,11 @@
 }
 
 /* ---------------------------------------------------------------------------
-   A page of figures (Investing). Its opening is shorter than the others', so
-   that both accounts stand on a laptop's first screen: the title stays where
-   every inner page has it, its line moves up beside it, and the space round
-   the rule under the two comes in.
+   A page of figures (Investing). On a laptop its line moves up beside the
+   title, so both accounts' years stand on the first screen. The space under
+   the title is every inner page's, as the author asked (17 Dec 2026): give
+   this page no padding of its own.
 --------------------------------------------------------------------------- */
-.pg-head--figures.pg-cover {
-  padding-bottom: 40px;
-}
-
-.pg-head--figures.pg-cover + .pg-essay.pg-sec > .jr-wrap {
-  padding-top: 40px;
-}
-
 @media (min-width: 901px) {
   .pg-head--figures > .jr-wrap {
     display: grid;
@@ -724,24 +742,10 @@
     column-gap: 48px;
   }
 
-  .pg-head--figures .pg-kicker {
-    grid-column: 1 / -1;
-  }
-
   .pg-head--figures.pg-cover--about .pg-summary {
     align-self: end;
     justify-self: end;
     margin: 0 0 12px;
-  }
-}
-
-@media (max-width: 720px) {
-  .pg-head--figures.pg-cover {
-    padding-bottom: 32px;
-  }
-
-  .pg-head--figures.pg-cover + .pg-essay.pg-sec > .jr-wrap {
-    padding-top: 32px;
   }
 }
 
@@ -1417,15 +1421,6 @@
    Travel (about/travel/index.astro) and a trip (about/travel/[trip].astro)
    ======================================================================== */
 
-/* The live page's count, under the summary */
-.pg-count {
-  margin-top: 16px;
-  font-size: var(--jr-t-text);
-  line-height: 1.45;
-  font-weight: 500;
-  color: var(--jr-slate);
-}
-
 /* ---------------------------------------------------------------------------
    Where I've been: its name and the live page's views switch on one line,
    then the view showing. The view is a class on <html> (trips-view.ts): Map
@@ -1712,10 +1707,6 @@ html.trips-compact .pg-trip-title {
    no line, and a hairline runs between whole trips. After the rules above,
    which these would lose to from earlier in the file. */
 @media (max-width: 720px) {
-  .pg-count {
-    margin-top: 12px;
-  }
-
   .pg-trips {
     row-gap: 48px;
     margin-top: 40px;

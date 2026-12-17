@@ -6,8 +6,9 @@
 // and the look are the preview's. A page of its own, as the live one is,
 // because it is the one About section that indexes a second collection.
 //
-// The opening is an About section's (about/[slug].astro): the way back, the
-// mark and the title, the summary, then the live page's count. Where I've
+// The opening is an About section's (about/[slug].astro): the mark and the
+// title, then the summary. No way back and no count of trips and countries,
+// though the live page has both (the author's call, 17 Dec 2026). Where I've
 // been is a section under a rule, its name and the views switch on one line
 // over the view showing. Map is the live page's MapShowcase as it is, in a
 // white frame as wide as the live page's (pages.css restyles it in these
@@ -15,7 +16,8 @@
 // list, as on the live page, set as its timeline is: the year in a slim
 // gutter beside the first trip of each year, a station on a line, the trips
 // across the rest of the column. Then the essay with its heads hanging in
-// the left column (Essay.astro).
+// the left column (Essay.astro), and Read more, the other three Life pages,
+// as the other Life pages end (about/[slug].astro).
 //
 // The view is a class on <html>, set before first paint by the head script
 // below and on a click by the live page's own trips-view.ts, so a reader's
@@ -30,10 +32,11 @@ import interUrl from '../../../preview/journey/inter-latin.woff2?url';
 import Menu from '../../../preview/journey/Menu.astro';
 import SlideOptIn from '../../../preview/journey/SlideOptIn.astro';
 import Essay from '../../../preview/journey/Essay.astro';
+import Sheet from '../../../preview/journey/Sheet.astro';
+import Tiles from '../../../preview/journey/Tiles.astro';
 import Footer from '../../../preview/journey/Footer.astro';
 import MapShowcase, { type ShowcaseTrip } from '../../../components/astro/MapShowcase.astro';
 import trails from '../../../data/trails.json';
-import { aboutWays, LIFE } from '../../../preview/journey/about-pages';
 import { SECTION_LOOK, SYMBOL_FOR_ICON } from '../../../preview/journey/data';
 import { SYMBOLS, SYMBOL_VIEWBOX } from '../../../preview/journey/icons';
 import { toPreview } from '../../../preview/journey/links';
@@ -51,9 +54,8 @@ const { Content } = await render(entry);
 
 const trips = await getTrips();
 
-// As the live page works them out (src/pages/about/travel/index.astro says
-// why): the year label on the first trip of each year, and the count of
-// trips and of places.
+// As the live page works it out (src/pages/about/travel/index.astro says
+// why): the year label on the first trip of each year.
 let previousYear: string | null | undefined;
 const rows = trips.map((trip) => {
   const year = tripYear(trip.data);
@@ -61,7 +63,6 @@ const rows = trips.map((trip) => {
   previousYear = year;
   return { trip, yearLabel };
 });
-const places = new Set(trips.map((trip) => trip.data.country ?? trip.data.title));
 
 // What the map needs about each trip, as the live page gives it, with each
 // trip's link going to its page in the preview.
@@ -81,12 +82,7 @@ const showcaseTrips: ShowcaseTrip[] = trips.map((trip) => ({
   cover: photos.get(trip.id),
 }));
 
-// The way on, as on the other About pages: the section before and the one after.
-const look = (section: typeof entry) =>
-  SECTION_LOOK[section.id] ?? { symbol: SYMBOL_FOR_ICON[section.data.icon] ?? 'person', mark: undefined };
-const mine = look(entry);
-// In the preview's order, which Life leads (about-pages.ts).
-const ways = await aboutWays(entry.id);
+const mine = SECTION_LOOK[entry.id] ?? { symbol: SYMBOL_FOR_ICON[entry.data.icon] ?? 'person', mark: undefined };
 ---
 
 <BaseLayout title={`${entry.data.title} preview`} description={entry.data.summary} noindex>
@@ -114,15 +110,11 @@ const ways = await aboutWays(entry.id);
 
     <section class="pg-head pg-cover pg-cover--about" aria-labelledby="pg-title">
       <div class="jr-wrap">
-        <p class="pg-kicker">
-          <a class="pg-back" href={LIFE.href}><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>{LIFE.title}</a>
-        </p>
         <div class="pg-titled">
           <span class={mine.mark ? `jr-cookie jr-mark--${mine.mark} pg-emblem` : 'jr-cookie pg-emblem'} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[mine.symbol]} /></svg></span>
           <h1 class="pg-title" id="pg-title">{entry.data.title}</h1>
         </div>
         <p class="pg-summary">{entry.data.summary}</p>
-        <p class="pg-count">{trips.length} trips · {places.size} countries</p>
       </div>
     </section>
 
@@ -200,20 +192,11 @@ const ways = await aboutWays(entry.id);
 
     <Essay layer={3} label={entry.data.title}>
       <Content />
-      {
-        ways.length > 0 && (
-          <nav slot="after" class="pg-ways" aria-label="Other sections">
-            {ways.map(({ dir, page, side }) => (
-              <a class={`pg-way pg-way--${side}`} href={page.href}>
-                <span class={page.mark ? `jr-cookie jr-mark--${page.mark}` : 'jr-cookie'} aria-hidden="true"><svg viewBox={SYMBOL_VIEWBOX}><path d={SYMBOLS[page.symbol]} /></svg></span>
-                <span class="pg-way-dir">{dir}</span>{' '}<span class="pg-way-name">{page.title}</span>
-                <svg class="pg-way-chev" viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.chevronRight} /></svg>
-              </a>
-            ))}
-          </nav>
-        )
-      }
     </Essay>
+
+    <Sheet id="pg-more" title="Read more" layer={4} element="nav">
+      <Tiles except={entry.id} />
+    </Sheet>
 
     <Footer />
   </div>

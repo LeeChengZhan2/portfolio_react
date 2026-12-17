@@ -143,11 +143,12 @@ import { PLATFORMS, YEARS } from './platforms';
     box-shadow: inset 0 0 0 1px var(--inv-l2);
   }
 
+  /* The first lane keeps its margin-top: 0 here too: a margin on every lane
+     put 22px between the rule and Year by year, more than other pages have. */
   @media (max-width: 1139px) {
     .yr-lane {
       grid-template-columns: minmax(0, 1fr);
       row-gap: 10px;
-      margin-top: 22px;
     }
 
     .yr-top > .yr-years {

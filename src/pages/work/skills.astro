@@ -1,9 +1,10 @@
 ---
 // Skills and experience, the page the Work key opens on /preview (the
 // author's pick, 15 Dec 2026). The site is for recruiters first, so this
-// page introduces the author at a glance: the opening holds the facts and the
-// CV on the left and the skills on the right, in the columns every section
-// uses, so the first screen answers who, with what, and where the CV is.
+// page introduces the author at a glance: the opening holds the facts, the
+// CV and the ways to reach the author on the left and the skills on the
+// right, in the columns every section uses, so the first screen answers who,
+// with what, where the CV is and how to get in touch.
 // Then the career as the cobalt sheet with Home's line, then the degree, and
 // the way on to the projects (work.astro), the rest of Work.
 //
@@ -24,7 +25,7 @@ import SlideOptIn from '../../preview/journey/SlideOptIn.astro';
 import Sheet from '../../preview/journey/Sheet.astro';
 import Essay from '../../preview/journey/Essay.astro';
 import Footer from '../../preview/journey/Footer.astro';
-import { CV_HREF } from '../../preview/journey/data';
+import { CV_HREF, REACH } from '../../preview/journey/data';
 import { FACTS, PROJECTS_PAGE, SKILLS, SKILLS_PAGE } from '../../preview/journey/skills';
 import { SYMBOLS, SYMBOL_VIEWBOX } from '../../preview/journey/icons';
 ---
@@ -59,6 +60,16 @@ import { SYMBOLS, SYMBOL_VIEWBOX } from '../../preview/journey/icons';
               ))
             }
           </dl>
+          {/* The footer's ways to reach the author (data.ts), here too so a recruiter has every one beside the facts. */}
+          <ul class="pg-reach">
+            {
+              REACH.map((way) => (
+                <li>
+                  <a class="pg-key" href={way.href} {...(way.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><img src={`/assets/icon/${way.icon}`} alt="" width="512" height="512" decoding="async" />{way.label}</a>
+                </li>
+              ))
+            }
+          </ul>
           <a class="pg-key pg-key--cobalt pg-cv" href={CV_HREF} download><svg viewBox={SYMBOL_VIEWBOX} aria-hidden="true"><path d={SYMBOLS.download} /></svg>Download CV</a>
         </div>
         <div>

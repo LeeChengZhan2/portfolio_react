@@ -3,7 +3,7 @@ import { getAboutPages } from './about-pages';
 import { SYMBOLS, SYMBOL_VIEWBOX } from './icons';
 
 interface Props {
-  /** The page these rows are on, left out of them: the Life page's Read more. */
+  /** The page these rows are on, left out of them: a Life page's Read more. */
   except?: string;
 }
 
@@ -13,7 +13,7 @@ const pages = (await getAboutPages()).filter((page) => page.id !== except);
 
 {/*
   The Life pages as one white panel of rows: Home's Beyond the day job, and
-  the Life page's Read more. Each row's words sit in one inline span per block, so
+  every Life page's Read more. Each row's words sit in one inline span per block, so
   the ink can light them in reading order. Each row goes to the preview's
   page for its section (links.ts).
 */}
